@@ -12,7 +12,7 @@ activityCompose = "1.13.0"
 composeBom = "2026.09.00"
 materialIconsExtended = "1.7.8"
 shizuku = "13.1.0"
-gson = "2.14.0"
+gson = "2.15.0"
 robolectric = "4.17"
 
 navigation3 = "1.1.7"
