@@ -183,7 +183,7 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
 
       - name: Download Gradle build cache
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: gradle-build-cache
           path: ~/.gradle/caches/build-cache-1
