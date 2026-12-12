@@ -69,21 +69,41 @@ class UsbDebuggingTileService : TileService() {
     private fun toggle() {
         val settings = store.read()
         val (result, previous, generation) = actions.cycle(settings)
-        if (result == UsbActionResult.Success && previous != null &&
-            settings.enableAutoRevert && settings.autoRevertDelaySeconds > 0) {
-            val seconds = settings.autoRevertDelaySeconds
-            // Capture the application context only: this callback can outlive the service.
-            val context = applicationContext
-            autoRevert.schedule(previous, generation, seconds, store::read) { restored, restoredTo ->
-                announceRevert(context, restored, restoredTo)
+        if (result == UsbActionResult.Success) {
+            if (settings.allowWithoutDevOptions && previous?.developerOptions == false) {
+                store.setWithoutDevOptionsUnsupported(false)
             }
-            Toast.makeText(this, getString(R.string.toast_reverting_usb_to,
-                stateLabel(previous.usb), seconds), Toast.LENGTH_LONG).show()
-        } else if (result != UsbActionResult.Success) showError(result)
+            if (previous != null && settings.enableAutoRevert && settings.autoRevertDelaySeconds > 0) {
+                val seconds = settings.autoRevertDelaySeconds
+                // Capture the application context only: this callback can outlive the service.
+                val context = applicationContext
+                val usbStore = store
+                autoRevert.schedule(previous, generation, seconds, store::read) { restored, restoredTo ->
+                    if (restored == UsbActionResult.UnsupportedWithoutDeveloperOptions) {
+                        usbStore.setWithoutDevOptionsUnsupported(true)
+                    }
+                    announceRevert(context, restored, restoredTo)
+                }
+                Toast.makeText(this, getString(R.string.toast_reverting_usb_to,
+                    stateLabel(previous.usb), seconds), Toast.LENGTH_LONG).show()
+            }
+        } else {
+            if (result == UsbActionResult.UnsupportedWithoutDeveloperOptions) {
+                store.setWithoutDevOptionsUnsupported(true)
+            }
+            showError(result)
+        }
         updateTile()
     }
 
-    private fun showError(result: UsbActionResult) = show(errorMessage(result))
+    private fun showError(result: UsbActionResult) {
+        val duration = if (result == UsbActionResult.UnsupportedWithoutDeveloperOptions) {
+            Toast.LENGTH_LONG
+        } else {
+            Toast.LENGTH_SHORT
+        }
+        Toast.makeText(this, errorMessage(result), duration).show()
+    }
     private fun show(resource: Int) = Toast.makeText(this, resource, Toast.LENGTH_SHORT).show()
 
     private companion object {
@@ -101,6 +121,7 @@ class UsbDebuggingTileService : TileService() {
         fun errorMessage(result: UsbActionResult) = when (result) {
             UsbActionResult.PermissionMissing -> R.string.toast_permission_not_granted_adb
             UsbActionResult.DeveloperOptionsDisabled -> R.string.toast_developer_options_disabled
+            UsbActionResult.UnsupportedWithoutDeveloperOptions -> R.string.toast_usb_without_dev_options_unsupported
             UsbActionResult.NoCycleStates -> R.string.toast_no_states_enabled_usb
             else -> R.string.toast_error_saving_settings
         }
@@ -118,7 +139,7 @@ class UsbDebuggingTileService : TileService() {
         if (autoRevert.remainingSeconds.value == null) tile.subtitle = ""
         val settings = store.read()
         val state = actions.read()
-        if (!settings.alsoHideDevOptions && !state.developerOptions) {
+        if (!settings.alsoHideDevOptions && !settings.allowWithoutDevOptions && !state.developerOptions) {
             tile.state = Tile.STATE_UNAVAILABLE
             tile.label = getString(R.string.usb_dev_options_off)
             tile.icon = Icon.createWithResource(this, R.drawable.ic_usb_off)
@@ -126,7 +147,7 @@ class UsbDebuggingTileService : TileService() {
             cancelTimer(R.string.toast_developer_options_disabled_revert_cancelled)
             return
         }
-        val active = state.usb && (!settings.alsoHideDevOptions || state.developerOptions)
+        val active = state.isActive(settings)
         tile.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.label = getString(if (active) R.string.usb_state_on else R.string.usb_state_off)
         tile.icon = Icon.createWithResource(this, if (active) R.drawable.ic_usb_on else R.drawable.ic_usb_off)

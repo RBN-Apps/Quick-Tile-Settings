@@ -78,6 +78,7 @@ internal class SettingsBackupValidator(
                 )
             ),
             usb = usb.copy(
+                allowWithoutDevOptions = usb.allowWithoutDevOptions && !usb.alsoHideDevOptions,
                 autoRevertDelaySeconds = normalizeDelaySeconds(usb.autoRevertDelaySeconds)
             ),
             shortcuts = ShortcutSettingsBackup(

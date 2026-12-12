@@ -30,7 +30,7 @@ import com.rbn.qtsettings.core.designsystem.theme.AppSpacing
 fun UsbAutoRevertScreen(state: UsbSettingsState, onAction: (UsbSettingsAction) -> Unit) {
     var editing by rememberSaveable { mutableStateOf(false) }
     var showDetails by rememberSaveable { mutableStateOf(false) }
-    val configurationEnabled = state.system.developerOptions || state.settings.alsoHideDevOptions
+    val configurationEnabled = state.isConfigurationEnabled
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.sectionGap)

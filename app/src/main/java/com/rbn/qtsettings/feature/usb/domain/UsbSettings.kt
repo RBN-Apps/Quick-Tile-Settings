@@ -7,5 +7,6 @@ data class UsbSettings(
     val alsoDisableWirelessDebugging: Boolean = false,
     val enableAutoRevert: Boolean = false,
     val autoRevertDelaySeconds: Int = 5,
-    val requireUnlock: Boolean = false
+    val requireUnlock: Boolean = false,
+    val allowWithoutDevOptions: Boolean = false
 )

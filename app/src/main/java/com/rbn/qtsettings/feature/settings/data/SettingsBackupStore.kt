@@ -52,6 +52,7 @@ class SettingsBackupStore(
                     toggleEnable = usbStore.state.value.toggleEnable,
                     toggleDisable = usbStore.state.value.toggleDisable,
                     alsoHideDevOptions = usbStore.state.value.alsoHideDevOptions,
+                    allowWithoutDevOptions = usbStore.state.value.allowWithoutDevOptions,
                     alsoDisableWirelessDebugging = usbStore.state.value.alsoDisableWirelessDebugging,
                     enableAutoRevert = usbStore.state.value.enableAutoRevert,
                     autoRevertDelaySeconds = usbStore.state.value.autoRevertDelaySeconds,
@@ -88,9 +89,14 @@ class SettingsBackupStore(
             shortcutStore.writeTo(this, shortcuts)
 
             usbStore.writeTo(this, UsbSettings(
-                usb.toggleEnable, usb.toggleDisable, usb.alsoHideDevOptions,
-                usb.alsoDisableWirelessDebugging, usb.enableAutoRevert,
-                usb.autoRevertDelaySeconds, usb.requireUnlock
+                toggleEnable = usb.toggleEnable,
+                toggleDisable = usb.toggleDisable,
+                alsoHideDevOptions = usb.alsoHideDevOptions,
+                alsoDisableWirelessDebugging = usb.alsoDisableWirelessDebugging,
+                enableAutoRevert = usb.enableAutoRevert,
+                autoRevertDelaySeconds = usb.autoRevertDelaySeconds,
+                requireUnlock = usb.requireUnlock,
+                allowWithoutDevOptions = usb.allowWithoutDevOptions
             ))
         }
 

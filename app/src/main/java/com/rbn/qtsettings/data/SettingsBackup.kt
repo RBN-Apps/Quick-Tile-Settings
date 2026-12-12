@@ -70,6 +70,8 @@ data class UsbSettingsBackup(
     val toggleDisable: Boolean = true,
     @field:SerializedName("alsoHideDevOptions")
     val alsoHideDevOptions: Boolean = false,
+    @field:SerializedName("allowWithoutDevOptions")
+    val allowWithoutDevOptions: Boolean = false,
     @field:SerializedName("alsoDisableWirelessDebugging")
     val alsoDisableWirelessDebugging: Boolean = false,
     @field:SerializedName("enableAutoRevert")

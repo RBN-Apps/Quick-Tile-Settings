@@ -30,7 +30,7 @@ fun UsbTileScreen(state: UsbSettingsState, onAction: (UsbSettingsAction) -> Unit
 
 @Composable
 internal fun UsbTileContent(state: UsbSettingsState, onAction: (UsbSettingsAction) -> Unit) {
-    val configurationEnabled = state.system.developerOptions || state.settings.alsoHideDevOptions
+    val configurationEnabled = state.isConfigurationEnabled
     val canSetActive = state.hasPermission && configurationEnabled
     SettingsSection(title = stringResource(R.string.usb_tile_cycle_title)) {
         Text(
@@ -46,7 +46,7 @@ internal fun UsbTileContent(state: UsbSettingsState, onAction: (UsbSettingsActio
                 onCheckedChange = {
                     onAction(if (enabledState) UsbSettingsAction.ToggleEnable(it) else UsbSettingsAction.ToggleDisable(it))
                 },
-                isActive = state.system.active == enabledState,
+                isActive = state.isUsbActive == enabledState,
                 activeLabel = stringResource(R.string.usb_state_active),
                 activateLabel = stringResource(R.string.usb_set_active_mode, label),
                 onActivate = { onAction(UsbSettingsAction.SetActive(enabledState)) },

@@ -140,16 +140,33 @@ class ShortcutActionActivity : ComponentActivity() {
     }
 
     private fun handleUsbDebuggingAction(enable: Boolean) {
+        val usbStore = (application as QuickTileSettingsApplication).container.usbSettingsStore
+        val usbSettings = usbStore.read()
         val result = SystemQuickActions.setUsbDebuggingEnabled(
-            this, enable, toggleDeveloperOptions = false, toggleWirelessDebugging = false
+            context = this,
+            enabled = enable,
+            toggleDeveloperOptions = false,
+            toggleWirelessDebugging = false,
+            allowWithoutDeveloperOptions = usbSettings.allowWithoutDevOptions
         )
+        if (result == SystemQuickActionResult.UNSUPPORTED_WITHOUT_DEVELOPER_OPTIONS) {
+            usbStore.setWithoutDevOptionsUnsupported(true)
+        } else if (result == SystemQuickActionResult.SUCCESS) {
+            usbStore.setWithoutDevOptionsUnsupported(false)
+        }
         val message = when (result) {
             SystemQuickActionResult.SUCCESS ->
                 if (enable) R.string.shortcut_toast_usb_on else R.string.shortcut_toast_usb_off
             SystemQuickActionResult.DEVELOPER_OPTIONS_DISABLED -> R.string.toast_developer_options_disabled
+            SystemQuickActionResult.UNSUPPORTED_WITHOUT_DEVELOPER_OPTIONS -> R.string.toast_usb_without_dev_options_unsupported
             SystemQuickActionResult.PERMISSION_MISSING -> R.string.toast_permission_not_granted_adb
             else -> R.string.toast_error_saving_settings
         }
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        val duration = if (result == SystemQuickActionResult.UNSUPPORTED_WITHOUT_DEVELOPER_OPTIONS) {
+            Toast.LENGTH_LONG
+        } else {
+            Toast.LENGTH_SHORT
+        }
+        Toast.makeText(this, message, duration).show()
     }
 }
