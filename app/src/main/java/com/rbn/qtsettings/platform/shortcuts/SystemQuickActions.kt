@@ -16,6 +16,7 @@ enum class SystemQuickActionResult {
     SUCCESS,
     PERMISSION_MISSING,
     DEVELOPER_OPTIONS_DISABLED,
+    UNSUPPORTED_WITHOUT_DEVELOPER_OPTIONS,
     INVALID_DNS_HOSTNAME,
     FAILED
 }
@@ -42,11 +43,17 @@ object SystemQuickActions {
         context: Context,
         enabled: Boolean,
         toggleDeveloperOptions: Boolean,
-        toggleWirelessDebugging: Boolean
+        toggleWirelessDebugging: Boolean,
+        allowWithoutDeveloperOptions: Boolean = false
     ): SystemQuickActionResult {
         return UsbActions(
             AndroidUsbSystemGateway(context)
-        ).set(enabled, toggleDeveloperOptions, toggleWirelessDebugging).toQuickActionResult()
+        ).set(
+            enabled = enabled,
+            toggleDeveloperOptions = toggleDeveloperOptions,
+            toggleWireless = toggleWirelessDebugging,
+            allowWithoutDeveloperOptions = allowWithoutDeveloperOptions
+        ).toQuickActionResult()
     }
 
     fun getActiveDnsHostname(context: Context): String? =
@@ -63,6 +70,7 @@ private fun UsbActionResult.toQuickActionResult(): SystemQuickActionResult = whe
     UsbActionResult.Success -> SystemQuickActionResult.SUCCESS
     UsbActionResult.PermissionMissing -> SystemQuickActionResult.PERMISSION_MISSING
     UsbActionResult.DeveloperOptionsDisabled -> SystemQuickActionResult.DEVELOPER_OPTIONS_DISABLED
+    UsbActionResult.UnsupportedWithoutDeveloperOptions -> SystemQuickActionResult.UNSUPPORTED_WITHOUT_DEVELOPER_OPTIONS
     else -> SystemQuickActionResult.FAILED
 }
 

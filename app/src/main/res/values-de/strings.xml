@@ -100,6 +100,13 @@
 
     <string name="setting_also_hide_dev_options">Auch Entwickleroptionen umschalten</string>
     <string name="setting_also_hide_dev_options_desc">Schaltet die Entwickleroptionen zusammen mit USB-Debugging ein oder aus. So funktioniert das Tile auch bei ausgeschalteten Entwickleroptionen.</string>
+    <string name="setting_allow_without_dev_options">Ohne Entwickleroptionen umschalten</string>
+    <string name="setting_allow_without_dev_options_desc">Ändert nur USB-Debugging (adb_enabled) und lässt die Entwickleroptionen unverändert. Ob das funktioniert, hängt vom jeweiligen ROM ab.</string>
+    <string name="usb_without_dev_options_unsupported_title">Entwickleroptionen auf diesem ROM erforderlich</string>
+    <string name="usb_without_dev_options_unsupported_message">Dieses ROM erlaubt es nicht, USB-Debugging bei ausgeschalteten Entwickleroptionen zu aktivieren. Aktiviere die Entwickleroptionen oder nutze stattdessen „Auch Entwickleroptionen umschalten“.</string>
+    <string name="button_enable_developer_options">Entwickleroptionen aktivieren</string>
+    <string name="toast_developer_options_enabled">Entwickleroptionen aktiviert.</string>
+    <string name="toast_usb_without_dev_options_unsupported">Dieses ROM erfordert Entwickleroptionen für USB-Debugging. Bitte aktiviere die Entwickleroptionen.</string>
     <string name="setting_also_disable_wireless_debugging">Auch drahtloses Debugging umschalten</string>
     <string name="setting_also_disable_wireless_debugging_desc">Schaltet drahtloses Debugging zusammen mit USB-Debugging ein oder aus.</string>
     <string name="usb_set_active_mode">%1$s als aktiven USB-Debugging-Zustand festlegen</string>

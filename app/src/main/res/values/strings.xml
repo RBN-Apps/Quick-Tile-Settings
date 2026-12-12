@@ -105,6 +105,13 @@
 
     <string name="setting_also_hide_dev_options">Also toggle Developer Options</string>
     <string name="setting_also_hide_dev_options_desc">Turn Developer Options on or off along with USB debugging. This lets the tile work even when Developer Options are off.</string>
+    <string name="setting_allow_without_dev_options">Toggle without Developer Options</string>
+    <string name="setting_allow_without_dev_options_desc">Only change USB debugging (adb_enabled) and leave Developer Options untouched. Support depends on your device\'s ROM.</string>
+    <string name="usb_without_dev_options_unsupported_title">Developer Options required on this ROM</string>
+    <string name="usb_without_dev_options_unsupported_message">This ROM does not allow enabling USB debugging while Developer Options are off. Enable Developer Options or use \"Also toggle Developer Options\" instead.</string>
+    <string name="button_enable_developer_options">Enable Developer Options</string>
+    <string name="toast_developer_options_enabled">Developer Options enabled.</string>
+    <string name="toast_usb_without_dev_options_unsupported">This ROM requires Developer Options for USB debugging. Please enable Developer Options.</string>
     <string name="setting_also_disable_wireless_debugging">Also toggle Wireless Debugging</string>
     <string name="setting_also_disable_wireless_debugging_desc">Turn wireless debugging on or off along with USB debugging.</string>
     <string name="usb_set_active_mode">Set %1$s as active USB debugging state</string>
