@@ -55,6 +55,7 @@ class LegacyMinifiedDnsHostnameStoreTest {
 
         val adguard = hostnames.first { it.id == "adguard_default" }
         assertTrue(adguard.isPredefined)
+        assertEquals("dns.adguard-dns.com", adguard.hostname)
         assertEquals(false, adguard.isSelectedForCycle)
         assertNotNull(adguard.descriptionResId)
     }
@@ -92,6 +93,10 @@ class LegacyMinifiedDnsHostnameStoreTest {
         assertNotNull("hostname added on 1.4.1 was dropped", added)
         assertEquals("Added on 1.4.1", added!!.name)
         assertEquals("added.example.com", added.hostname)
+
+        val adguard = hostnames.first { it.id == "adguard_default" }
+        assertEquals("dns.adguard-dns.com", adguard.hostname)
+        assertTrue(adguard.isSelectedForCycle)
 
         val quad9 = hostnames.first { it.id == "quad9_default" }
         assertEquals(false, quad9.isSelectedForCycle)

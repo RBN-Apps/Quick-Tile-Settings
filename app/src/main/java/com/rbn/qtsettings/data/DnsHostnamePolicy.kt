@@ -7,6 +7,11 @@ import java.util.UUID
 
 internal object DnsHostnamePolicy {
     private const val MAX_HOSTNAME_DISPLAY_NAME_LENGTH = 80
+    private const val LEGACY_ADGUARD_HOSTNAME = "dns.adguard.com"
+
+    /** AdGuard no longer lists [LEGACY_ADGUARD_HOSTNAME]; saved targets that still name it use the current one. */
+    fun currentHostname(hostname: String?): String? =
+        if (hostname == LEGACY_ADGUARD_HOSTNAME) "dns.adguard-dns.com" else hostname
 
     fun sort(
         hostnames: List<DnsHostnameEntry>,
@@ -103,7 +108,7 @@ internal object DnsHostnamePolicy {
         DnsHostnameEntry(
             id = "adguard_default",
             name = "AdGuard DNS",
-            hostname = "dns.adguard.com",
+            hostname = "dns.adguard-dns.com",
             isPredefined = true,
             isSelectedForCycle = true,
             descriptionResId = R.string.dns_info_adguard
@@ -135,7 +140,7 @@ internal object DnsHostnamePolicy {
         availableHostnames: Set<String>,
         dnsModeOn: String
     ): String? {
-        val normalizedHostname = hostname?.trim()?.lowercase(Locale.ROOT)
+        val normalizedHostname = currentHostname(hostname?.trim()?.lowercase(Locale.ROOT))
         return normalizedHostname?.takeIf {
             state == dnsModeOn && it in availableHostnames
         }

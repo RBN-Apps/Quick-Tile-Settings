@@ -52,7 +52,7 @@ class AutomationSettingsStore(private val sharedPreferences: SharedPreferences) 
     override val dnsStateOnWifi: StateFlow<String> = _dnsStateOnWifi.asStateFlow()
 
     private val _dnsHostnameOnWifi =
-        MutableStateFlow(sharedPreferences.getString(KEY_DNS_HOSTNAME_ON_WIFI, null))
+        MutableStateFlow(getDnsHostnameOnWifi())
     override val dnsHostnameOnWifi: StateFlow<String?> = _dnsHostnameOnWifi.asStateFlow()
 
     private val _wifiNetworkRulesEnabled = MutableStateFlow(
@@ -74,7 +74,7 @@ class AutomationSettingsStore(private val sharedPreferences: SharedPreferences) 
     override val dnsStateOnMobile: StateFlow<String> = _dnsStateOnMobile.asStateFlow()
 
     private val _dnsHostnameOnMobile =
-        MutableStateFlow(sharedPreferences.getString(KEY_DNS_HOSTNAME_ON_MOBILE, null))
+        MutableStateFlow(getDnsHostnameOnMobile())
     override val dnsHostnameOnMobile: StateFlow<String?> = _dnsHostnameOnMobile.asStateFlow()
 
     override fun setVpnDetectionEnabled(enabled: Boolean) {
@@ -205,6 +205,7 @@ class AutomationSettingsStore(private val sharedPreferences: SharedPreferences) 
                 sharedPreferences.getString(KEY_WIFI_NETWORK_RULES, null),
                 wifiDnsRuleListType
             ).orEmpty().mapNotNull(WifiNetworkRuleUtils::normalizeRule)
+                .map { it.copy(dnsHostname = DnsHostnamePolicy.currentHostname(it.dnsHostname)) }
         } catch (e: Exception) {
             Log.e("AutomationSettingsStore", "Error loading Wi-Fi DNS rules", e)
             emptyList()
@@ -247,7 +248,7 @@ class AutomationSettingsStore(private val sharedPreferences: SharedPreferences) 
             ?: DNS_MODE_OFF
 
     override fun getDnsHostnameOnWifi(): String? =
-        sharedPreferences.getString(KEY_DNS_HOSTNAME_ON_WIFI, null)
+        DnsHostnamePolicy.currentHostname(sharedPreferences.getString(KEY_DNS_HOSTNAME_ON_WIFI, null))
 
     override fun areWifiNetworkRulesEnabled(): Boolean =
         sharedPreferences.getBoolean(KEY_WIFI_NETWORK_RULES_ENABLED, false)
@@ -261,7 +262,7 @@ class AutomationSettingsStore(private val sharedPreferences: SharedPreferences) 
             ?: DNS_MODE_AUTO
 
     override fun getDnsHostnameOnMobile(): String? =
-        sharedPreferences.getString(KEY_DNS_HOSTNAME_ON_MOBILE, null)
+        DnsHostnamePolicy.currentHostname(sharedPreferences.getString(KEY_DNS_HOSTNAME_ON_MOBILE, null))
 
     fun writeTo(editor: SharedPreferences.Editor, backup: DnsSettingsBackup) = with(editor) {
         putBoolean(KEY_VPN_DETECTION_ENABLED, backup.vpnDetectionEnabled)

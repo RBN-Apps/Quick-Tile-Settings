@@ -132,7 +132,7 @@
     <string name="dns_info_dialog_title">%1$s Hakkında</string>
     <string name="button_info_dns">%1$s hakkında bilgi</string>
     <string name="dns_info_cloudflare">Cloudflare DNS (one.one.one.one veya 1.1.1.1), yüksek hızı ve gizlilik odaklılığıyla bilinir. İçeriği filtrelemez ve kullanıcı verilerini kaydetmemeyi taahhüt eder. Gizlilik ve performansa öncelik veren kullanıcılar için idealdir.</string>
-    <string name="dns_info_adguard">AdGuard DNS (dns.adguard.com), reklamları, izleyicileri ve bilinen kötü amaçlı alan adlarını doğrudan DNS seviyesinde engeller. Bu, daha temiz ve güvenli bir gezinme deneyimi sağlar. Reklamları azaltmak ve gizliliğini korumak isteyen kullanıcılar için iyidir.</string>
+    <string name="dns_info_adguard">AdGuard DNS (dns.adguard-dns.com), reklamları, izleyicileri ve bilinen kötü amaçlı alan adlarını doğrudan DNS seviyesinde engeller. Bu, daha temiz ve güvenli bir gezinme deneyimi sağlar. Reklamları azaltmak ve gizliliğini korumak isteyen kullanıcılar için iyidir.</string>
     <string name="dns_info_quad9">Quad9 (dns.quad9.net), kötü amaçlı yazılım, kimlik avı ve botnet\'lerle ilişkili alan adlarını engelleyerek güvenliğe odaklanır. Bu, çevrimiçi tehditlere karşı korumayı artırır. İnternet güvenliğinin en önemli öncelik olduğu kullanıcılar için uygundur.</string>
 
     <!-- About Dialog -->

@@ -232,7 +232,7 @@ class DnsListSortingTest {
                 DnsHostnameEntry(
                     id = "adguard_default",
                     name = "Stale AdGuard Name",
-                    hostname = "stale-adguard.example.com",
+                    hostname = "dns.adguard.com",
                     isPredefined = true,
                     isSelectedForCycle = true,
                     descriptionResId = null
@@ -257,6 +257,10 @@ class DnsListSortingTest {
         assertEquals("dns.quad9.net", quad9.hostname)
         assertFalse(quad9.isSelectedForCycle)
         assertTrue(quad9.descriptionResId != null)
+        val adguard = entries.first { it.id == "adguard_default" }
+        assertEquals("dns.adguard-dns.com", adguard.hostname)
+        assertTrue(adguard.isSelectedForCycle)
+        assertEquals(adguard, readPersistedManualEntries().first { it.id == adguard.id })
     }
 
     @Test

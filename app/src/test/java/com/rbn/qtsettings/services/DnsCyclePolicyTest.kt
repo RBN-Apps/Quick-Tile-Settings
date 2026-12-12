@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DnsCyclePolicyTest {
-    private val adGuard = DnsHostnameEntry(name = "AdGuard", hostname = "dns.adguard.com")
+    private val adGuard = DnsHostnameEntry(name = "AdGuard", hostname = "dns.adguard-dns.com")
     private val quad9 = DnsHostnameEntry(name = "Quad9", hostname = "dns.quad9.net")
 
     @Test
@@ -62,5 +62,20 @@ class DnsCyclePolicyTest {
         )
 
         assertEquals(DnsCycleState(DNS_MODE_AUTO), next)
+    }
+
+    @Test
+    fun `passes a hostname that two selected entries share`() {
+        // After the AdGuard hostname change, a custom entry can name the same host as the built-in one.
+        val custom = DnsHostnameEntry(name = "AdGuard custom", hostname = adGuard.hostname)
+        val next = DnsCyclePolicy.nextState(
+            currentMode = DNS_MODE_ON,
+            currentHostname = adGuard.hostname,
+            includeOff = true,
+            includeAuto = true,
+            hostnames = listOf(adGuard, custom, quad9)
+        )
+
+        assertEquals(DnsCycleState(DNS_MODE_ON, quad9.hostname), next)
     }
 }

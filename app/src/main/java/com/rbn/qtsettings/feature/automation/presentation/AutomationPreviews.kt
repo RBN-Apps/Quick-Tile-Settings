@@ -80,7 +80,7 @@ private fun RuleTargetStepPreview() = QuickTileSettingsTheme {
         WifiRuleEditorScreen(
             WifiRuleDraft(ssid = "Home"), WifiRuleNetworks(),
             providers + listOf(
-                DnsHostnameEntry("adguard", "AdGuard DNS", "dns.adguard.com"),
+                DnsHostnameEntry("adguard", "AdGuard DNS", "dns.adguard-dns.com"),
                 DnsHostnameEntry("cloudflare", "Cloudflare", "one.one.one.one"),
                 DnsHostnameEntry("quad9", "Quad9 Security", "dns.quad9.net")),
             "Cloudflare", {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {},
