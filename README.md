@@ -124,7 +124,7 @@ Restoring replaces the app's current configuration. System permissions are not p
 
 Found a bug? Open **About → Report an issue** in the app to prepare a GitHub report. You can optionally include technical information and review it before submitting. About also has a feature request link.
 
-You can [report bugs or suggest features on GitHub](https://github.com/RBN-Apps/Quick-Tile-Settings/issues). Contributions to code, translations and documentation are welcome. See the [guide to adding a tile that needs Root or Shizuku](docs/privileged-tiles.md).
+You can [report bugs or suggest features on GitHub](https://github.com/RBN-Apps/Quick-Tile-Settings/issues). Contributions to code, translations and documentation are welcome.
 
 ### Build from source
 
