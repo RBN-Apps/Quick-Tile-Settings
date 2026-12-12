@@ -7,7 +7,7 @@ import com.rbn.qtsettings.feature.dns.domain.DnsTarget
 /** One source for the per-state DNS glyphs the tile, the shortcuts and the overview all show. */
 @DrawableRes
 fun dnsIconForHostname(hostname: String?): Int = when (hostname) {
-    "dns.adguard.com" -> R.drawable.ic_dns_on_adguard
+    "dns.adguard.com", "dns.adguard-dns.com" -> R.drawable.ic_dns_on_adguard
     "one.one.one.one" -> R.drawable.ic_dns_on_cloudflare
     "dns.quad9.net" -> R.drawable.ic_dns_on_quad9_security
     else -> R.drawable.ic_dns_on

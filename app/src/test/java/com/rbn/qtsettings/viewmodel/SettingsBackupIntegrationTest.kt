@@ -133,6 +133,66 @@ class SettingsBackupIntegrationTest : SettingsIntegrationFixture() {
     }
 
     @Test
+    fun backupRestore_withRetiredAdGuardHostname_keepsAutomationTargetsOnCurrentHostname() {
+        val oldBackupJson = """
+            {
+              "schemaVersion": 1,
+              "exportedAtEpochMillis": 1,
+              "dns": {
+                "toggleOff": true,
+                "toggleAuto": true,
+                "hostnames": [
+                  {
+                    "id": "adguard_default",
+                    "name": "AdGuard DNS",
+                    "hostname": "dns.adguard.com",
+                    "isPredefined": true,
+                    "isSelectedForCycle": true
+                  }
+                ],
+                "enableAutoRevert": false,
+                "autoRevertDelaySeconds": 5,
+                "requireUnlock": false,
+                "vpnDetectionEnabled": false,
+                "vpnDetectionMode": "tile_only",
+                "networkTypeDetectionEnabled": true,
+                "networkTypeDetectionMode": "tile_only",
+                "dnsStateOnWifi": "hostname",
+                "dnsHostnameOnWifi": "dns.adguard.com",
+                "wifiNetworkRulesEnabled": true,
+                "wifiNetworkRules": [
+                  {"id": "home", "ssid": "Home", "actionMode": "hostname", "dnsHostname": "dns.adguard.com"}
+                ],
+                "dnsStateOnMobile": "hostname",
+                "dnsHostnameOnMobile": "dns.adguard.com"
+              },
+              "usb": {
+                "toggleEnable": true,
+                "toggleDisable": true,
+                "alsoHideDevOptions": false,
+                "alsoDisableWirelessDebugging": false,
+                "enableAutoRevert": false,
+                "autoRevertDelaySeconds": 5,
+                "requireUnlock": false
+              },
+              "shortcuts": {
+                "enabledShortcutIds": [],
+                "favoriteShortcutIds": [],
+                "allowPinnedShortcutsWhenDisabled": false
+              }
+            }
+        """.trimIndent()
+
+        prefsManager.backup.restoreSettingsBackupJson(oldBackupJson)
+
+        assertEquals(DNS_MODE_ON, automation.dnsStateOnWifi.value)
+        assertEquals("dns.adguard-dns.com", automation.dnsHostnameOnWifi.value)
+        assertEquals(DNS_MODE_ON, automation.dnsStateOnMobile.value)
+        assertEquals("dns.adguard-dns.com", automation.dnsHostnameOnMobile.value)
+        assertEquals("dns.adguard-dns.com", automation.wifiNetworkRules.value.single().dnsHostname)
+    }
+
+    @Test
     fun wifiNetworkRules_restoreBackupWithOnlyInvalidRules_doesNotInventFallbackRules() {
         automation.setWifiNetworkRulesEnabled(true)
         assertTrue(automation.addWifiNetworkRule("Existing", null, "default", null))

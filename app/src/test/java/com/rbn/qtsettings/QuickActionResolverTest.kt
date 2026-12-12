@@ -109,7 +109,7 @@ class QuickActionResolverTest {
         assertFalse(actions.any { it.kind == QuickActionKind.DnsAuto })
         assertTrue(
             actions.any {
-                (it.kind as? QuickActionKind.DnsHostname)?.entry?.target?.value == "dns.adguard.com"
+                (it.kind as? QuickActionKind.DnsHostname)?.entry?.target?.value == "dns.adguard-dns.com"
             }
         )
         assertFalse(

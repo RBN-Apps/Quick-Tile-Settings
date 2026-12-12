@@ -16,7 +16,7 @@ class ShortcutCatalogTest {
         val entry = DnsHostnameEntry(
             id = "adguard_default",
             name = "AdGuard DNS",
-            hostname = "dns.adguard.com",
+            hostname = "dns.adguard-dns.com",
             isPredefined = true
         )
         assertEquals(
@@ -160,7 +160,7 @@ class ShortcutCatalogTest {
             DnsHostnameEntry(
                 id = "adguard_default",
                 name = "AdGuard",
-                hostname = "dns.adguard.com",
+                hostname = "dns.adguard-dns.com",
                 isPredefined = true
             ),
             DnsHostnameEntry(
@@ -291,7 +291,7 @@ class ShortcutCatalogTest {
         val entries = listOf(
             DnsHostnameEntry("custom", "Custom", "custom.example.com", false),
             DnsHostnameEntry("quad9_default", "Quad9", "dns.quad9.net", true),
-            DnsHostnameEntry("adguard_default", "AdGuard", "dns.adguard.com", true),
+            DnsHostnameEntry("adguard_default", "AdGuard", "dns.adguard-dns.com", true),
             DnsHostnameEntry(
                 "cloudflare_default",
                 "Cloudflare",
@@ -322,7 +322,7 @@ class ShortcutCatalogTest {
             DnsHostnameEntry(
                 id = "adguard_default",
                 name = "AdGuard",
-                hostname = "dns.adguard.com",
+                hostname = "dns.adguard-dns.com",
                 isPredefined = true
             )
         )

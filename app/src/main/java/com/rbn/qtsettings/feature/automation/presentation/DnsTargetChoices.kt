@@ -50,7 +50,7 @@ internal fun DnsTargetChoices(mode: String, hostname: String?, providers: List<D
                     { onTarget(DNS_MODE_ON, provider.hostname) }, Modifier.testTag("automation_target_${provider.id}"),
                     summary = provider.hostname,
                     icon = ImageVector.vectorResource(when (provider.hostname) {
-                        "dns.adguard.com" -> R.drawable.ic_dns_on_adguard
+                        "dns.adguard.com", "dns.adguard-dns.com" -> R.drawable.ic_dns_on_adguard
                         "one.one.one.one" -> R.drawable.ic_dns_on_cloudflare
                         "dns.quad9.net" -> R.drawable.ic_dns_on_quad9_security
                         else -> R.drawable.ic_dns_on
