@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_explanation">Die hier gewählte Methode gilt für alle unten aufgeführten Tiles. Sie brauchen bei jeder Nutzung Root oder einen laufenden, freigegebenen Shizuku-Dienst. Die einmalige Berechtigung für privates DNS und USB-Debugging gilt dafür nicht.</string>
+    <string name="access_status_unchecked">Noch nicht geprüft</string>
+    <string name="access_status_summary">%1$s: %2$s</string>
+    <string name="access_used_by_title">Verwendet von</string>
+    <string name="access_permissions_title">Erweiterter Systemzugriff</string>
+    <string name="access_permissions_summary">Root oder Shizuku bei jeder Nutzung, für Tiles wie die WLAN-Suchdrosselung</string>
+    <string name="access_success_title">Zugriff ist eingerichtet</string>
+    <string name="access_success_message">Öffne „%1$s“, um den aktuellen Zustand auf diesem Gerät zu prüfen.</string>
+    <string name="access_back_to_tile">Zurück zu %1$s</string>
+    <string name="access_add_tile">Tile zu den Schnelleinstellungen hinzufügen</string>
+    <string name="access_tile_added">Tile ist in den Schnelleinstellungen</string>
+    <string name="access_tile_not_added">Das Tile wurde nicht hinzugefügt. Du kannst es später im Bearbeitungsmodus der Schnelleinstellungen hinzufügen.</string>
+    <string name="access_check_again">Erneut prüfen</string>
+    <string name="access_allow_shizuku">In Shizuku erlauben</string>
+    <string name="access_check_state">Zustand erneut prüfen</string>
+    <string name="access_not_confirmed_title">Änderung nicht bestätigt</string>
+    <string name="access_unsupported_title">Auf diesem Gerät nicht verfügbar</string>
+</resources>

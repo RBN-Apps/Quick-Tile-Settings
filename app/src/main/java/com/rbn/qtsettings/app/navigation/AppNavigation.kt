@@ -27,7 +27,11 @@ class AppNavigation internal constructor(
         if (selected != area) area = selected
     }
 
-    val selectedTarget: AppRailTarget get() = AppRailTarget.forDestination(destination, area)
+    /** The shared access page stays inside the tile that sent the user there. */
+    val selectedTarget: AppRailTarget get() =
+        (globalStack.lastOrNull() as? AppRoute.PrivilegedAccess)?.origin
+            ?.let { AppRailTarget.forDestination(AppDestination.TileSettings, it) }
+            ?: AppRailTarget.forDestination(destination, area)
 
     /** Rail navigation replaces the global path; content links use [open] to retain their caller. */
     fun selectTarget(target: AppRailTarget) {
@@ -73,10 +77,11 @@ class AppNavigation internal constructor(
             AppDestination.UsbTile -> if (area == AppArea.Usb) AppRoute.UsbTile else return
             AppDestination.UsbActions -> if (area == AppArea.Usb) AppRoute.UsbActions else return
             AppDestination.UsbRevert -> if (area == AppArea.Usb) AppRoute.UsbRevert else return
+            AppDestination.PrivilegedAccess -> AppRoute.PrivilegedAccess()
         }
         val targetStack = if (route is AppRoute.Shortcuts || route is AppRoute.Settings ||
             route == AppRoute.About || route == AppRoute.Permissions || route == AppRoute.AdbInstructions ||
-            route == AppRoute.ShortcutHelp || route == AppRoute.Licenses)
+            route == AppRoute.ShortcutHelp || route == AppRoute.Licenses || route is AppRoute.PrivilegedAccess)
             globalStack else activeStack
         if (targetStack === globalStack) {
             val existing = targetStack.indexOf(route)
@@ -86,6 +91,17 @@ class AppNavigation internal constructor(
             }
         }
         if (targetStack.lastOrNull() != route) targetStack.add(route)
+    }
+
+    /**
+     * Opens the shared Root/Shizuku page for the current tile area, on top of that area, so its
+     * completion can lead back. The permission page uses [open] instead, without an origin.
+     */
+    fun openPrivilegedAccess() {
+        val route = AppRoute.PrivilegedAccess(origin = area)
+        val existing = globalStack.indexOf(route)
+        if (existing >= 0) while (globalStack.lastIndex > existing) globalStack.removeAt(globalStack.lastIndex)
+        else globalStack.add(route)
     }
 
     fun openAreaShortcuts() {
@@ -132,6 +148,7 @@ fun rememberAppNavigation(initialArea: AppArea = AppArea.Dns): AppNavigation {
     val selectedArea = rememberSaveable { mutableStateOf(initialArea) }
     val dns = rememberNavBackStack(AppNavigationSavedState, AppRoute.Dns)
     val usb = rememberNavBackStack(AppNavigationSavedState, AppRoute.Usb)
+    val wifiScan = rememberNavBackStack(AppNavigationSavedState, AppRoute.WifiScan)
     val global = rememberNavBackStack(AppNavigationSavedState)
-    return remember { AppNavigation(selectedArea, mapOf(AppArea.Dns to dns, AppArea.Usb to usb), global) }
+    return remember { AppNavigation(selectedArea, mapOf(AppArea.Dns to dns, AppArea.Usb to usb, AppArea.WifiScan to wifiScan), global) }
 }

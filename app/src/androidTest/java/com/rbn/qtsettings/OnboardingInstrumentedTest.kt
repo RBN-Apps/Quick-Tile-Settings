@@ -2,6 +2,7 @@ package com.rbn.qtsettings
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -23,6 +24,7 @@ import com.rbn.qtsettings.feature.onboarding.presentation.OnboardingUiState
 import com.rbn.qtsettings.feature.permissions.domain.PermissionMethod
 import com.rbn.qtsettings.feature.permissions.domain.PermissionSnapshot
 import com.rbn.qtsettings.feature.permissions.presentation.PermissionOperation
+import com.rbn.qtsettings.platform.tiles.TileAvailability
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -112,12 +114,16 @@ class OnboardingInstrumentedTest {
         assertEquals(listOf("show:Permission", "show:Tiles"), recorded)
     }
 
-    @Test fun tilesPage_namesWhatTheTwoTilesDo() {
+    /** Android 10 cannot run the Wi-Fi scan tile, so the page only names the tiles it can. */
+    @Test fun tilesPage_namesWhatEveryAvailableTileDoes() {
+        val wifiScan = TileAvailability.wifiScan(InstrumentationRegistry.getInstrumentation().targetContext)
         show(OnboardingStep.Tiles)
         compose.onNodeWithText(text(R.string.onboarding_tiles_title)).assertIsDisplayed()
-        listOf(R.string.onboarding_highlight_dns, R.string.onboarding_highlight_usb,
+        listOfNotNull(R.string.onboarding_highlight_dns, R.string.onboarding_highlight_usb,
+            R.string.wifi_scan_onboarding.takeIf { wifiScan },
             R.string.onboarding_highlight_revert, R.string.onboarding_highlight_shortcuts)
             .forEach { compose.onNodeWithText(text(it)).performScrollTo().assertIsDisplayed() }
+        if (!wifiScan) compose.onNodeWithText(text(R.string.wifi_scan_onboarding)).assertDoesNotExist()
     }
 
     @Test fun permissionPage_reportsTheChosenMethodAndCanBeDeferred() {
@@ -195,12 +201,21 @@ class OnboardingInstrumentedTest {
     }
 
     /** Android 13 places the tile itself; the row asks for it and reports what came back. */
-    @Test fun readyPage_offersBothTilesAndMarksTheOneAlreadyInThePanel() {
+    @Test fun readyPage_offersEveryAvailableTileAndMarksTheOneAlreadyInThePanel() {
+        val wifiScan = TileAvailability.wifiScan(InstrumentationRegistry.getInstrumentation().targetContext)
         show(OnboardingStep.Done, PermissionSnapshot(hasWriteSecureSettings = true),
             tilesInPanel = setOf(OnboardingTile.Dns))
-        compose.onNodeWithText(text(R.string.onboarding_tile_added)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.onboarding_tile_add_summary)).performScrollTo().performClick()
-        assertEquals(listOf("addTile:Usb"), recorded)
+        compose.onNode(hasText(text(R.string.tab_title_dns)) and
+            hasText(text(R.string.onboarding_tile_added)))
+            .performScrollTo().assertIsDisplayed().assertIsNotEnabled()
+        // Available tiles share a summary; identify each row by its title as well.
+        listOfNotNull(R.string.tab_title_usb, R.string.wifi_scan_title.takeIf { wifiScan }).forEach { title ->
+            compose.onNode(hasText(text(title)) and
+                hasText(text(R.string.onboarding_tile_add_summary)))
+                .performScrollTo().assertIsDisplayed().performClick()
+        }
+        assertEquals(listOfNotNull("addTile:Usb", "addTile:WifiScan".takeIf { wifiScan }), recorded)
+        if (!wifiScan) compose.onNodeWithText(text(R.string.wifi_scan_title)).assertDoesNotExist()
     }
 
     /** Below Android 13 nothing can be placed for the user, so the page explains the panel instead. */

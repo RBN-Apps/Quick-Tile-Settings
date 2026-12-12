@@ -76,7 +76,33 @@ class ShortcutSettingsStoreTest {
         assertFalse(restored.canExecuteShortcutId(ShortcutCatalog.SHORTCUT_ID_USB_ON))
     }
 
-    internal class RecordingPublisher : ShortcutPublisher {
+    @Test fun unsupportedWifiScan_isNeverExposedFavoritedOrExecuted() {
+        val wifiOn = ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON
+        // Stored by a backup from a newer device; Android 10 cannot run it.
+        prefs.edit().putStringSet("enabled_shortcut_ids_v1", setOf(wifiOn, ShortcutCatalog.SHORTCUT_ID_DNS_OFF)).commit()
+        val unsupportedPublisher = RecordingPublisher(wifiScanSupported = false)
+        val unsupported = ShortcutSettingsStore(prefs, providers, unsupportedPublisher)
+
+        assertFalse(unsupported.state.value.wifiScanSupported)
+        assertEquals(setOf(ShortcutCatalog.SHORTCUT_ID_DNS_OFF), unsupported.state.value.enabledIds)
+        assertFalse(unsupported.setShortcutExposureEnabled(wifiOn, true))
+        assertFalse(unsupported.setShortcutFavorite(wifiOn, true))
+        unsupported.setAllowPinnedShortcutsWhenDisabled(true)
+        assertFalse("Pinned fallback must not revive an unsupported action", unsupported.canExecuteShortcutId(wifiOn))
+        assertTrue(unsupportedPublisher.history.none { (enabled, _) -> wifiOn in enabled })
+
+        unsupported.restore(ShortcutSettingsBackup(setOf(wifiOn), setOf(wifiOn), true))
+        assertTrue(unsupported.state.value.enabledIds.isEmpty())
+        assertTrue(unsupported.state.value.favoriteIds.isEmpty())
+    }
+
+    @Test fun supportedWifiScan_canBeExposedAndExecuted() {
+        assertTrue(store.state.value.wifiScanSupported)
+        assertTrue(store.setShortcutExposureEnabled(ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF, true))
+        assertTrue(store.canExecuteShortcutId(ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF))
+    }
+
+    internal class RecordingPublisher(override val wifiScanSupported: Boolean = true) : ShortcutPublisher {
         var entries = emptyList<DnsHostnameEntry>()
         val history = mutableListOf<Pair<Set<String>, Set<String>>>()
         override fun maxCount() = 2

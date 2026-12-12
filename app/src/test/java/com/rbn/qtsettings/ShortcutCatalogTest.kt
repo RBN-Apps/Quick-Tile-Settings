@@ -139,7 +139,7 @@ class ShortcutCatalogTest {
     // === getAvailableShortcutIds ===
 
     @Test
-    fun getAvailableShortcutIds_emptyHostnames_containsAllSevenBuiltIns() {
+    fun getAvailableShortcutIds_emptyHostnames_containsAllNineBuiltIns() {
         val result = ShortcutCatalog.getAvailableShortcutIds(emptyList())
         val expected = setOf(
             ShortcutCatalog.SHORTCUT_ID_DNS_OFF,
@@ -148,7 +148,9 @@ class ShortcutCatalogTest {
             ShortcutCatalog.SHORTCUT_ID_DNS_CLOUDFLARE,
             ShortcutCatalog.SHORTCUT_ID_DNS_QUAD9,
             ShortcutCatalog.SHORTCUT_ID_USB_ON,
-            ShortcutCatalog.SHORTCUT_ID_USB_OFF
+            ShortcutCatalog.SHORTCUT_ID_USB_OFF,
+            ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON,
+            ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF
         )
         assertEquals(expected, result)
     }
@@ -171,7 +173,7 @@ class ShortcutCatalogTest {
             )
         )
         val result = ShortcutCatalog.getAvailableShortcutIds(predefined)
-        assertEquals("Predefined entries must not grow the ID set beyond 7", 7, result.size)
+        assertEquals("Predefined entries must not grow the ID set beyond 9", 9, result.size)
     }
 
     @Test
@@ -187,7 +189,7 @@ class ShortcutCatalogTest {
         )
         val result = ShortcutCatalog.getAvailableShortcutIds(custom)
 
-        assertEquals("Expected 8 IDs (7 built-in + 1 custom)", 8, result.size)
+        assertEquals("Expected 10 IDs (9 built-in + 1 custom)", 10, result.size)
         assertTrue(
             "Custom ID 'dns_custom_$uuid' must be present",
             result.contains("dns_custom_$uuid")
@@ -206,13 +208,29 @@ class ShortcutCatalogTest {
         }
         val result = ShortcutCatalog.getAvailableShortcutIds(customs)
 
-        assertEquals("Expected 10 IDs (7 built-in + 3 custom)", 10, result.size)
+        assertEquals("Expected 12 IDs (9 built-in + 3 custom)", 12, result.size)
         customs.forEach { entry ->
             assertTrue(
                 "Custom ID for '${entry.name}' must be present",
                 result.contains("dns_custom_${entry.id}")
             )
         }
+    }
+
+    @Test
+    fun getAvailableShortcutIds_wifiScanUnsupported_omitsOnlyWifiScanActions() {
+        val supported = ShortcutCatalog.getAvailableShortcutIds(emptyList())
+        val unsupported = ShortcutCatalog.getAvailableShortcutIds(emptyList(), wifiScanSupported = false)
+        assertEquals(supported - ShortcutCatalog.wifiScanShortcutIds, unsupported)
+        assertEquals(7, unsupported.size)
+    }
+
+    @Test
+    fun getOrderedShortcutIds_wifiScanUnsupported_keepsOrderWithoutWifiScanActions() {
+        val supported = ShortcutCatalog.getOrderedShortcutIds(emptyList())
+        val unsupported = ShortcutCatalog.getOrderedShortcutIds(emptyList(),
+            favoriteShortcutIds = setOf(ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON), wifiScanSupported = false)
+        assertEquals(supported.filterNot { it in ShortcutCatalog.wifiScanShortcutIds }, unsupported)
     }
 
     // === getOrderedShortcutIds ===
@@ -227,7 +245,9 @@ class ShortcutCatalogTest {
             ShortcutCatalog.SHORTCUT_ID_DNS_CLOUDFLARE,
             ShortcutCatalog.SHORTCUT_ID_DNS_QUAD9,
             ShortcutCatalog.SHORTCUT_ID_USB_ON,
-            ShortcutCatalog.SHORTCUT_ID_USB_OFF
+            ShortcutCatalog.SHORTCUT_ID_USB_OFF,
+            ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON,
+            ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF
         )
         assertEquals(expectedOrder, result)
     }
@@ -251,7 +271,7 @@ class ShortcutCatalogTest {
             dnsAutoIndex < customIndex
         )
         assertTrue("Custom entry must preserve its effective DNS position", customIndex < adGuardIndex)
-        assertEquals("Total entries: 7 built-in + 1 custom", 8, result.size)
+        assertEquals("Total entries: 9 built-in + 1 custom", 10, result.size)
     }
 
     @Test
@@ -333,7 +353,7 @@ class ShortcutCatalogTest {
             1,
             result.count { it == ShortcutCatalog.SHORTCUT_ID_DNS_ADGUARD }
         )
-        assertEquals("Total must still be 7", 7, result.size)
+        assertEquals("Total must still be 9", 9, result.size)
     }
 
     @Test
@@ -380,4 +400,5 @@ class ShortcutCatalogTest {
         assertEquals(ShortcutCatalog.SHORTCUT_ID_DNS_AUTO, result.first())
         assertFalse(result.contains("unknown_shortcut_id"))
     }
+
 }

@@ -54,8 +54,21 @@ class ShortcutSettingsViewModelTest {
         } finally { owners.clear() }
     }
 
-    private class FakeSettings : ShortcutSettings {
-        override val state = MutableStateFlow(ShortcutConfiguration(maxCount = 2))
+    @Test fun unsupportedWifiScan_hasNoSectionOrRows() {
+        val unsupported = ShortcutSettingsViewModel(FakeSettings(wifiScanSupported = false),
+            MutableStateFlow(emptyList()), SavedStateHandle())
+        val supported = ShortcutSettingsViewModel(FakeSettings(), MutableStateFlow(emptyList()), SavedStateHandle())
+        val owners = ViewModelStore().apply { put("unsupported", unsupported); put("supported", supported) }
+        try {
+            assertEquals(listOf(ShortcutSection.Dns, ShortcutSection.Usb), unsupported.state.value.sections)
+            assertTrue(unsupported.state.value.wifiScanItems.isEmpty())
+            assertEquals(ShortcutSection.entries, supported.state.value.sections)
+            assertEquals(2, supported.state.value.wifiScanItems.size)
+        } finally { owners.clear() }
+    }
+
+    private class FakeSettings(wifiScanSupported: Boolean = true) : ShortcutSettings {
+        override val state = MutableStateFlow(ShortcutConfiguration(maxCount = 2, wifiScanSupported = wifiScanSupported))
         override fun setShortcutExposureEnabled(shortcutId: String, enabled: Boolean) = false
         override fun setShortcutFavorite(shortcutId: String, favorite: Boolean) = false
         override fun setAllowPinnedShortcutsWhenDisabled(enabled: Boolean) { state.value = state.value.copy(allowPinnedWhenDisabled = enabled) }

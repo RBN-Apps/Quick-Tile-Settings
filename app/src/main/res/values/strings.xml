@@ -23,6 +23,7 @@
     <!-- UI Settings Screen -->
     <string name="setting_title_private_dns">Private DNS Tile</string>
     <string name="setting_title_usb_debugging">USB Debugging Tile</string>
+    <string name="setting_title_wifi_scan">Wi-Fi Scan Throttling Tile</string>
     <string name="setting_desc_tile_cycles">Choose the states to switch between when you tap the tile:</string>
     <string name="app_settings_title">Settings</string>
     <string name="tab_title_dns">Private DNS</string>
@@ -272,6 +273,12 @@
     <string name="shortcut_toast_dns_hostname">Private DNS set to %1$s</string>
     <string name="shortcut_toast_usb_on">USB Debugging enabled</string>
     <string name="shortcut_toast_usb_off">USB Debugging disabled</string>
+    <string name="shortcut_wifi_scan_on_short">Scan limit on</string>
+    <string name="shortcut_wifi_scan_on_long">Turn Wi-Fi scan throttling on</string>
+    <string name="shortcut_wifi_scan_off_short">Scan limit off</string>
+    <string name="shortcut_wifi_scan_off_long">Turn Wi-Fi scan throttling off</string>
+    <string name="shortcut_toast_wifi_scan_on">Wi-Fi scan throttling on</string>
+    <string name="shortcut_toast_wifi_scan_off">Wi-Fi scan throttling off</string>
     <string name="shortcut_toast_permission_missing">Permission missing. Open the app to grant it.</string>
     <string name="shortcut_toast_action_disabled">Shortcut action is disabled. Enable it in the app first.</string>
     <string name="shortcut_toast_action_unavailable">Shortcut action is no longer available. Check the app configuration.</string>
@@ -279,7 +286,7 @@
 
     <!-- Shortcut Settings -->
     <string name="shortcut_settings_title">Shortcut Actions</string>
-    <string name="shortcut_settings_description">Choose which actions to use as Android app shortcuts. You can run them from launchers, Samsung Routines or Tasker, or pin them to the home screen.\n\nAndroid allows up to %1$d active dynamic shortcuts for this app in the launcher at once.\n\nTap the star to mark up to %2$d active actions as favorites. Favorites get the highest priority, so launchers are more likely to show them first. Disabled actions cannot be favorites.\n\nDisabled actions are blocked by default. Enable “Allow disabled pinned shortcuts” in the shortcut list if you want shortcuts you have already pinned to keep working after you disable them there.</string>
+    <string name="shortcut_settings_description">Choose which actions to use as Android app shortcuts. You can run them from launchers or compatible automation apps, or pin them to the home screen.\n\nAndroid allows up to %1$d active dynamic shortcuts for this app in the launcher at once.\n\nTap the star to mark up to %2$d active actions as favorites. Favorites get the highest priority, so launchers are more likely to show them first. Disabled actions cannot be favorites.\n\nDisabled actions are blocked by default. Enable “Allow disabled pinned shortcuts” in the shortcut list if you want shortcuts you have already pinned to keep working after you disable them there.</string>
     <string name="shortcut_settings_limit">Active shortcuts: %1$d / %2$d</string>
     <string name="shortcut_settings_limit_reached_title">Shortcut limit reached</string>
     <string name="shortcut_settings_limit_reached">Shortcut limit reached. Disable another action first.</string>
@@ -306,7 +313,7 @@
     <string name="shortcut_help_step_pin_title">Pin an action to the home screen</string>
     <string name="shortcut_help_step_pin_summary">Touch and hold an action in the menu and drag it onto a free spot on the home screen. It becomes its own icon there and runs the action when you tap it.</string>
     <string name="shortcut_help_step_automate_title">Trigger from other apps</string>
-    <string name="shortcut_help_step_automate_summary">Automation apps such as Tasker, MacroDroid or Samsung Routines can start the same actions as a step in a routine.</string>
+    <string name="shortcut_help_step_automate_summary">Choose an Android app shortcut in your automation app. Direct action intents are blocked to prevent other apps from changing system settings.</string>
     <string name="shortcut_help_rules_title">Active actions and favorites</string>
     <string name="shortcut_help_permission_title">Permission</string>
     <string name="shortcut_help_permission_summary">Shortcut actions change the same system settings as the tiles and need the same permission. Without it, an action only reports that the permission is missing.</string>
@@ -425,7 +432,7 @@
     <string name="about_automation_details">Choose DNS settings for Wi-Fi and mobile data, and decide what happens when a VPN connects. Wi-Fi rules can match a network name and, optionally, an access point address (BSSID). Background detection needs the relevant permissions and a running service. Notifications depend on your Android version.</string>
     <string name="about_safety_title">Temporary changes &amp; device unlock</string>
     <string name="about_safety_details">Return to the previous DNS or USB debugging setting after a configured delay. You can also require device unlock before a tile changes its setting.</string>
-    <string name="about_shortcuts_details">Run actions from shortcuts and Quick Actions, or pin them to the home screen. DNS and USB share the available action slots and four favorites. The action limit depends on your device and is shown in the shortcut overview.</string>
+    <string name="about_shortcuts_details">Run actions from shortcuts and Quick Actions, or pin them to the home screen. DNS, USB and Wi-Fi scan throttling share the available action slots and four favorites. The action limit depends on your device and is shown in the shortcut overview.</string>
     <string name="about_backup_details">Export tile settings, DNS entries, automation rules and shortcuts to a file. You can restore current backups and supported older ones. Restoring replaces existing settings. Grant system permissions separately on each device.</string>
     <string name="about_technical_title">Technical information</string>
     <string name="about_version_label">Version / build number</string>
@@ -452,7 +459,7 @@
     <string name="permission_is_granted">Permission granted</string>
     <string name="permission_not_setup">Not set up yet</string>
     <string name="permission_grant_running">Granting permission…</string>
-    <string name="permission_page_explanation">Switching DNS and USB debugging requires WRITE_SECURE_SETTINGS. Android does not offer a normal permission prompt for this access.</string>
+    <string name="permission_page_explanation">Switching DNS and USB debugging requires WRITE_SECURE_SETTINGS. Android does not offer a normal permission prompt for this access. Wi-Fi scan throttling does not use this permission; it needs Root or Shizuku at every use.</string>
     <string name="permission_refresh">Check again</string>
     <string name="permission_status_action">Tap to check the status again</string>
     <string name="permission_methods_title">Setup methods</string>
@@ -495,7 +502,7 @@
     <string name="onboarding_next">Next</string>
     <string name="onboarding_later">Set this up later</string>
     <string name="onboarding_finish">Finish setup</string>
-    <string name="onboarding_welcome_subtitle">Switch Private DNS and USB debugging from Quick Settings.</string>
+    <string name="onboarding_welcome_subtitle">Switch Private DNS, USB debugging and Wi-Fi scan throttling from Quick Settings.</string>
     <string name="onboarding_tiles_title">What the tiles do</string>
     <string name="onboarding_tiles_subtitle">Choose what happens when you tap each tile.</string>
     <string name="onboarding_highlight_dns">Switch between Off, Auto and your own DNS providers with one tile.</string>
@@ -505,7 +512,7 @@
     <string name="onboarding_highlight_shortcuts_title">Shortcuts</string>
     <string name="onboarding_highlight_shortcuts">Every action is an app shortcut too, for launchers and automation apps.</string>
     <string name="onboarding_permission_title">One permission first</string>
-    <string name="onboarding_permission_subtitle">The tiles need WRITE_SECURE_SETTINGS to change these settings. Android has no permission dialog for it, so you need to grant it once during setup.</string>
+    <string name="onboarding_permission_subtitle">Private DNS and USB debugging need WRITE_SECURE_SETTINGS. Android has no permission dialog for it, so grant it once during setup. Wi-Fi scan throttling does not use this permission; you set it up with Root or Shizuku on its own page.</string>
     <string name="onboarding_methods_title">Choose a setup method</string>
     <string name="onboarding_method_adb">Works on every device with a computer and a USB cable.</string>
     <string name="onboarding_method_shizuku_ready">Shizuku is running. Grant the permission in two taps.</string>
@@ -516,17 +523,55 @@
     <string name="onboarding_grant_root_subtitle">Your root manager runs the command and may ask you to confirm.</string>
     <string name="onboarding_adb_verify">The app checks the permission while you complete the steps on your computer. It continues automatically once permission is granted.</string>
     <string name="onboarding_done_title">Ready</string>
-    <string name="onboarding_done_subtitle">The permission is granted and both tiles can switch their settings.</string>
+    <string name="onboarding_done_subtitle">The permission is granted. Private DNS and USB debugging can now switch their settings. Wi-Fi scan throttling is set up with Root or Shizuku on its own page.</string>
     <string name="onboarding_pending_title">Permission not granted yet</string>
-    <string name="onboarding_pending_subtitle">The tiles stay inactive until WRITE_SECURE_SETTINGS is granted.</string>
+    <string name="onboarding_pending_subtitle">Private DNS and USB debugging need WRITE_SECURE_SETTINGS. Wi-Fi scan throttling does not; you set it up with Root or Shizuku on its own page.</string>
     <string name="onboarding_pending_hint">You can continue setup under Help &amp; info.</string>
-    <string name="onboarding_add_tile_title">Add the tile</string>
-    <string name="onboarding_add_tile_summary">Pull down the quick settings panel, open its edit mode and drag Private DNS or USB Debugging into the panel.</string>
+    <string name="onboarding_add_tile_title">Add the tiles</string>
+    <string name="onboarding_add_tile_summary">Pull down the quick settings panel, open its edit mode and drag Private DNS, USB Debugging or Wi-Fi scan throttling into the panel.</string>
     <string name="onboarding_replay_title">Show the introduction again</string>
     <string name="onboarding_replay_summary">Show the introduction and permission setup again.</string>
     <string name="platform_tools_url" translatable="false">https://developer.android.com/tools/releases/platform-tools</string>
     <string name="onboarding_tile_add_summary">Add it to the quick settings panel</string>
     <string name="onboarding_tile_added">In the quick settings panel</string>
+
+    <!-- Root/Shizuku access, shared by every tile that needs it at each use -->
+    <string name="privileged_access_title">Root or Shizuku access</string>
+    <string name="privileged_access_summary">How this tile reaches the protected system setting</string>
+    <string name="privileged_methods_title">Access method</string>
+    <string name="privileged_method_shizuku">Shizuku</string>
+    <string name="privileged_method_root">Root</string>
+    <string name="privileged_method_shizuku_summary">Start Shizuku and allow Quick-Tile Settings. Shizuku has to keep running; without root, start it again after every restart.</string>
+    <string name="privileged_method_root_summary">For rooted devices. Allow Quick-Tile Settings in your root manager and keep the grant.</string>
+    <string name="privileged_status_verified">Access verified</string>
+    <string name="privileged_status_missing">Access not set up</string>
+    <string name="privileged_status_unavailable">No access</string>
+    <string name="privileged_status_checking">Checking access…</string>
+    <string name="privileged_warning_title">Root or Shizuku access needed</string>
+    <string name="privileged_setup_action">Set up access</string>
+    <string name="privileged_open_shizuku">Open Shizuku</string>
+    <string name="privileged_shizuku_guide">Shizuku setup guide</string>
+    <string name="privileged_no_browser">Open shizuku.rikka.app in a browser for setup instructions.</string>
+    <string name="privileged_failure_setup_required">Choose Root or Shizuku to set up access.</string>
+    <string name="privileged_failure_unsupported">This device does not offer the system control this tile needs. Some Android versions and manufacturers do not allow it.</string>
+    <string name="privileged_failure_shizuku_stopped">Shizuku is not running. Start it in the Shizuku app.</string>
+    <string name="privileged_failure_shizuku_permission">Quick-Tile Settings is not allowed to use Shizuku yet.</string>
+    <string name="privileged_failure_root_denied">Root access is unavailable or was denied. Check the grant in your root manager.</string>
+    <string name="privileged_failure_connection">Could not reach the protected system service. Check Root or Shizuku and try again.</string>
+    <string name="privileged_failure_timeout">The check took too long. Answer any root request or restart Shizuku, then try again.</string>
+    <string name="privileged_failure_not_applied">Android did not confirm the change. Check the current state before trying again.</string>
+
+    <!-- Wi-Fi scan throttling -->
+    <string name="wifi_scan_title">Wi-Fi scan throttling</string>
+    <string name="wifi_scan_short_title">Wi-Fi scans</string>
+    <string name="wifi_scan_description">When on, Android limits how often apps may scan for Wi-Fi networks. Turn it off for a while for apps such as Wi-Fi analyzers. Wi-Fi itself stays on. Requires Android 11 or newer.</string>
+    <string name="wifi_scan_enabled">Scan throttling is on</string>
+    <string name="wifi_scan_disabled">Scan throttling is off</string>
+    <string name="wifi_scan_unknown">State unknown</string>
+    <string name="wifi_scan_toggle">Tap to switch scan throttling on or off</string>
+    <string name="wifi_scan_onboarding">Lift Android\'s limit on Wi-Fi scans, for example for analyzer apps. Needs Root or Shizuku at every use instead of a one-time permission.</string>
+    <string name="about_wifi_scan_details">Turn Android\'s Wi-Fi scan throttling off and on again, for example for Wi-Fi analyzer apps. The tile needs Root or a running Shizuku service every time it switches; set this up on the tile\'s page. Requires Android 11 or newer.</string>
+
     <string name="about_third_party_licenses">Third-party licenses</string>
     <string name="licenses_intro">This app is built on these open-source libraries. Tap a library to read its license.</string>
 </resources>

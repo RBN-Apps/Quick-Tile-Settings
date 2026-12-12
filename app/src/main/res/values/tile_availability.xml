@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Wi-Fi scan throttling has no supported control before Android 11. The tile service is
+        enabled from this value, and every other surface (navigation, shortcuts, quick actions,
+        onboarding) reads it too, so Android 10 never offers a tile it cannot run.
+    -->
+    <bool name="wifi_scan_tile_supported">false</bool>
+</resources>

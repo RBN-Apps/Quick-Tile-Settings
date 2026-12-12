@@ -20,6 +20,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.collectLatest
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.booleanResource
+import com.rbn.qtsettings.R
+import com.rbn.qtsettings.feature.onboarding.domain.OnboardingTile
+import com.rbn.qtsettings.feature.privileged.presentation.PrivilegedAccessRoot
+import com.rbn.qtsettings.feature.privileged.presentation.PrivilegedAccessViewModel
+import com.rbn.qtsettings.feature.privileged.presentation.PrivilegedSetupCompletion
+import com.rbn.qtsettings.feature.privileged.presentation.PrivilegedTileUse
+import com.rbn.qtsettings.feature.wifiscan.presentation.ScanThrottleRoot
+import com.rbn.qtsettings.feature.wifiscan.presentation.ScanThrottleViewModel
 import com.rbn.qtsettings.app.navigation.AppDestination
 import com.rbn.qtsettings.app.navigation.AppArea
 import com.rbn.qtsettings.app.navigation.AppNavigationContent
@@ -46,6 +59,14 @@ import com.rbn.qtsettings.feature.settings.presentation.AppSettingsRoot
 import com.rbn.qtsettings.feature.settings.presentation.AboutRoot
 import com.rbn.qtsettings.feature.settings.presentation.LicensesScreen
 
+/** A tile area whose tile runs through Root/Shizuku, with what the shared access page shows for it. */
+private class PrivilegedTile(@param:StringRes val title: Int, val icon: ImageVector, val onboardingTile: OnboardingTile)
+
+private val AppArea.privilegedTile: PrivilegedTile? get() = when (this) {
+    AppArea.WifiScan -> PrivilegedTile(R.string.wifi_scan_title, Icons.Default.Wifi, OnboardingTile.WifiScan)
+    AppArea.Dns, AppArea.Usb -> null
+}
+
 /** Binds feature owners to the app shell and Navigation 3 destinations. */
 @Composable
 fun AppRoot(
@@ -55,8 +76,13 @@ fun AppRoot(
     dnsViewModel: DnsSettingsViewModel,
     automationViewModel: AutomationViewModel,
     shortcutViewModelFactory: ViewModelProvider.Factory,
+    scanThrottleViewModelFactory: ViewModelProvider.Factory,
+    privilegedAccessViewModelFactory: ViewModelProvider.Factory,
     externalArea: AppArea?,
+    externalAccessSetup: Boolean,
     onExternalAreaConsumed: () -> Unit,
+    /** Android 13's add-tile request; null where the system has none. */
+    onAddTile: ((OnboardingTile, (Boolean) -> Unit) -> Unit)?,
     onOpenAdbSettings: () -> Unit,
     onRequestShizukuPermission: () -> Unit,
     onRestartOnboarding: () -> Unit
@@ -75,14 +101,21 @@ fun AppRoot(
         navigation.open(AppDestination.Permissions)
         viewModel.refresh()
     }
-    LaunchedEffect(externalArea) {
+    LaunchedEffect(externalArea, externalAccessSetup) {
         externalArea?.let {
             navigation.openTileArea(it)
+            // An unconfigured or failing privileged tile leads straight to setup, Back to its page.
+            if (externalAccessSetup && it.privilegedTile != null) navigation.openPrivilegedAccess()
             onExternalAreaConsumed()
         }
     }
+    val wifiScanSupported = booleanResource(R.bool.wifi_scan_tile_supported)
+    // Every tile that runs through Root/Shizuku; the shared access page lists what its choice affects.
+    val privilegedTiles = AppArea.entries.filter {
+        it.privilegedTile != null && (it != AppArea.WifiScan || wifiScanSupported)
+    }
     LaunchedEffect(initialized, hasPermission, helpShown, externalArea) {
-        if (externalArea == null && initialized && !hasPermission && !helpShown) showPermissionHelp()
+        if (externalArea == null && navigation.area !in privilegedTiles && initialized && !hasPermission && !helpShown) showPermissionHelp()
     }
     val snackbar = remember { SnackbarHostState() }
     AppStatusEffects(settingsViewModel, automationViewModel, snackbar)
@@ -130,6 +163,28 @@ fun AppRoot(
                         onOpenRuleTarget = navigation::openWifiRuleTarget,
                         onCloseRuleEditor = navigation::closeWifiRule, onBack = navigation::back)
                 }
+            } else if (route == AppRoute.WifiScan) {
+                val scanThrottle: ScanThrottleViewModel = viewModel(factory = scanThrottleViewModelFactory)
+                ScanThrottleRoot(scanThrottle, onOpenAccess = navigation::openPrivilegedAccess,
+                    onOpenShortcuts = navigation::openAreaShortcuts,
+                    onRequestShizukuPermission = onRequestShizukuPermission)
+            } else if (route is AppRoute.PrivilegedAccess) {
+                val access: PrivilegedAccessViewModel = viewModel(factory = privilegedAccessViewModelFactory)
+                val origin = route.origin?.takeIf { it in privilegedTiles }
+                PrivilegedAccessRoot(access, onRequestShizukuPermission,
+                    completion = origin?.let { area ->
+                        area.privilegedTile?.let { tile ->
+                            { tileAdded: Boolean?, onAddResult: (Boolean) -> Unit ->
+                                PrivilegedSetupCompletion(tile.title,
+                                    onBackToTile = { navigation.selectArea(area) },
+                                    onAddTile = onAddTile?.let { add -> { add(tile.onboardingTile, onAddResult) } },
+                                    tileAdded = tileAdded)
+                            }
+                        }
+                    },
+                    usedBy = privilegedTiles.mapNotNull { area ->
+                        area.privilegedTile?.let { PrivilegedTileUse(it.title, it.icon) { navigation.selectArea(area) } }
+                    })
             } else if (route is AppRoute.Shortcuts) {
                 ShortcutSettingsRoot(shortcutViewModelFactory,
                     onOpenHelp = { navigation.open(AppDestination.ShortcutHelp) },
@@ -137,6 +192,7 @@ fun AppRoot(
                     initialSection = if (!route.focusOrigin) null else when (route.origin) {
                         AppArea.Dns -> ShortcutSection.Dns
                         AppArea.Usb -> ShortcutSection.Usb
+                        AppArea.WifiScan -> ShortcutSection.WifiScan
                     })
             } else if (route == AppRoute.ShortcutHelp) {
                 ShortcutHelpRoot(shortcutViewModelFactory, showPermissionHelp, Modifier.fillMaxSize())
@@ -145,7 +201,12 @@ fun AppRoot(
                     viewModel, onOpenAdb = { navigation.open(AppDestination.AdbInstructions) },
                     onOpenDeveloperOptions = onOpenAdbSettings,
                     onRequestShizukuPermission = onRequestShizukuPermission,
-                    onOpenAutomation = navigation::openPermissionAutomation)
+                    onOpenAutomation = navigation::openPermissionAutomation,
+                    privilegedAccess = if (privilegedTiles.isEmpty()) null else {
+                        val access: PrivilegedAccessViewModel = viewModel(factory = privilegedAccessViewModelFactory)
+                        access.state.collectAsStateWithLifecycle().value
+                    },
+                    onOpenPrivilegedAccess = { navigation.open(AppDestination.PrivilegedAccess) })
             } else if (route == AppRoute.AdbInstructions) {
                 AdbInstructionsRoot()
             } else if (route == AppRoute.About) {

@@ -1,6 +1,7 @@
 package com.rbn.qtsettings.app
 
 import android.content.Context
+import android.net.wifi.WifiManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
@@ -19,6 +20,15 @@ import com.rbn.qtsettings.platform.automation.AndroidVpnAutomationGateway
 import com.rbn.qtsettings.platform.automation.AndroidWifiDiscoverySource
 import com.rbn.qtsettings.platform.dns.AndroidDnsSystemGateway
 import com.rbn.qtsettings.platform.usb.AndroidUsbSystemGateway
+import com.rbn.qtsettings.feature.wifiscan.domain.ScanThrottleActions
+import com.rbn.qtsettings.feature.wifiscan.presentation.ScanThrottleViewModel
+import com.rbn.qtsettings.platform.privileged.AndroidPrivilegedAccessSettings
+import com.rbn.qtsettings.platform.privileged.AndroidPrivilegedRunner
+import com.rbn.qtsettings.platform.privileged.PrivilegedAccessWatcher
+import com.rbn.qtsettings.feature.privileged.domain.PrivilegedAccessManager
+import com.rbn.qtsettings.feature.privileged.presentation.PrivilegedAccessViewModel
+import com.rbn.qtsettings.platform.wifiscan.AndroidScanThrottleGateway
+import com.rbn.qtsettings.platform.wifiscan.AndroidScanThrottlePreferences
 import com.rbn.qtsettings.feature.permissions.presentation.AppPermissionViewModel
 import com.rbn.qtsettings.feature.settings.presentation.AppSettingsViewModel
 import com.rbn.qtsettings.platform.permissions.AndroidPermissionGateway
@@ -37,6 +47,33 @@ class AppContainer(context: Context) {
     val stores: AppStores by lazy { AppStores.getInstance(applicationContext) }
     val vpnAutomation by lazy {
         VpnAutomation(AndroidVpnAutomationGateway(applicationContext))
+    }
+    // Root/Shizuku tiles share one method choice, one live verdict and one privileged connection.
+    private val privilegedAccessSettings by lazy { AndroidPrivilegedAccessSettings(applicationContext) }
+    val privilegedRunner by lazy { AndroidPrivilegedRunner(applicationContext) }
+    val privilegedAccess by lazy {
+        PrivilegedAccessManager(privilegedAccessSettings, privilegedRunner)
+            .also(PrivilegedAccessWatcher::attach)
+    }
+    val privilegedAccessViewModelFactory = object : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            require(modelClass == PrivilegedAccessViewModel::class.java)
+            @Suppress("UNCHECKED_CAST")
+            return PrivilegedAccessViewModel(privilegedAccess) as T
+        }
+    }
+    val scanThrottleActions by lazy {
+        ScanThrottleActions(
+            AndroidScanThrottlePreferences(applicationContext),
+            privilegedAccess,
+            AndroidScanThrottleGateway(privilegedRunner, applicationContext.getSystemService(WifiManager::class.java)))
+    }
+    val scanThrottleViewModelFactory = object : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            require(modelClass == ScanThrottleViewModel::class.java)
+            @Suppress("UNCHECKED_CAST")
+            return ScanThrottleViewModel(scanThrottleActions) as T
+        }
     }
     val usbSettingsStore get() = stores.usb
     val usbActions by lazy { UsbActions(AndroidUsbSystemGateway(applicationContext)) }

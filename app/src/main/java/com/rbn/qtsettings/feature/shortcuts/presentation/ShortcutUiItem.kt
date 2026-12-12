@@ -70,6 +70,21 @@ internal data class ShortcutUiItem(
     val iconRes: Int
 )
 
+internal fun buildScanThrottleShortcutItems() = listOf(
+        ShortcutUiItem(
+            id = ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON,
+            title = ShortcutText.Resource(R.string.shortcut_wifi_scan_on_short),
+            subtitle = ShortcutText.Resource(R.string.shortcut_wifi_scan_on_long),
+            iconRes = R.drawable.ic_wifi_scan
+        ),
+        ShortcutUiItem(
+            id = ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF,
+            title = ShortcutText.Resource(R.string.shortcut_wifi_scan_off_short),
+            subtitle = ShortcutText.Resource(R.string.shortcut_wifi_scan_off_long),
+            iconRes = R.drawable.ic_wifi_scan_off
+        )
+    )
+
 internal fun buildUsbShortcutItems() = listOf(
         ShortcutUiItem(
             id = ShortcutCatalog.SHORTCUT_ID_USB_ON,

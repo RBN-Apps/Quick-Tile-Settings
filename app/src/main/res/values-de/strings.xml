@@ -24,6 +24,7 @@
     <!-- UI Settings Screen -->
     <string name="setting_title_private_dns">Tile für privates DNS</string>
     <string name="setting_title_usb_debugging">Tile für USB-Debugging</string>
+    <string name="setting_title_wifi_scan">Tile für WLAN-Suchdrosselung</string>
     <string name="setting_desc_tile_cycles">Wähle die Zustände, zwischen denen das Tile umschaltet:</string>
     <string name="app_settings_title">Einstellungen</string>
     <string name="tab_title_dns">Privates DNS</string>
@@ -264,6 +265,12 @@
     <string name="shortcut_toast_dns_hostname">Privates DNS auf %1$s gesetzt</string>
     <string name="shortcut_toast_usb_on">USB-Debugging aktiviert</string>
     <string name="shortcut_toast_usb_off">USB-Debugging deaktiviert</string>
+    <string name="shortcut_wifi_scan_on_short">Suchlimit an</string>
+    <string name="shortcut_wifi_scan_on_long">WLAN-Suchdrosselung einschalten</string>
+    <string name="shortcut_wifi_scan_off_short">Suchlimit aus</string>
+    <string name="shortcut_wifi_scan_off_long">WLAN-Suchdrosselung ausschalten</string>
+    <string name="shortcut_toast_wifi_scan_on">WLAN-Suchdrosselung eingeschaltet</string>
+    <string name="shortcut_toast_wifi_scan_off">WLAN-Suchdrosselung ausgeschaltet</string>
     <string name="shortcut_toast_permission_missing">Berechtigung fehlt. Öffne die App, um sie zu erteilen.</string>
     <string name="shortcut_toast_action_disabled">Shortcut-Aktion ist deaktiviert. Aktiviere sie zuerst in der App.</string>
     <string name="shortcut_toast_action_unavailable">Diese Shortcut-Aktion ist nicht mehr verfügbar. Prüfe die App-Einstellungen.</string>
@@ -271,7 +278,7 @@
 
     <!-- Shortcut Settings -->
     <string name="shortcut_settings_title">Shortcut-Aktionen</string>
-    <string name="shortcut_settings_description">Wähle die Aktionen, die du als Android-App-Shortcuts nutzen möchtest. Du kannst sie über Launcher, Samsung Routines oder Tasker starten oder auf dem Startbildschirm anheften.\n\nAndroid erlaubt bis zu %1$d dynamische Shortcuts dieser App gleichzeitig im Launcher. Deshalb kannst du in der Shortcut-Übersicht höchstens %1$d Aktionen aktivieren.\n\nTippe auf den Stern, um bis zu %2$d aktive Aktionen als Favoriten zu markieren. Sie erhalten die höchste Priorität und erscheinen dadurch eher zuerst im Shortcut-Menü des Launchers. Deaktivierte Aktionen können keine Favoriten sein.\n\nDeaktivierte Aktionen werden standardmäßig blockiert. Aktiviere „Deaktivierte angeheftete Shortcuts erlauben“ in der Shortcut-Übersicht, wenn bereits angeheftete Shortcuts nach dem Deaktivieren dort weiter funktionieren sollen.</string>
+    <string name="shortcut_settings_description">Wähle die Aktionen, die du als Android-App-Shortcuts nutzen möchtest. Du kannst sie über Launcher oder kompatible Automatisierungs-Apps starten oder auf dem Startbildschirm anheften.\n\nAndroid erlaubt bis zu %1$d dynamische Shortcuts dieser App gleichzeitig im Launcher. Deshalb kannst du in der Shortcut-Übersicht höchstens %1$d Aktionen aktivieren.\n\nTippe auf den Stern, um bis zu %2$d aktive Aktionen als Favoriten zu markieren. Sie erhalten die höchste Priorität und erscheinen dadurch eher zuerst im Shortcut-Menü des Launchers. Deaktivierte Aktionen können keine Favoriten sein.\n\nDeaktivierte Aktionen werden standardmäßig blockiert. Aktiviere „Deaktivierte angeheftete Shortcuts erlauben“ in der Shortcut-Übersicht, wenn bereits angeheftete Shortcuts nach dem Deaktivieren dort weiter funktionieren sollen.</string>
     <string name="shortcut_settings_limit">Aktive Shortcuts: %1$d / %2$d</string>
     <string name="shortcut_settings_limit_reached_title">Shortcut-Limit erreicht</string>
     <string name="shortcut_settings_limit_reached">Shortcut-Limit erreicht. Deaktiviere zuerst eine andere Aktion.</string>
@@ -298,7 +305,7 @@
     <string name="shortcut_help_step_pin_title">Aktion auf dem Startbildschirm anheften</string>
     <string name="shortcut_help_step_pin_summary">Halte eine Aktion im Menü gedrückt und zieh sie auf eine freie Stelle des Startbildschirms. Sie wird dort zu einem eigenen Symbol und führt die Aktion beim Antippen aus.</string>
     <string name="shortcut_help_step_automate_title">Aus anderen Apps auslösen</string>
-    <string name="shortcut_help_step_automate_summary">Automatisierungs-Apps wie Tasker, MacroDroid oder Samsung Routines können dieselben Aktionen als Schritt einer Routine starten.</string>
+    <string name="shortcut_help_step_automate_summary">Wähle in deiner Automatisierungs-App einen Android-App-Shortcut aus. Direkte Aufrufe per Intent sind gesperrt, damit andere Apps keine Systemeinstellungen ändern können.</string>
     <string name="shortcut_help_rules_title">Aktive Aktionen und Favoriten</string>
     <string name="shortcut_help_permission_title">Berechtigung</string>
     <string name="shortcut_help_permission_summary">Shortcut-Aktionen ändern dieselben Systemeinstellungen wie die Tiles und brauchen dieselbe Berechtigung. Ohne sie meldet eine Aktion nur, dass die Berechtigung fehlt.</string>
@@ -417,7 +424,7 @@
     <string name="about_automation_details">Wähle DNS-Einstellungen für WLAN und mobile Daten und lege fest, was bei einer VPN-Verbindung passiert. WLAN-Regeln können für einen Netzwerknamen und optional für einen Zugangspunkt (BSSID) gelten. Die Hintergrunderkennung braucht die passenden Berechtigungen und einen laufenden Dienst. Die Benachrichtigungen hängen von deiner Android-Version ab.</string>
     <string name="about_safety_title">Temporäre Änderungen &amp; Entsperrung</string>
     <string name="about_safety_details">Nach einer festgelegten Zeit zur vorherigen DNS- oder USB-Debugging-Einstellung zurückkehren. Optional muss das Gerät vor einer Änderung über das Tile entsperrt werden.</string>
-    <string name="about_shortcuts_details">Starte Aktionen über Shortcuts und Schnellaktionen oder hefte sie auf dem Startbildschirm an. DNS und USB teilen sich die verfügbaren Aktionsplätze und vier Favoriten. Wie viele Aktionen möglich sind, hängt vom Gerät ab und steht in der Shortcut-Übersicht.</string>
+    <string name="about_shortcuts_details">Starte Aktionen über Shortcuts und Schnellaktionen oder hefte sie auf dem Startbildschirm an. DNS, USB und die WLAN-Suchdrosselung teilen sich die verfügbaren Aktionsplätze und vier Favoriten. Wie viele Aktionen möglich sind, hängt vom Gerät ab und steht in der Shortcut-Übersicht.</string>
     <string name="about_backup_details">Exportiere Tile-Einstellungen, DNS-Einträge, Automatisierungsregeln und Shortcuts in eine Datei. Du kannst aktuelle und unterstützte ältere Backups wiederherstellen. Dabei werden vorhandene Einstellungen ersetzt. Systemberechtigungen musst du auf jedem Gerät separat erteilen.</string>
     <string name="about_technical_title">Technische Informationen</string>
     <string name="about_version_label">Version / Buildnummer</string>
@@ -444,7 +451,7 @@
     <string name="permission_is_granted">Berechtigung erteilt</string>
     <string name="permission_not_setup">Noch nicht eingerichtet</string>
     <string name="permission_grant_running">Berechtigung wird erteilt…</string>
-    <string name="permission_page_explanation">Zum Umschalten von DNS und USB-Debugging ist WRITE_SECURE_SETTINGS nötig. Android bietet dafür keine normale Berechtigungsabfrage.</string>
+    <string name="permission_page_explanation">Zum Umschalten von DNS und USB-Debugging ist WRITE_SECURE_SETTINGS nötig. Android bietet dafür keine normale Berechtigungsabfrage. Die WLAN-Suchdrosselung nutzt diese Berechtigung nicht; sie braucht bei jeder Nutzung Root oder Shizuku.</string>
     <string name="permission_refresh">Erneut prüfen</string>
     <string name="permission_status_action">Zum erneuten Prüfen des Status tippen</string>
     <string name="permission_methods_title">Einrichtungsmethoden</string>
@@ -487,7 +494,7 @@
     <string name="onboarding_next">Weiter</string>
     <string name="onboarding_later">Später einrichten</string>
     <string name="onboarding_finish">Einrichtung abschließen</string>
-    <string name="onboarding_welcome_subtitle">Privates DNS und USB-Debugging direkt aus den Schnelleinstellungen umschalten.</string>
+    <string name="onboarding_welcome_subtitle">Privates DNS, USB-Debugging und die WLAN-Suchdrosselung direkt aus den Schnelleinstellungen umschalten.</string>
     <string name="onboarding_tiles_title">Was die Tiles können</string>
     <string name="onboarding_tiles_subtitle">Lege fest, was beim Tippen auf das jeweilige Tile passiert.</string>
     <string name="onboarding_highlight_dns">Wechsle mit einem Tile zwischen Aus, Auto und deinen DNS-Anbietern.</string>
@@ -497,7 +504,7 @@
     <string name="onboarding_highlight_shortcuts_title">Shortcuts</string>
     <string name="onboarding_highlight_shortcuts">Jede Aktion gibt es auch als App-Shortcut, für Launcher und Automatisierungs-Apps.</string>
     <string name="onboarding_permission_title">Zuerst eine Berechtigung</string>
-    <string name="onboarding_permission_subtitle">Die Tiles brauchen WRITE_SECURE_SETTINGS, um diese Einstellungen zu ändern. Android hat dafür keinen Berechtigungsdialog. Erteile die Berechtigung deshalb einmal bei der Einrichtung.</string>
+    <string name="onboarding_permission_subtitle">Privates DNS und USB-Debugging benötigen WRITE_SECURE_SETTINGS. Android hat dafür keinen Berechtigungsdialog. Erteile die Berechtigung einmal bei der Einrichtung. Die WLAN-Suchdrosselung nutzt diese Berechtigung nicht; sie wird auf ihrer eigenen Seite mit Root oder Shizuku eingerichtet.</string>
     <string name="onboarding_methods_title">Einrichtungsmethode wählen</string>
     <string name="onboarding_method_adb">Funktioniert auf jedem Gerät mit einem Computer und einem USB-Kabel.</string>
     <string name="onboarding_method_shizuku_ready">Shizuku läuft. Mit zweimal Tippen erteilst du die Berechtigung.</string>
@@ -508,16 +515,54 @@
     <string name="onboarding_grant_root_subtitle">Dein Root-Manager führt den Befehl aus und bittet dich gegebenenfalls um Bestätigung.</string>
     <string name="onboarding_adb_verify">Die App prüft die Berechtigung, während du die Schritte am Computer ausführst. Sobald sie erteilt ist, geht die Einrichtung automatisch weiter.</string>
     <string name="onboarding_done_title">Fertig</string>
-    <string name="onboarding_done_subtitle">Die Berechtigung ist erteilt. Beide Tiles können jetzt ihre Einstellungen ändern.</string>
+    <string name="onboarding_done_subtitle">Die Berechtigung ist erteilt. Privates DNS und USB-Debugging können jetzt umschalten. Die WLAN-Suchdrosselung richtest du auf ihrer eigenen Seite mit Root oder Shizuku ein.</string>
     <string name="onboarding_pending_title">Berechtigung noch nicht erteilt</string>
-    <string name="onboarding_pending_subtitle">Die Tiles bleiben inaktiv, bis WRITE_SECURE_SETTINGS erteilt ist.</string>
+    <string name="onboarding_pending_subtitle">Privates DNS und USB-Debugging benötigen WRITE_SECURE_SETTINGS. Die WLAN-Suchdrosselung nicht; sie wird auf ihrer eigenen Seite mit Root oder Shizuku eingerichtet.</string>
     <string name="onboarding_pending_hint">Unter Hilfe &amp; Info kannst du die Einrichtung jederzeit fortsetzen.</string>
-    <string name="onboarding_add_tile_title">Tile hinzufügen</string>
-    <string name="onboarding_add_tile_summary">Ziehe die Schnelleinstellungen herunter, öffne den Bearbeitungsmodus und ziehe Privates DNS oder USB-Debugging in die Leiste.</string>
+    <string name="onboarding_add_tile_title">Tiles hinzufügen</string>
+    <string name="onboarding_add_tile_summary">Ziehe die Schnelleinstellungen herunter, öffne den Bearbeitungsmodus und ziehe Privates DNS, USB-Debugging oder die WLAN-Suchdrosselung in die Leiste.</string>
     <string name="onboarding_replay_title">Einführung erneut anzeigen</string>
     <string name="onboarding_replay_summary">Zeigt die Einführung und die Einrichtung der Berechtigung erneut an.</string>
     <string name="onboarding_tile_add_summary">In die Schnelleinstellungen aufnehmen</string>
     <string name="onboarding_tile_added">In den Schnelleinstellungen</string>
+
+    <!-- Root/Shizuku access, shared by every tile that needs it at each use -->
+    <string name="privileged_access_title">Root- oder Shizuku-Zugriff</string>
+    <string name="privileged_access_summary">Wie dieses Tile die geschützte Systemeinstellung erreicht</string>
+    <string name="privileged_methods_title">Zugriffsmethode</string>
+    <string name="privileged_method_shizuku">Shizuku</string>
+    <string name="privileged_method_root">Root</string>
+    <string name="privileged_method_shizuku_summary">Starte Shizuku und erlaube Quick-Tile Settings den Zugriff. Shizuku muss weiterlaufen; ohne Root startest du es nach jedem Neustart erneut.</string>
+    <string name="privileged_method_root_summary">Für gerootete Geräte. Erlaube Quick-Tile Settings in deinem Root-Manager dauerhaft den Zugriff.</string>
+    <string name="privileged_status_verified">Zugriff geprüft</string>
+    <string name="privileged_status_missing">Zugriff nicht eingerichtet</string>
+    <string name="privileged_status_unavailable">Kein Zugriff</string>
+    <string name="privileged_status_checking">Zugriff wird geprüft…</string>
+    <string name="privileged_warning_title">Root- oder Shizuku-Zugriff nötig</string>
+    <string name="privileged_setup_action">Zugriff einrichten</string>
+    <string name="privileged_open_shizuku">Shizuku öffnen</string>
+    <string name="privileged_shizuku_guide">Shizuku-Einrichtungsanleitung</string>
+    <string name="privileged_no_browser">Öffne shizuku.rikka.app in einem Browser, um die Einrichtungsanleitung zu sehen.</string>
+    <string name="privileged_failure_setup_required">Wähle Root oder Shizuku, um den Zugriff einzurichten.</string>
+    <string name="privileged_failure_unsupported">Dieses Gerät bietet die Systemsteuerung nicht an, die dieses Tile braucht. Manche Android-Versionen und Hersteller lassen sie nicht zu.</string>
+    <string name="privileged_failure_shizuku_stopped">Shizuku läuft nicht. Starte es in der Shizuku-App.</string>
+    <string name="privileged_failure_shizuku_permission">Quick-Tile Settings darf Shizuku noch nicht verwenden.</string>
+    <string name="privileged_failure_root_denied">Root-Zugriff ist nicht verfügbar oder wurde abgelehnt. Prüfe die Freigabe in deinem Root-Manager.</string>
+    <string name="privileged_failure_connection">Der geschützte Systemdienst ist nicht erreichbar. Prüfe Root oder Shizuku und versuche es erneut.</string>
+    <string name="privileged_failure_timeout">Die Prüfung hat zu lange gedauert. Bestätige eine offene Root-Anfrage oder starte Shizuku neu und versuche es erneut.</string>
+    <string name="privileged_failure_not_applied">Android hat die Änderung nicht bestätigt. Prüfe den aktuellen Zustand, bevor du es erneut versuchst.</string>
+
+    <!-- Wi-Fi scan throttling -->
+    <string name="wifi_scan_title">WLAN-Suchdrosselung</string>
+    <string name="wifi_scan_short_title">WLAN-Suche</string>
+    <string name="wifi_scan_description">Wenn aktiv, begrenzt Android, wie oft Apps nach WLAN-Netzen suchen dürfen. Für WLAN-Analyse-Apps kannst du die Drosselung vorübergehend ausschalten. WLAN selbst bleibt an. Ab Android 11.</string>
+    <string name="wifi_scan_enabled">Suchdrosselung ist an</string>
+    <string name="wifi_scan_disabled">Suchdrosselung ist aus</string>
+    <string name="wifi_scan_unknown">Zustand unbekannt</string>
+    <string name="wifi_scan_toggle">Zum Ein- oder Ausschalten der Suchdrosselung tippen</string>
+    <string name="wifi_scan_onboarding">Hebe Androids Begrenzung der WLAN-Suche auf, etwa für Analyse-Apps. Braucht bei jeder Nutzung Root oder Shizuku statt einer einmaligen Berechtigung.</string>
+    <string name="about_wifi_scan_details">Schalte Androids WLAN-Suchdrosselung aus und wieder ein, etwa für WLAN-Analyse-Apps. Das Tile braucht bei jedem Umschalten Root oder einen laufenden Shizuku-Dienst; das richtest du auf der Seite des Tiles ein. Ab Android 11.</string>
+
     <string name="about_third_party_licenses">Drittanbieter-Lizenzen</string>
     <string name="licenses_intro">Diese App baut auf diesen Open-Source-Bibliotheken auf. Tippe auf eine Bibliothek, um ihre Lizenz zu lesen.</string>
 </resources>

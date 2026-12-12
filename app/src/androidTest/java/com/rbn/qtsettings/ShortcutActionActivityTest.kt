@@ -12,10 +12,13 @@ import com.rbn.qtsettings.app.AppStores
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
 import com.rbn.qtsettings.utils.Constants
 import com.rbn.qtsettings.platform.permissions.PermissionUtils
+import com.rbn.qtsettings.platform.tiles.TileAvailability
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -534,6 +537,17 @@ class ShortcutActionActivityTest {
             getGlobalString(Constants.PRIVATE_DNS_MODE)
         )
         Log.i(TAG, "Unknown action leaves system settings unchanged")
+    }
+
+    // === Untrusted callers and unsupported devices ===
+
+    @Test
+    fun shortcutActionActivity_wifiScanOnAndroid10_isRefusedEvenWithPinnedFallback() {
+        assumeFalse(TileAvailability.wifiScan(context))
+        setAllowPinnedShortcutsWhenDisabled(true)
+        launchWithAction(Constants.ACTION_WIFI_SCAN_THROTTLE_ON).use { }
+        assertFalse(prefsManager.shortcuts.canExecuteShortcutId(ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON))
+        assertFalse(ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON in prefsManager.shortcuts.state.value.enabledIds)
     }
 
     companion object {

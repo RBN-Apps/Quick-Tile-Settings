@@ -66,26 +66,19 @@
             </intent-filter>
         </activity>
 
+        <!--
+            Runs privileged actions (WRITE_SECURE_SETTINGS, Root, Shizuku) on behalf of the user, so
+            no other app may start it. Launchers start dynamic and pinned shortcuts through
+            LauncherApps as this package, which reaches non-exported activities; explicit intents
+            from other apps are rejected by the system before any code here runs.
+        -->
         <activity
             android:name=".ShortcutActionActivity"
-            android:exported="true"
+            android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:taskAffinity=""
-            android:theme="@style/Theme.QuickTileSettings.Transparent">
-            <intent-filter>
-                <action android:name="com.rbn.qtsettings.action.DNS_OFF" />
-                <action android:name="com.rbn.qtsettings.action.DNS_AUTO" />
-                <action android:name="com.rbn.qtsettings.action.DNS_CUSTOM" />
-                <action android:name="com.rbn.qtsettings.action.DNS_ADGUARD" />
-                <action android:name="com.rbn.qtsettings.action.DNS_CLOUDFLARE" />
-                <action android:name="com.rbn.qtsettings.action.DNS_QUAD9" />
-                <action android:name="com.rbn.qtsettings.action.USB_ON" />
-                <action android:name="com.rbn.qtsettings.action.USB_OFF" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+            android:theme="@style/Theme.QuickTileSettings.Transparent" />
 
         <receiver
             android:name=".receivers.BootCompletedReceiver"
@@ -112,6 +105,18 @@
             android:exported="true"
             android:icon="@drawable/ic_usb_off"
             android:label="@string/tile_label_usb_debugging"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".services.WifiScanThrottleTileService"
+            android:enabled="@bool/wifi_scan_tile_supported"
+            android:exported="true"
+            android:icon="@drawable/ic_wifi_scan"
+            android:label="@string/wifi_scan_title"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

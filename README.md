@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/app-icon-rounded.svg" alt="" width="96" />
   <h1>QuickTile Settings</h1>
-  <p>Private DNS and USB debugging, one tile away.</p>
+  <p>Private DNS, USB debugging and Wi-Fi scan throttling, one tile away.</p>
   <p>Choose your DNS provider, switch settings for each network, and keep your most-used actions close.</p>
 
   <a href="https://github.com/RBN-Apps/Quick-Tile-Settings/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/RBN-Apps/Quick-Tile-Settings?style=flat-square" /></a>
@@ -29,7 +29,7 @@
 
 ## Make the tiles yours
 
-QuickTile Settings adds two tiles to Android's Quick Settings panel. Tap to move through the states you choose. Open the app to manage providers, set up automation or change a setting directly.
+QuickTile Settings adds tiles for Private DNS, USB debugging and Wi-Fi scan throttling to Android's Quick Settings panel. Tap to move through the states you choose. Open the app to manage providers, set up automation or change a setting directly.
 
 | Private DNS | USB debugging |
 | --- | --- |
@@ -38,7 +38,13 @@ QuickTile Settings adds two tiles to Android's Quick Settings panel. Tap to move
 | Choose and sort the providers included in the tile cycle. | Choose which states the tile cycles through. |
 | Restore the previous DNS setting after a delay. | Restore the previous debugging setting after a delay. |
 
-Both tiles can require device unlock before changing a setting.
+Each tile can require device unlock before changing a setting.
+
+## Lift Wi-Fi scan limits
+
+On Android 11 and later, the **Wi-Fi scan throttling** tile turns Android's limit on how often apps may scan for Wi-Fi networks off and on again, for example for Wi-Fi analyzer apps. Wi-Fi itself stays on. An active tile means throttling is enabled. The tile reads the live state before switching and only reports a change Android has confirmed.
+
+Unlike the other tiles, it needs Root or a running, authorized Shizuku service every time it switches. A one-time `WRITE_SECURE_SETTINGS` grant is not enough, and the device's Wi-Fi service must support the setting.
 
 ## Let DNS follow your network
 
@@ -48,9 +54,9 @@ You can also turn Private DNS off while a VPN is connected and restore it after 
 
 ## Keep your actions within reach
 
-Enable shortcut actions for your launcher and compatible automation apps, or pin them to your home screen. DNS and USB share the available shortcut slots and four favorites. The app shows the action limit reported by your device.
+Enable shortcut actions for your launcher and compatible automation apps, or pin them to your home screen. DNS, USB and Wi-Fi scan actions share the available shortcut slots and four favorites. The app shows the action limit reported by your device. Use Android app shortcuts in automation tools. Direct action intents from other apps are blocked for all tiles.
 
-The navigation menu takes you to either tile, Shortcut Actions, Settings, permission setup and About. Light and dark themes follow your system, with dynamic colors on Android 12 and later.
+The navigation menu takes you to each tile, Shortcut Actions, Settings, permission setup and About. Light and dark themes follow your system, with dynamic colors on Android 12 and later.
 
 <p align="center">
   <picture>
@@ -97,6 +103,17 @@ Background detection uses a foreground service. On Android 13 and later, notific
 
 Wi-Fi network identification needs location access and enabled location services. The app explains the additional access needed for background Wi-Fi rules. These permissions are separate from the permission used to change system settings.
 
+### Wi-Fi scan throttling setup
+
+You can skip the first-run DNS and USB permission step if you only want Wi-Fi scan throttling. On Android 11 or later, open **Wi-Fi scan throttling → Root or Shizuku access**. The same setup is available from **Permission Setup**. Choosing a method checks access right away.
+
+On Android 13 or later, you can add the tile during onboarding or after setting up access from the tile page. On Android 11 and 12, edit the Quick Settings panel to add it.
+
+- **Shizuku:** Install and start [Shizuku](https://shizuku.rikka.app/guide/setup/), then authorize QuickTile Settings. Shizuku must keep running. When started without root, start it again after each reboot.
+- **Root:** The device must already be rooted. Allow QuickTile Settings in your root manager and keep the grant. Removing it stops the tile from switching.
+
+The app checks access again on every use. The Root/Shizuku choice is shared by tiles that need ongoing access and stays on this device. A successful access check means the app can reach the privileged service. Some manufacturers still restrict individual settings. If a change times out, check the current state before trying again.
+
 ## Back up your setup
 
 Open **Settings → Backup & restore** to export tile preferences, DNS entries, automation rules and shortcut configuration to a JSON file. Restore a current or supported older backup on another installation.
@@ -107,7 +124,7 @@ Restoring replaces the app's current configuration. System permissions are not p
 
 Found a bug? Open **About → Report an issue** in the app to prepare a GitHub report. You can optionally include technical information and review it before submitting. About also has a feature request link.
 
-You can [report bugs or suggest features on GitHub](https://github.com/RBN-Apps/Quick-Tile-Settings/issues). Contributions to code, translations and documentation are welcome.
+You can [report bugs or suggest features on GitHub](https://github.com/RBN-Apps/Quick-Tile-Settings/issues). Contributions to code, translations and documentation are welcome. See the [guide to adding a tile that needs Root or Shizuku](docs/privileged-tiles.md).
 
 ### Build from source
 

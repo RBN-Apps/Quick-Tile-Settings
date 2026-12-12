@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_wifi_scan_unsupported">A limitação de busca de Wi-Fi requer o Android 11 ou mais recente.</string>
+</resources>
