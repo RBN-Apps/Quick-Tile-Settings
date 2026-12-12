@@ -238,8 +238,8 @@ class ShortcutActionActivityTest {
             getGlobalString(Constants.PRIVATE_DNS_MODE)
         )
         assertEquals(
-            "Expected specifier 'dns.adguard.com', got '${getGlobalString(Constants.PRIVATE_DNS_SPECIFIER)}'",
-            "dns.adguard.com",
+            "Expected specifier 'dns.adguard-dns.com', got '${getGlobalString(Constants.PRIVATE_DNS_SPECIFIER)}'",
+            "dns.adguard-dns.com",
             getGlobalString(Constants.PRIVATE_DNS_SPECIFIER)
         )
         Log.i(TAG, "ACTION_DNS_ADGUARD sets AdGuard DNS")

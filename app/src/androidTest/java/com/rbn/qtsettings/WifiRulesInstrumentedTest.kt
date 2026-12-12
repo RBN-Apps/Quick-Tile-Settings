@@ -37,9 +37,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -88,6 +87,14 @@ class WifiRulesInstrumentedTest {
      * them, so the up misses the button. These tests cover the editor, not touch hit-testing.
      */
     private fun SemanticsNodeInteraction.footerClick() = performSemanticsAction(SemanticsActions.OnClick)
+
+    /**
+     * Sets a field's text without focusing it, so no soft keyboard opens. On slow CI emulators the
+     * keyboard resizes the page between a scroll and its assertion, and can take the next system
+     * Back instead of the editor.
+     */
+    private fun SemanticsNodeInteraction.enterText(text: String) =
+        performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString(text)) }
     private val providers = listOf(DnsHostnameEntry("provider", "Example DNS", "dns.example.com"))
     private val campus = WifiDnsRule("campus", "Campus", actionMode = DNS_MODE_OFF)
 
@@ -195,7 +202,7 @@ class WifiRulesInstrumentedTest {
         var left = 0
         compose.setContent { Editor(null, state(), actions, onLeave = { left++ }) }
 
-        compose.onNodeWithTag("wifi_rule_ssid").performTextInput("Campus")
+        compose.onNodeWithTag("wifi_rule_ssid").enterText("Campus")
         saveRule()
 
         assertEquals(listOf(Saved(null, "Campus", null, DNS_MODE_OFF, null)), actions.saved)
@@ -212,7 +219,7 @@ class WifiRulesInstrumentedTest {
         saveRule()
         compose.onNodeWithText(string(R.string.wifi_rule_invalid_or_duplicate)).performScrollTo().assertIsDisplayed()
         assertEquals(0, left)
-        compose.onNodeWithTag("wifi_rule_ssid").performScrollTo().performTextInput("Campus")
+        compose.onNodeWithTag("wifi_rule_ssid").performScrollTo().enterText("Campus")
         compose.onNodeWithText(string(R.string.wifi_rule_invalid_or_duplicate)).assertDoesNotExist()
         saveRule()
         assertEquals(1, actions.saved.size)
@@ -245,7 +252,7 @@ class WifiRulesInstrumentedTest {
         val actions = RecordingActions()
         compose.setContent { Editor(null, state(), actions) }
 
-        compose.onNodeWithTag("wifi_rule_ssid").performTextInput("Campus")
+        compose.onNodeWithTag("wifi_rule_ssid").enterText("Campus")
         compose.onNodeWithTag("wifi_rule_next").footerClick()
         compose.onNodeWithText(string(R.string.wifi_rule_action_default_summary, string(R.string.dns_mode_auto_label)))
             .performScrollTo().assertIsDisplayed()
@@ -335,7 +342,7 @@ class WifiRulesInstrumentedTest {
                 Editor(null, state(), actions)
             }
         }
-        compose.onNodeWithTag("wifi_rule_ssid").performTextInput("Campus")
+        compose.onNodeWithTag("wifi_rule_ssid").enterText("Campus")
         compose.onNodeWithTag("wifi_rule_next").assertIsDisplayed().footerClick()
         compose.onNodeWithTag("wifi_rule_save").assertIsDisplayed().footerClick()
         compose.onNodeWithText(string(R.string.wifi_rule_invalid_or_duplicate)).assertIsDisplayed()
@@ -348,13 +355,13 @@ class WifiRulesInstrumentedTest {
         compose.setContent { Editor(null, state(scanned = listOf(
             WifiNetworkIdentity("Campus", "AA:BB:CC:DD:EE:FF"),
             WifiNetworkIdentity("Home", "11:22:33:44:55:66"))), actions) }
-        compose.onNodeWithTag("wifi_rule_network_search").performScrollTo().performTextInput("aa:bb")
+        compose.onNodeWithTag("wifi_rule_network_search").performScrollTo().enterText("aa:bb")
         compose.onNodeWithText("Home").assertDoesNotExist()
         compose.onNodeWithText("Campus").performScrollTo().performClick()
         compose.onNodeWithTag("wifi_rule_next").footerClick()
         compose.onNodeWithTag("wifi_rule_ssid").assertDoesNotExist()
         assertTrue(actions.saved.isEmpty())
-        compose.onNodeWithTag("wifi_rule_target_search").performTextInput("DNS.EXAMPLE")
+        compose.onNodeWithTag("wifi_rule_target_search").enterText("DNS.EXAMPLE")
         compose.onNodeWithTag("automation_target_off").assertDoesNotExist()
         compose.onNodeWithTag("automation_target_provider").performScrollTo().performClick()
         compose.onNodeWithTag("wifi_rule_previous").footerClick()
@@ -370,15 +377,15 @@ class WifiRulesInstrumentedTest {
     @Test
     fun editor_searchNoResultsCanBeClearedWithoutLosingDraft() {
         compose.setContent { Editor(null, state(scanned = listOf(WifiNetworkIdentity("Campus", null))), RecordingActions()) }
-        compose.onNodeWithTag("wifi_rule_ssid").performTextInput("Manual")
-        compose.onNodeWithTag("wifi_rule_network_search").performScrollTo().performTextInput("missing")
+        compose.onNodeWithTag("wifi_rule_ssid").enterText("Manual")
+        compose.onNodeWithTag("wifi_rule_network_search").performScrollTo().enterText("missing")
         compose.onNodeWithText(string(R.string.wifi_rule_search_empty)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("wifi_rule_network_search").performScrollTo().performTextReplacement("camp")
+        compose.onNodeWithTag("wifi_rule_network_search").performScrollTo().enterText("camp")
         compose.onNodeWithText("Campus").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("wifi_rule_next").footerClick()
-        compose.onNodeWithTag("wifi_rule_target_search").performTextInput("missing")
+        compose.onNodeWithTag("wifi_rule_target_search").enterText("missing")
         compose.onNodeWithText(string(R.string.wifi_rule_search_empty)).assertIsDisplayed()
-        compose.onNodeWithTag("wifi_rule_target_search").performTextReplacement("")
+        compose.onNodeWithTag("wifi_rule_target_search").enterText("")
         compose.onNodeWithTag("automation_target_off").assertIsDisplayed()
         compose.onNodeWithTag("wifi_rule_previous").footerClick()
         compose.onNodeWithTag("wifi_rule_ssid").assert(editableTextEquals("Manual"))
@@ -388,7 +395,7 @@ class WifiRulesInstrumentedTest {
     fun editor_systemBackReturnsToNetworkWithoutSaving() {
         val actions = RecordingActions()
         compose.setContent { Editor(null, state(), actions) }
-        compose.onNodeWithTag("wifi_rule_ssid").performTextInput("Campus")
+        compose.onNodeWithTag("wifi_rule_ssid").enterText("Campus")
         compose.onNodeWithTag("wifi_rule_next").footerClick()
         androidx.test.espresso.Espresso.pressBack()
         compose.onNodeWithTag("wifi_rule_ssid").assert(editableTextEquals("Campus"))
@@ -400,7 +407,7 @@ class WifiRulesInstrumentedTest {
     fun editor_predictiveBackBothEdgesPreviewCancelAndCommitPreserveDraft() {
         val actions = RecordingActions()
         compose.setContent { Editor(null, state(), actions) }
-        compose.onNodeWithTag("wifi_rule_ssid").performTextInput("Campus")
+        compose.onNodeWithTag("wifi_rule_ssid").enterText("Campus")
         compose.onNodeWithTag("wifi_rule_next").footerClick()
         compose.onNodeWithTag("automation_target_provider").performScrollTo().performClick()
         // The tag sits on the navigation entry, so this follows the page rather than its content.

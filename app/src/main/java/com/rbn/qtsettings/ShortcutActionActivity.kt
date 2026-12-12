@@ -64,7 +64,7 @@ class ShortcutActionActivity : ComponentActivity() {
             ACTION_DNS_ADGUARD -> {
                 if (!isShortcutAllowed(shortcutSettings, ShortcutCatalog.SHORTCUT_ID_DNS_ADGUARD)) return
                 setDnsHostname(
-                    hostname = "dns.adguard.com",
+                    hostname = "dns.adguard-dns.com",
                     displayName = getString(R.string.shortcut_dns_adguard_short)
                 )
             }

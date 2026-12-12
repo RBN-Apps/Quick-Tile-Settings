@@ -128,7 +128,7 @@
     <string name="dns_info_dialog_title">À propos de %1$s</string>
     <string name="button_info_dns">Infos sur %1$s</string>
     <string name="dns_info_cloudflare">Cloudflare DNS (one.one.one.one ou 1.1.1.1) est connu pour sa haute vitesse et son accent sur la confidentialité. Il ne filtre pas le contenu et promet de ne pas enregistrer les données utilisateur. Idéal pour les utilisateurs privilégiant la confidentialité et les performances.</string>
-    <string name="dns_info_adguard">AdGuard DNS (dns.adguard.com) bloque les publicités, les traqueurs et les domaines malveillants connus directement au niveau DNS. Cela offre une expérience de navigation plus propre et plus sûre. Bon pour les utilisateurs qui souhaitent réduire les publicités et protéger leur vie privée.</string>
+    <string name="dns_info_adguard">AdGuard DNS (dns.adguard-dns.com) bloque les publicités, les traqueurs et les domaines malveillants connus directement au niveau DNS. Cela offre une expérience de navigation plus propre et plus sûre. Bon pour les utilisateurs qui souhaitent réduire les publicités et protéger leur vie privée.</string>
     <string name="dns_info_quad9">Quad9 (dns.quad9.net) se concentre sur la sécurité en bloquant les domaines associés aux logiciels malveillants, au phishing et aux botnets. Cela renforce la protection contre les menaces en ligne. Convient aux utilisateurs pour qui la sécurité Internet est une priorité absolue.</string>
 
     <!--  About Dialog  -->
