@@ -16,6 +16,7 @@ class UsbActionsTest {
         var epoch = 0L
         var failWrites: Set<Int> = emptySet()
         var throwWrites: Set<Int> = emptySet()
+        var rejectUsbWithoutDevOptions: Boolean = false
         val writes = mutableListOf<Pair<UsbSetting, Boolean>>()
         override fun hasPermission() = permission
         override fun read() = snapshot
@@ -25,6 +26,9 @@ class UsbActionsTest {
             writes += setting to enabled
             if (writes.size in throwWrites) throw SecurityException("permission lost")
             if (writes.size in failWrites) return false
+            if (setting == UsbSetting.Usb && enabled && !snapshot.developerOptions && rejectUsbWithoutDevOptions) {
+                return true
+            }
             snapshot = when (setting) {
                 UsbSetting.Usb -> snapshot.copy(usb = enabled)
                 UsbSetting.DeveloperOptions -> snapshot.copy(developerOptions = enabled)
@@ -119,5 +123,71 @@ class UsbActionsTest {
         val count = gateway.writes.size
         assertEquals(UsbActionResult.DeveloperOptionsDisabled, revert.finish(UsbSettings()))
         assertEquals(count, gateway.writes.size)
+    }
+
+    @Test fun allowWithoutDevOptions_togglesOnlyAdbAndLeavesDevOptionsOff() {
+        val gateway = FakeGateway().apply { snapshot = UsbSystemState(false, false, false) }
+        val actions = UsbActions(gateway)
+        val settings = UsbSettings(allowWithoutDevOptions = true)
+
+        val cycleOn = actions.cycle(settings)
+        assertEquals(UsbActionResult.Success, cycleOn.result)
+        assertTrue(gateway.snapshot.usb)
+        assertFalse(gateway.snapshot.developerOptions)
+        assertTrue(gateway.snapshot.isActive(settings))
+        assertEquals(listOf(UsbSetting.Usb to true), gateway.writes)
+
+        val revert = UsbAutoRevert(actions, revertScope)
+        revert.schedule(cycleOn.previous!!, cycleOn.generation)
+        assertEquals(UsbActionResult.Success, revert.finish(settings))
+        assertFalse(gateway.snapshot.usb)
+        assertFalse(gateway.snapshot.developerOptions)
+    }
+
+    @Test fun allowWithoutDevOptions_detectsSilentRomRejection_andRollsBack() {
+        val gateway = FakeGateway().apply {
+            snapshot = UsbSystemState(false, false, false)
+            rejectUsbWithoutDevOptions = true
+        }
+        val actions = UsbActions(gateway)
+        val settings = UsbSettings(allowWithoutDevOptions = true, alsoDisableWirelessDebugging = true)
+
+        val result = actions.cycle(settings).result
+        assertEquals(UsbActionResult.UnsupportedWithoutDeveloperOptions, result)
+        assertEquals(UsbSystemState(false, false, false), gateway.snapshot)
+    }
+
+    @Test fun probeWithoutDeveloperOptions_detectsSupportAndRestoresState() {
+        val gateway = FakeGateway().apply { snapshot = UsbSystemState(false, false, false) }
+        val actions = UsbActions(gateway)
+
+        assertEquals(UsbWithoutDevOptionsSupport.Supported, actions.probeWithoutDeveloperOptions())
+        assertFalse(gateway.snapshot.usb)
+        assertFalse(gateway.snapshot.developerOptions)
+
+        gateway.rejectUsbWithoutDevOptions = true
+        assertEquals(UsbWithoutDevOptionsSupport.Unsupported, actions.probeWithoutDeveloperOptions())
+        assertFalse(gateway.snapshot.usb)
+
+        gateway.snapshot = UsbSystemState(false, true, false)
+        gateway.writes.clear()
+        assertEquals(UsbWithoutDevOptionsSupport.Unknown, actions.probeWithoutDeveloperOptions())
+        assertTrue(gateway.writes.isEmpty())
+
+        gateway.snapshot = UsbSystemState(true, false, false)
+        assertEquals(UsbWithoutDevOptionsSupport.Supported, actions.probeWithoutDeveloperOptions())
+        assertTrue(gateway.writes.isEmpty())
+    }
+
+    @Test fun probeWithoutDeveloperOptions_reportsUnsupportedWhenDisableIsRejected() {
+        val gateway = FakeGateway().apply { snapshot = UsbSystemState(false, false, false); failWrites = setOf(2) }
+        assertEquals(UsbWithoutDevOptionsSupport.Unsupported, UsbActions(gateway).probeWithoutDeveloperOptions())
+    }
+
+    @Test fun enableDeveloperOptions_setsDeveloperOptionsFlag() {
+        val gateway = FakeGateway().apply { snapshot = UsbSystemState(false, false, false) }
+        val actions = UsbActions(gateway)
+        assertEquals(UsbActionResult.Success, actions.enableDeveloperOptions())
+        assertTrue(gateway.snapshot.developerOptions)
     }
 }

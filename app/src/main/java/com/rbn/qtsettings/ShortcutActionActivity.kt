@@ -113,7 +113,7 @@ class ShortcutActionActivity : ComponentActivity() {
                     R.string.shortcut_toast_dns_off else R.string.shortcut_toast_action_failed)
                 ACTION_DNS_AUTO -> toast(if (SystemQuickActions.setDnsMode(this, DNS_MODE_AUTO) == SystemQuickActionResult.SUCCESS)
                     R.string.shortcut_toast_dns_auto else R.string.shortcut_toast_action_failed)
-                ACTION_DNS_ADGUARD -> setDnsHostname("dns.adguard.com", getString(R.string.shortcut_dns_adguard_short))
+                ACTION_DNS_ADGUARD -> setDnsHostname("dns.adguard-dns.com", getString(R.string.shortcut_dns_adguard_short))
                 ACTION_DNS_CLOUDFLARE -> setDnsHostname("one.one.one.one", getString(R.string.shortcut_dns_cloudflare_short))
                 ACTION_DNS_QUAD9 -> setDnsHostname("dns.quad9.net", getString(R.string.shortcut_dns_quad9_short))
                 ACTION_DNS_CUSTOM -> customEntry?.let { setDnsHostname(it.hostname, it.name) }
@@ -139,15 +139,32 @@ class ShortcutActionActivity : ComponentActivity() {
     }
 
     private fun handleUsbDebuggingAction(enable: Boolean) {
+        val usbStore = container.usbSettingsStore
+        val usbSettings = usbStore.read()
         val result = SystemQuickActions.setUsbDebuggingEnabled(
-            this, enable, toggleDeveloperOptions = false, toggleWirelessDebugging = false
+            context = this,
+            enabled = enable,
+            toggleDeveloperOptions = false,
+            toggleWirelessDebugging = false,
+            allowWithoutDeveloperOptions = usbSettings.allowWithoutDevOptions
         )
-        toast(when (result) {
+        if (result == SystemQuickActionResult.UNSUPPORTED_WITHOUT_DEVELOPER_OPTIONS) {
+            usbStore.setWithoutDevOptionsUnsupported(true)
+        } else if (result == SystemQuickActionResult.SUCCESS) {
+            usbStore.setWithoutDevOptionsUnsupported(false)
+        }
+        val message = when (result) {
             SystemQuickActionResult.SUCCESS ->
                 if (enable) R.string.shortcut_toast_usb_on else R.string.shortcut_toast_usb_off
             SystemQuickActionResult.DEVELOPER_OPTIONS_DISABLED -> R.string.toast_developer_options_disabled
+            SystemQuickActionResult.UNSUPPORTED_WITHOUT_DEVELOPER_OPTIONS -> R.string.toast_usb_without_dev_options_unsupported
             SystemQuickActionResult.PERMISSION_MISSING -> R.string.toast_permission_not_granted_adb
             else -> R.string.toast_error_saving_settings
-        })
+        }
+        toast(
+            message,
+            if (result == SystemQuickActionResult.UNSUPPORTED_WITHOUT_DEVELOPER_OPTIONS) Toast.LENGTH_LONG
+            else Toast.LENGTH_SHORT
+        )
     }
 }

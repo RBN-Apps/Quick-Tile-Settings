@@ -48,7 +48,7 @@ class DnsFlowInstrumentedTest : AppFlowTestFixture() {
     fun providerInfoAction_opensAndClosesItsInfoDialog() {
         composeTestRule.navigateToDnsProviders(context)
         composeTestRule.onNodeWithContentDescription(
-            context.getString(R.string.dns_entry_actions, "AdGuard DNS", "dns.adguard.com")
+            context.getString(R.string.dns_entry_actions, "AdGuard DNS", "dns.adguard-dns.com")
         ).performScrollTo().performClick()
         composeTestRule.onNodeWithText(context.getString(R.string.button_info_dns, "AdGuard DNS"))
             .performClick()
@@ -80,7 +80,7 @@ class DnsFlowInstrumentedTest : AppFlowTestFixture() {
             context.getString(
                 R.string.dns_reorder_entry,
                 "AdGuard DNS",
-                "dns.adguard.com"
+                "dns.adguard-dns.com"
             )
         ).assertIsDisplayed()
 

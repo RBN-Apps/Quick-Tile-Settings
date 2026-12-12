@@ -180,14 +180,17 @@ class QuickActionDialogActivity : ComponentActivity() {
                 }
 
                 is QuickActionKind.UsbDebugging -> {
+                    val usbSettings = container.usbSettingsStore.read()
                     val result = SystemQuickActions.setUsbDebuggingEnabled(
                         context = this,
                         enabled = kind.enable,
-                        toggleDeveloperOptions = container.usbSettingsStore.read().alsoHideDevOptions,
-                        toggleWirelessDebugging = container.usbSettingsStore.read().alsoDisableWirelessDebugging
+                        toggleDeveloperOptions = usbSettings.alsoHideDevOptions,
+                        toggleWirelessDebugging = usbSettings.alsoDisableWirelessDebugging,
+                        allowWithoutDeveloperOptions = usbSettings.allowWithoutDevOptions
                     )
                     when (result) {
                         SystemQuickActionResult.SUCCESS -> {
+                            container.usbSettingsStore.setWithoutDevOptionsUnsupported(false)
                             Toast.makeText(
                                 this,
                                 if (kind.enable) {
@@ -213,6 +216,15 @@ class QuickActionDialogActivity : ComponentActivity() {
                                 R.string.toast_developer_options_disabled,
                                 Toast.LENGTH_LONG
                             ).show()
+
+                        SystemQuickActionResult.UNSUPPORTED_WITHOUT_DEVELOPER_OPTIONS -> {
+                            container.usbSettingsStore.setWithoutDevOptionsUnsupported(true)
+                            Toast.makeText(
+                                this,
+                                R.string.toast_usb_without_dev_options_unsupported,
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
 
                         SystemQuickActionResult.INVALID_DNS_HOSTNAME,
                         SystemQuickActionResult.FAILED ->
@@ -252,6 +264,7 @@ class QuickActionDialogActivity : ComponentActivity() {
 
             SystemQuickActionResult.INVALID_DNS_HOSTNAME,
             SystemQuickActionResult.DEVELOPER_OPTIONS_DISABLED,
+            SystemQuickActionResult.UNSUPPORTED_WITHOUT_DEVELOPER_OPTIONS,
             SystemQuickActionResult.FAILED ->
                 Toast.makeText(
                     this,

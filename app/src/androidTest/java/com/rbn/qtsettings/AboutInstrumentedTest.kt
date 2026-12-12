@@ -21,13 +21,21 @@ class AboutInstrumentedTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private fun label(id: Int) = context.getString(id)
     private fun node(id: Int) = compose.onNodeWithText(label(id))
+    // About reads its installation details off the main thread, which Compose's idle check does
+    // not see; entering or returning to it shows a loading placeholder first.
+    private fun awaitDisplayed(id: Int) {
+        compose.waitUntil(10_000) { node(id).isDisplayed() }
+    }
 
     @Before fun prepare() { compose.dismissInitialDialogsIfPresent(context) }
     private fun open() {
         compose.selectNavigationTarget(context, com.rbn.qtsettings.app.navigation.AppRailTarget.About)
-        node(R.string.about_description).assertIsDisplayed()
+        awaitDisplayed(R.string.about_description)
     }
     private fun scrollTo(id: Int) {
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(label(id)))
     }
     private fun back() = compose.onNodeWithContentDescription(label(R.string.navigate_back_desc)).performClick()
@@ -67,7 +75,7 @@ class AboutInstrumentedTest {
         }
         compose.onNodeWithText(firstLibrary).assertIsDisplayed()
         back()
-        node(R.string.about_third_party_licenses).assertIsDisplayed()
+        awaitDisplayed(R.string.about_third_party_licenses)
     }
 
     @Test fun reportMetadataIsOptIn_andNewDraftResetsConsent() {
@@ -112,7 +120,7 @@ class AboutInstrumentedTest {
         node(R.string.shortcut_settings_title).performClick()
         node(R.string.shortcut_settings_allow_pinned_when_disabled).assertIsDisplayed()
         back()
-        node(R.string.about_shortcuts_details).assertIsDisplayed()
+        awaitDisplayed(R.string.about_shortcuts_details)
         scrollTo(R.string.settings_backup_title)
         node(R.string.settings_backup_title).performClick()
         node(R.string.backup_export_button).assertIsDisplayed()
@@ -121,7 +129,7 @@ class AboutInstrumentedTest {
         node(R.string.about_permission_setup).performClick()
         // Setup returns to its actual caller and keeps the About scroll position.
         androidx.test.espresso.Espresso.pressBack()
-        node(R.string.about_permission_setup).assertIsDisplayed()
+        awaitDisplayed(R.string.about_permission_setup)
     }
 
     @Test fun usbCallerAndAboutScrollSurviveRecreation_andBothPredictiveEdgesCancelOrPopOnce() {

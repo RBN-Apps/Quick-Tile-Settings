@@ -23,6 +23,7 @@ import com.rbn.qtsettings.core.designsystem.SettingsGroup
 import com.rbn.qtsettings.core.designsystem.SettingsNavigationRow
 import com.rbn.qtsettings.core.designsystem.SettingsStatusRow
 import com.rbn.qtsettings.core.designsystem.SettingsSwitchRow
+import com.rbn.qtsettings.core.designsystem.SettingsWarningCard
 
 /** Overview callbacks describe feature destinations; the app owns the back stack. */
 @Composable
@@ -38,10 +39,18 @@ fun UsbSettingsScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        if (state.withoutDevOptionsUnsupported && !state.system.developerOptions) {
+            SettingsWarningCard(
+                title = stringResource(R.string.usb_without_dev_options_unsupported_title),
+                message = stringResource(R.string.usb_without_dev_options_unsupported_message),
+                actionLabel = stringResource(R.string.button_enable_developer_options),
+                onAction = { onAction(UsbSettingsAction.EnableDeveloperOptions) }
+            )
+        }
         SettingsGroup(items = listOf(0), itemKey = { it }) {
             SettingsStatusRow(
-                stringResource(if (state.system.active) R.string.usb_status_on else R.string.usb_status_off),
-                if (state.system.active) Icons.Outlined.CheckCircle else Icons.Outlined.HighlightOff,
+                stringResource(if (state.isUsbActive) R.string.usb_status_on else R.string.usb_status_off),
+                if (state.isUsbActive) Icons.Outlined.CheckCircle else Icons.Outlined.HighlightOff,
                 summary = if (state.system.developerOptions) null
                 else stringResource(R.string.usb_dev_options_off),
                 stateLabel = stringResource(R.string.status_current_state),
