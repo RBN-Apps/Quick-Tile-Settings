@@ -10,6 +10,7 @@ import com.rbn.qtsettings.R
 import com.rbn.qtsettings.feature.onboarding.domain.OnboardingTile
 import com.rbn.qtsettings.services.PrivateDnsTileService
 import com.rbn.qtsettings.services.UsbDebuggingTileService
+import com.rbn.qtsettings.services.WifiScanThrottleTileService
 
 /**
  * Android 13's own "add this tile" dialog. The system owns the decision and the placement; the app
@@ -25,19 +26,22 @@ class TilePanelRequests(private val activity: Activity) {
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun requestFromApi33(tile: OnboardingTile, onResult: (Boolean) -> Unit) {
-        val manager = activity.getSystemService(StatusBarManager::class.java) ?: return onResult(false)
         val service = when (tile) {
             OnboardingTile.Dns -> PrivateDnsTileService::class.java
             OnboardingTile.Usb -> UsbDebuggingTileService::class.java
+            OnboardingTile.WifiScan -> WifiScanThrottleTileService::class.java
         }
         val label = activity.getString(when (tile) {
             OnboardingTile.Dns -> R.string.tile_label_private_dns
             OnboardingTile.Usb -> R.string.tile_label_usb_debugging
+            OnboardingTile.WifiScan -> R.string.wifi_scan_title
         })
         val icon = when (tile) {
             OnboardingTile.Dns -> R.drawable.ic_dns_auto
             OnboardingTile.Usb -> R.drawable.ic_usb_off
+            OnboardingTile.WifiScan -> R.drawable.ic_wifi_scan
         }
+        val manager = activity.getSystemService(StatusBarManager::class.java) ?: return onResult(false)
         try {
             manager.requestAddTileService(
                 ComponentName(activity, service), label, Icon.createWithResource(activity, icon),

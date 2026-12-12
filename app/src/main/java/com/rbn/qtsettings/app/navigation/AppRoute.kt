@@ -29,6 +29,12 @@ sealed interface AppRoute : NavKey {
     @Serializable @SerialName("usb_revert") data object UsbRevert : AppRoute
     @Serializable @SerialName("dns") data object Dns : AppRoute
     @Serializable @SerialName("usb") data object Usb : AppRoute
+    @Serializable @SerialName("wifi_scan") data object WifiScan : AppRoute
+    /**
+     * The one Root/Shizuku page shared by every privileged tile. [origin] names the tile area that
+     * sent the user here, so success leads back to it; null when opened from the permission page.
+     */
+    @Serializable @SerialName("privileged_access") data class PrivilegedAccess(val origin: AppArea? = null) : AppRoute
     @Serializable @SerialName("shortcuts") data class Shortcuts(val origin: AppArea, val focusOrigin: Boolean = false) : AppRoute
     @Serializable @SerialName("shortcut_help") data object ShortcutHelp : AppRoute
     @Serializable @SerialName("permissions") data object Permissions : AppRoute
@@ -53,6 +59,8 @@ internal val AppNavigationSavedState = SavedStateConfiguration {
             subclass(AppRoute.UsbRevert.serializer())
             subclass(AppRoute.Dns.serializer())
             subclass(AppRoute.Usb.serializer())
+            subclass(AppRoute.WifiScan.serializer())
+            subclass(AppRoute.PrivilegedAccess.serializer())
             subclass(AppRoute.Shortcuts.serializer())
             subclass(AppRoute.ShortcutHelp.serializer())
             subclass(AppRoute.Settings.serializer())
@@ -65,7 +73,7 @@ internal val AppNavigationSavedState = SavedStateConfiguration {
 }
 
 internal val AppRoute.destination: AppDestination get() = when (this) {
-    AppRoute.Dns, AppRoute.Usb -> AppDestination.TileSettings
+    AppRoute.Dns, AppRoute.Usb, AppRoute.WifiScan -> AppDestination.TileSettings
     is AppRoute.Shortcuts -> AppDestination.ShortcutSettings
     AppRoute.ShortcutHelp -> AppDestination.ShortcutHelp
     is AppRoute.Settings -> AppDestination.AppSettings
@@ -83,6 +91,7 @@ internal val AppRoute.destination: AppDestination get() = when (this) {
     AppRoute.UsbTile -> AppDestination.UsbTile
     AppRoute.UsbActions -> AppDestination.UsbActions
     AppRoute.UsbRevert -> AppDestination.UsbRevert
+    is AppRoute.PrivilegedAccess -> AppDestination.PrivilegedAccess
 }
 
 /** Stable, stack-scoped decorator identity when the same feature also appears in a help path. */
@@ -90,5 +99,6 @@ internal val AppRoute.entryId: String get() = when (this) {
     is AppRoute.Shortcuts -> "shortcuts:${origin.name}:$focusOrigin"
     is AppRoute.Settings -> "settings:${origin.name}"
     is AppRoute.WifiRule -> "wifi_rule:$ruleId:$targetStep"
+    is AppRoute.PrivilegedAccess -> "privileged_access:${origin?.name}"
     else -> destination.name
 }

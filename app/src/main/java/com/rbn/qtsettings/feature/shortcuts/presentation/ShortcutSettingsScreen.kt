@@ -22,11 +22,11 @@ internal fun ShortcutSettingsScreen(
 ) {
     // Only the first visit uses the hint. The overview (counts and the explanation entry)
     // occupies index 0 and the pinned fallback index 1; LazyListState restores the user's position thereafter.
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = when (initialSection) {
-        ShortcutSection.Dns -> 2
-        ShortcutSection.Usb -> 3
-        null -> 0
-    })
+    val sections = state.sections
+    // An area the device cannot run (Wi-Fi scan on Android 10) has no section to point at.
+    val entrySection = initialSection?.takeIf { it in sections }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex =
+        entrySection?.let { 2 + sections.indexOf(it) } ?: 0)
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
@@ -47,16 +47,23 @@ internal fun ShortcutSettingsScreen(
                 onInfoClick = { onAction(ShortcutSettingsAction.ShowDialog(ShortcutDialog.PinnedInfo)) }
             )
         }
-        ShortcutSection.entries.forEach { section ->
+        sections.forEach { section ->
             item(key = section.name) {
                 // The last, short section can align with the top of the viewport too.
-                Box(if (section == ShortcutSection.Usb) Modifier.fillParentMaxHeight() else Modifier) {
-                    ShortcutSectionHighlight(initialSection == section) { highlight ->
+                Box(if (section == sections.last()) Modifier.fillParentMaxHeight() else Modifier) {
+                    ShortcutSectionHighlight(entrySection == section) { highlight ->
                         ShortcutGroup(
                             modifier = highlight,
-                            title = stringResource(if (section == ShortcutSection.Dns)
-                                R.string.setting_title_private_dns else R.string.setting_title_usb_debugging),
-                            items = if (section == ShortcutSection.Dns) state.dnsItems else state.usbItems,
+                            title = stringResource(when (section) {
+                                ShortcutSection.Dns -> R.string.setting_title_private_dns
+                                ShortcutSection.Usb -> R.string.setting_title_usb_debugging
+                                ShortcutSection.WifiScan -> R.string.setting_title_wifi_scan
+                            }),
+                            items = when (section) {
+                                ShortcutSection.Dns -> state.dnsItems
+                                ShortcutSection.Usb -> state.usbItems
+                                ShortcutSection.WifiScan -> state.wifiScanItems
+                            },
                             enabledShortcutIds = state.configuration.enabledIds,
                             favoriteShortcutIds = state.configuration.favoriteIds,
                             maxShortcutCount = state.configuration.maxCount,

@@ -16,6 +16,7 @@ import com.rbn.qtsettings.app.AppControlPermissionObserver
 import com.rbn.qtsettings.app.AppRoot
 import com.rbn.qtsettings.app.AppSystemStateObserver
 import com.rbn.qtsettings.app.navigation.AppArea
+import com.rbn.qtsettings.app.navigation.opensAccessSetup
 import com.rbn.qtsettings.app.navigation.resolveTileArea
 import com.rbn.qtsettings.core.designsystem.theme.QuickTileSettingsTheme
 import com.rbn.qtsettings.feature.automation.presentation.AutomationViewModel
@@ -24,6 +25,7 @@ import com.rbn.qtsettings.feature.onboarding.presentation.OnboardingRoot
 import com.rbn.qtsettings.feature.onboarding.presentation.OnboardingViewModel
 import com.rbn.qtsettings.feature.usb.presentation.UsbSettingsViewModel
 import com.rbn.qtsettings.platform.dns.DnsSystemStateObserver
+import com.rbn.qtsettings.platform.tiles.TileAvailability
 import com.rbn.qtsettings.platform.tiles.TilePanelRequests
 import com.rbn.qtsettings.platform.usb.UsbSystemStateObserver
 import com.rbn.qtsettings.feature.permissions.presentation.AppPermissionViewModel
@@ -54,12 +56,17 @@ class MainActivity : ComponentActivity() {
         (application as QuickTileSettingsApplication).container.onboardingViewModelFactory
     }
     private var externalArea by mutableStateOf<AppArea?>(null)
+    // A privileged tile without working access sends the user straight to the shared setup page.
+    private var externalAccessSetup by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Recreation restores Navigation 3's stacks, not the original tile intent.
-        if (savedInstanceState == null) externalArea = intent.resolveTileArea()
+        if (savedInstanceState == null) {
+            externalArea = intent.resolveTileArea(TileAvailability.wifiScan(this))
+            externalAccessSetup = intent.opensAccessSetup()
+        }
         (application as QuickTileSettingsApplication).container.shortcutSettingsStore.refreshShortcutConfiguration()
         val permissions = AppPermissionBinding(this, viewModel, automationViewModel)
         lifecycle.addObserver(AppSystemStateObserver(applicationContext, viewModel, automationViewModel))
@@ -90,8 +97,15 @@ class MainActivity : ComponentActivity() {
                     dnsViewModel = dnsViewModel,
                     automationViewModel = automationViewModel,
                     shortcutViewModelFactory = (application as QuickTileSettingsApplication).container.shortcutViewModelFactory,
+                    scanThrottleViewModelFactory = (application as QuickTileSettingsApplication).container.scanThrottleViewModelFactory,
+                    privilegedAccessViewModelFactory = (application as QuickTileSettingsApplication).container.privilegedAccessViewModelFactory,
                     externalArea = externalArea,
-                    onExternalAreaConsumed = { externalArea = null },
+                    externalAccessSetup = externalAccessSetup,
+                    onExternalAreaConsumed = {
+                        externalArea = null
+                        externalAccessSetup = false
+                    },
+                    onAddTile = tilePanel::request.takeIf { TilePanelRequests.AVAILABLE },
                     onOpenAdbSettings = openDeveloperOptions,
                     onRequestShizukuPermission = permissions::requestShizukuPermission,
                     onRestartOnboarding = onboardingViewModel::restart
@@ -103,6 +117,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        externalArea = intent.resolveTileArea()
+        externalArea = intent.resolveTileArea(TileAvailability.wifiScan(this))
+        externalAccessSetup = intent.opensAccessSetup()
     }
 }

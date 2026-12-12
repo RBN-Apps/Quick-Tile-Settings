@@ -11,6 +11,7 @@ import com.rbn.qtsettings.feature.shortcuts.presentation.QuickActionResolver
 import com.rbn.qtsettings.feature.shortcuts.presentation.TileType
 import com.rbn.qtsettings.services.PrivateDnsTileService
 import com.rbn.qtsettings.services.UsbDebuggingTileService
+import com.rbn.qtsettings.services.WifiScanThrottleTileService
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -142,6 +143,45 @@ class QuickActionResolverTest {
         assertTrue(actions.any { it.kind == QuickActionKind.DnsAuto })
         assertTrue(actions.any { it.kind is QuickActionKind.DnsHostname })
         assertTrue(actions.any { it.kind is QuickActionKind.UsbDebugging })
+    }
+
+    @Test
+    fun resolveTileType_wifiScanComponent_returnsWifiScan() {
+        val componentName = ComponentName(context, WifiScanThrottleTileService::class.java)
+
+        assertEquals(TileType.WIFI_SCAN, QuickActionResolver.resolveTileType(componentName, null))
+        assertEquals(TileType.WIFI_SCAN, QuickActionResolver.resolveTileType(null, componentName.flattenToString()))
+    }
+
+    @Test
+    fun buildQuickActions_wifiScanTile_offersBothStatesOnly() {
+        val actions = QuickActionResolver.buildQuickActions(context, prefsManager.dns.read(), prefsManager.usb.read(), TileType.WIFI_SCAN)
+
+        assertEquals(listOf(QuickActionKind.ScanThrottle(true), QuickActionKind.ScanThrottle(false)), actions.map { it.kind })
+    }
+
+    @Test
+    fun buildQuickActions_allFallback_offersScanThrottleOnlyOnceAMethodIsChosen() {
+        val unconfigured = QuickActionResolver.buildQuickActions(context, prefsManager.dns.read(), prefsManager.usb.read(), TileType.ALL)
+        val configured = QuickActionResolver.buildQuickActions(context, prefsManager.dns.read(), prefsManager.usb.read(),
+            TileType.ALL, scanThrottleConfigured = true)
+
+        assertFalse(unconfigured.any { it.kind is QuickActionKind.ScanThrottle })
+        assertEquals(listOf(QuickActionKind.ScanThrottle(true), QuickActionKind.ScanThrottle(false)),
+            configured.map { it.kind }.filterIsInstance<QuickActionKind.ScanThrottle>())
+    }
+
+    @Test
+    fun buildQuickActions_wifiScanUnsupported_neverOffersScanThrottle() {
+        val dns = prefsManager.dns.read()
+        val usb = prefsManager.usb.read()
+        val tile = QuickActionResolver.buildQuickActions(context, dns, usb, TileType.WIFI_SCAN, wifiScanSupported = false)
+        val all = QuickActionResolver.buildQuickActions(context, dns, usb, TileType.ALL,
+            scanThrottleConfigured = true, wifiScanSupported = false)
+
+        assertTrue(tile.isEmpty())
+        assertFalse(all.any { it.kind is QuickActionKind.ScanThrottle })
+        assertTrue(all.any { it.kind is QuickActionKind.UsbDebugging })
     }
 
     private fun clearPreferences() {

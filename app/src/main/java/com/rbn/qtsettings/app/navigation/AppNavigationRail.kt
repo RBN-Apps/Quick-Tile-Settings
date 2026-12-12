@@ -51,6 +51,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -78,6 +79,7 @@ fun AppNavigationRail(
     onSelectTarget: (AppRailTarget) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val targets = railTargets(wifiScanSupported = booleanResource(R.bool.wifi_scan_tile_supported))
     val itemSpacing by animateDpAsState(
         if (expanded) 0.dp else AppSpacing.contentGap,
         animationSpec = railSpatialAnimation(),
@@ -103,13 +105,17 @@ fun AppNavigationRail(
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics { heading() }
                     ) else if (group != AppRailGroup.Tiles) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 }
-                AppRailTarget.entries.filter { it.group == group }.forEach { target ->
+                targets.filter { it.group == group }.forEach { target ->
                     AppNavigationRailItem(target, target == selectedTarget, expanded) { onSelectTarget(target) }
                 }
             }
         }
     }
 }
+
+/** The rail never offers an area the device cannot run; Android 10 has no Wi-Fi scan tile. */
+internal fun railTargets(wifiScanSupported: Boolean): List<AppRailTarget> =
+    AppRailTarget.entries.filter { it != AppRailTarget.WifiScan || wifiScanSupported }
 
 /** Intrinsic text width up to a readable rail width; collapsed mode has a stable narrow column. */
 internal fun Modifier.railWidth(expanded: Boolean): Modifier =

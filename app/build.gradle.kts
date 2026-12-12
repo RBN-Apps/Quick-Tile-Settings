@@ -23,8 +23,10 @@ android {
         versionName = "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // AGP drops comma-separated values, so the opt-in device lane uses its own key.
         testInstrumentationRunnerArguments += mapOf(
-            "clearPackageData" to "true"
+            "clearPackageData" to "true",
+            "notClass" to "com.rbn.qtsettings.ScanThrottleDeviceInstrumentedTest"
         )
     }
 
@@ -58,6 +60,7 @@ android {
     }
     buildFeatures {
         compose = true
+        aidl = true
     }
     lint {
         disable += "MissingTranslation"

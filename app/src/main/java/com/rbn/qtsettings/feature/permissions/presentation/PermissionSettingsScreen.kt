@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeveloperMode
@@ -23,6 +24,9 @@ import com.rbn.qtsettings.R
 import com.rbn.qtsettings.core.designsystem.*
 import com.rbn.qtsettings.core.designsystem.theme.AppSpacing
 import com.rbn.qtsettings.feature.permissions.domain.PermissionSnapshot
+import com.rbn.qtsettings.feature.privileged.domain.PrivilegedAccessState
+import com.rbn.qtsettings.feature.privileged.presentation.statusTitle
+import com.rbn.qtsettings.feature.privileged.presentation.title
 
 /** Setup page inside the app shell; system actions are callbacks only.
  * The first run has its own pages and shares the smaller parts below. */
@@ -39,7 +43,10 @@ fun PermissionSettingsScreen(
     onGrantShizuku: () -> Unit,
     onGrantRoot: () -> Unit,
     onOpenAutomation: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Root/Shizuku at every use, for tiles the one-time permission cannot serve; null hides it. */
+    privilegedAccess: PrivilegedAccessState? = null,
+    onOpenPrivilegedAccess: () -> Unit = {}
 ) {
     val unavailable = !initialized || operation.checkFailed || operation.checking || operation.granting
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(AppSpacing.rowHorizontal),
@@ -48,6 +55,16 @@ fun PermissionSettingsScreen(
         PermissionMethods(snapshot, enabled = !unavailable,
             onOpenAdb, onRequestShizukuPermission, onGrantShizuku, onGrantRoot,
             showRecommendation = initialized && !operation.checkFailed)
+        // A separate kind of access, so it is not mistaken for another way to grant the permission above.
+        if (privilegedAccess != null) SettingsGroup(listOf(Unit), itemKey = { "privileged" },
+            title = stringResource(R.string.access_permissions_title)) {
+            SettingsNavigationRow(stringResource(R.string.privileged_access_title), Icons.Outlined.AdminPanelSettings,
+                onOpenPrivilegedAccess, summary = stringResource(R.string.access_permissions_summary),
+                status = privilegedAccess.method?.let { method ->
+                    stringResource(R.string.access_status_summary, stringResource(method.title),
+                        stringResource(privilegedAccess.statusTitle()))
+                } ?: stringResource(R.string.privileged_status_missing))
+        }
         SettingsGroup(listOf(Unit), itemKey = { "developer" }) {
             SettingsNavigationRow(stringResource(R.string.button_open_developer_options),
                 Icons.Outlined.DeveloperMode, onOpenDeveloperOptions,

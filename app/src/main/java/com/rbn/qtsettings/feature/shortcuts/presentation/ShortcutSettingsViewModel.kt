@@ -16,8 +16,14 @@ internal data class ShortcutSettingsState(
     val configuration: ShortcutConfiguration,
     val dnsItems: List<ShortcutUiItem>,
     val usbItems: List<ShortcutUiItem> = buildUsbShortcutItems(),
+    val wifiScanItems: List<ShortcutUiItem> =
+        if (configuration.wifiScanSupported) buildScanThrottleShortcutItems() else emptyList(),
     val dialog: ShortcutDialog = ShortcutDialog.None
-)
+) {
+    /** Sections this device can run; Android 10 has no Wi-Fi scan section. */
+    val sections: List<ShortcutSection> get() = ShortcutSection.entries
+        .filter { it != ShortcutSection.WifiScan || configuration.wifiScanSupported }
+}
 internal sealed interface ShortcutSettingsAction {
     data class Toggle(val id: String, val enabled: Boolean) : ShortcutSettingsAction
     data class Favorite(val id: String, val enabled: Boolean) : ShortcutSettingsAction

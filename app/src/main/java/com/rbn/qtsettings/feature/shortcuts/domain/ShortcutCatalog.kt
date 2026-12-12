@@ -13,6 +13,8 @@ object ShortcutCatalog {
     const val SHORTCUT_ID_DNS_QUAD9 = "dyn_dns_quad9"
     const val SHORTCUT_ID_USB_ON = "dyn_usb_on"
     const val SHORTCUT_ID_USB_OFF = "dyn_usb_off"
+    const val SHORTCUT_ID_WIFI_SCAN_ON = "dyn_wifi_scan_on"
+    const val SHORTCUT_ID_WIFI_SCAN_OFF = "dyn_wifi_scan_off"
 
     private val legacyShortcutIdMap = mapOf(
         "dns_off" to SHORTCUT_ID_DNS_OFF,
@@ -24,9 +26,12 @@ object ShortcutCatalog {
         "usb_off" to SHORTCUT_ID_USB_OFF
     )
 
+    /** Wi-Fi scan actions exist only where the tile can run; Android 10 has no control for it. */
+    val wifiScanShortcutIds = setOf(SHORTCUT_ID_WIFI_SCAN_ON, SHORTCUT_ID_WIFI_SCAN_OFF)
+
     private val builtInShortcutIds = setOf(SHORTCUT_ID_DNS_OFF, SHORTCUT_ID_DNS_AUTO,
         SHORTCUT_ID_DNS_ADGUARD, SHORTCUT_ID_DNS_CLOUDFLARE, SHORTCUT_ID_DNS_QUAD9,
-        SHORTCUT_ID_USB_ON, SHORTCUT_ID_USB_OFF)
+        SHORTCUT_ID_USB_ON, SHORTCUT_ID_USB_OFF) + wifiScanShortcutIds
     private val predefinedDnsShortcutIdMap = mapOf(
         "adguard_default" to SHORTCUT_ID_DNS_ADGUARD,
         "cloudflare_default" to SHORTCUT_ID_DNS_CLOUDFLARE,
@@ -40,9 +45,10 @@ object ShortcutCatalog {
         return createCustomDnsShortcutId(entry.id)
     }
 
-    fun getAvailableShortcutIds(hostnames: List<DnsHostnameEntry>): Set<String> {
+    fun getAvailableShortcutIds(hostnames: List<DnsHostnameEntry>, wifiScanSupported: Boolean = true): Set<String> {
         val availableDnsIds = hostnames.map { getShortcutIdForDnsEntry(it) }
-        return builtInShortcutIds + availableDnsIds
+        val builtIns = if (wifiScanSupported) builtInShortcutIds else builtInShortcutIds - wifiScanShortcutIds
+        return builtIns + availableDnsIds
     }
 
     fun migrateLegacyShortcutIds(shortcutIds: Set<String>): Set<String> {
@@ -52,7 +58,8 @@ object ShortcutCatalog {
 
     fun getOrderedShortcutIds(
         hostnames: List<DnsHostnameEntry>,
-        favoriteShortcutIds: Set<String> = emptySet()
+        favoriteShortcutIds: Set<String> = emptySet(),
+        wifiScanSupported: Boolean = true
     ): List<String> {
         val predefinedDnsIds = listOf(
             SHORTCUT_ID_DNS_ADGUARD,
@@ -61,6 +68,8 @@ object ShortcutCatalog {
         )
         val orderedDnsIds = hostnames.map { getShortcutIdForDnsEntry(it) }
         val missingPredefinedDnsIds = predefinedDnsIds.filterNot(orderedDnsIds::contains)
+        val wifiScanIds = if (wifiScanSupported) listOf(SHORTCUT_ID_WIFI_SCAN_ON, SHORTCUT_ID_WIFI_SCAN_OFF)
+            else emptyList()
         val canonicalOrder = (
             listOf(
                 SHORTCUT_ID_DNS_OFF,
@@ -68,7 +77,7 @@ object ShortcutCatalog {
             ) + orderedDnsIds + missingPredefinedDnsIds + listOf(
                 SHORTCUT_ID_USB_ON,
                 SHORTCUT_ID_USB_OFF
-            )
+            ) + wifiScanIds
         ).distinct()
         if (favoriteShortcutIds.isEmpty()) {
             return canonicalOrder

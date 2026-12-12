@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_wifi_scan_unsupported">WLAN-Suchdrosselung erfordert Android 11 oder neuer.</string>
+</resources>

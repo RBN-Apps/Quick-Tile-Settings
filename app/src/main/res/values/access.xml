@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared Root/Shizuku access for every privileged tile. Tile-specific texts stay in strings.xml. -->
+<resources>
+    <string name="access_explanation">Choose one method for all the tiles listed below. They need root or a running, authorized Shizuku service every time you use them. The one-time permission for Private DNS and USB debugging is separate.</string>
+    <string name="access_status_unchecked">Not checked yet</string>
+    <string name="access_status_summary">%1$s: %2$s</string>
+    <string name="access_used_by_title">Used by</string>
+    <string name="access_permissions_title">Advanced system access</string>
+    <string name="access_permissions_summary">Root or Shizuku at every use, for tiles such as Wi-Fi scan throttling</string>
+    <string name="access_success_title">Access is ready</string>
+    <string name="access_success_message">Open %1$s to check the current setting on this device.</string>
+    <string name="access_back_to_tile">Back to %1$s</string>
+    <string name="access_add_tile">Add tile to Quick Settings</string>
+    <string name="access_tile_added">Tile is in Quick Settings</string>
+    <string name="access_tile_not_added">The tile was not added. You can add it later from the Quick Settings editor.</string>
+    <string name="access_check_again">Check again</string>
+    <string name="access_allow_shizuku">Allow in Shizuku</string>
+    <string name="access_check_state">Check state again</string>
+    <string name="access_not_confirmed_title">Change not confirmed</string>
+    <string name="access_unsupported_title">Not available on this device</string>
+</resources>

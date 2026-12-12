@@ -18,6 +18,7 @@ internal fun QuickActionsDialog(
         title = stringResource(when (tileType) {
             TileType.DNS -> R.string.quick_action_dns_title
             TileType.USB -> R.string.quick_action_usb_title
+            TileType.WIFI_SCAN -> R.string.wifi_scan_title
             TileType.ALL -> R.string.quick_action_title
         }),
         onDismissRequest = onDismiss,

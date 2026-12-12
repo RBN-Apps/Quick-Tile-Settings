@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_wifi_scan_unsupported">Wi-Fi tarama kısıtlaması için Android 11 veya üstü gerekir.</string>
+</resources>

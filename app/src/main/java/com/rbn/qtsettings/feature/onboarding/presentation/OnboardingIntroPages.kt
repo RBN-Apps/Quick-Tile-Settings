@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Usb
+import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.Card
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -34,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -73,9 +75,11 @@ internal fun OnboardingWelcomePage(
 
 @Composable
 internal fun OnboardingTilesPage(modifier: Modifier = Modifier) {
-    val highlights = listOf(
+    val wifiScanSupported = booleanResource(R.bool.wifi_scan_tile_supported)
+    val highlights = listOfNotNull(
         Triple(Icons.Outlined.Dns, R.string.tab_title_dns, R.string.onboarding_highlight_dns),
         Triple(Icons.Outlined.Usb, R.string.tab_title_usb, R.string.onboarding_highlight_usb),
+        Triple(Icons.Outlined.Wifi, R.string.wifi_scan_title, R.string.wifi_scan_onboarding).takeIf { wifiScanSupported },
         Triple(Icons.AutoMirrored.Outlined.Rule, R.string.onboarding_highlight_revert_title, R.string.onboarding_highlight_revert),
         Triple(Icons.Outlined.AppShortcut, R.string.onboarding_highlight_shortcuts_title, R.string.onboarding_highlight_shortcuts)
     )
@@ -108,7 +112,7 @@ internal fun OnboardingDonePage(
             stringResource(if (granted) R.string.onboarding_done_title else R.string.onboarding_pending_title),
             stringResource(if (granted) R.string.onboarding_done_subtitle else R.string.onboarding_pending_subtitle)
         )
-        if (state.canAddTiles) SettingsGroup(OnboardingTile.entries, itemKey = { it },
+        if (state.canAddTiles) SettingsGroup(OnboardingTile.available(booleanResource(R.bool.wifi_scan_tile_supported)), itemKey = { it },
             title = stringResource(R.string.onboarding_add_tile_title)) { tile ->
             TileRow(tile, added = tile in state.tilesInPanel, onAdd = { onAddTile(tile) })
         } else Card(Modifier.fillMaxWidth(), shape = AppShapes.groupItem(0, 1)) {
@@ -132,9 +136,17 @@ internal fun OnboardingDonePage(
 @Composable
 private fun TileRow(tile: OnboardingTile, added: Boolean, onAdd: () -> Unit) {
     SettingsRowContent(
-        title = stringResource(if (tile == OnboardingTile.Dns) R.string.tab_title_dns else R.string.tab_title_usb),
+        title = stringResource(when (tile) {
+            OnboardingTile.Dns -> R.string.tab_title_dns
+            OnboardingTile.Usb -> R.string.tab_title_usb
+            OnboardingTile.WifiScan -> R.string.wifi_scan_title
+        }),
         summary = stringResource(if (added) R.string.onboarding_tile_added else R.string.onboarding_tile_add_summary),
-        icon = if (tile == OnboardingTile.Dns) Icons.Outlined.Dns else Icons.Outlined.Usb,
+        icon = when (tile) {
+            OnboardingTile.Dns -> Icons.Outlined.Dns
+            OnboardingTile.Usb -> Icons.Outlined.Usb
+            OnboardingTile.WifiScan -> Icons.Outlined.Wifi
+        },
         enabled = !added,
         modifier = Modifier.clickable(enabled = !added, role = Role.Button, onClick = onAdd)
     ) {

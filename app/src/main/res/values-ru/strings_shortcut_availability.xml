@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_wifi_scan_unsupported">Для ограничения поиска Wi-Fi нужен Android 11 или новее.</string>
+</resources>

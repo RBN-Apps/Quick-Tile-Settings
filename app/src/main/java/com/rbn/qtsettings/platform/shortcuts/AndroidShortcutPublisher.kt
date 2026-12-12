@@ -12,6 +12,7 @@ import com.rbn.qtsettings.ShortcutActionActivity
 import com.rbn.qtsettings.data.DnsHostnameEntry
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutPublisher
+import com.rbn.qtsettings.platform.tiles.TileAvailability
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_ADGUARD
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_AUTO
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_CLOUDFLARE
@@ -20,6 +21,8 @@ import com.rbn.qtsettings.utils.Constants.ACTION_DNS_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_QUAD9
 import com.rbn.qtsettings.utils.Constants.ACTION_USB_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_USB_ON
+import com.rbn.qtsettings.utils.Constants.ACTION_WIFI_SCAN_THROTTLE_OFF
+import com.rbn.qtsettings.utils.Constants.ACTION_WIFI_SCAN_THROTTLE_ON
 import com.rbn.qtsettings.utils.Constants.EXTRA_DNS_ENTRY_ID
 
 class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
@@ -74,8 +77,24 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
             iconRes = R.drawable.ic_shortcut_usb_off,
             shortLabelRes = R.string.shortcut_usb_off_short,
             longLabelRes = R.string.shortcut_usb_off_long
+        ),
+        BuiltInShortcutDefinition(
+            id = ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON,
+            action = ACTION_WIFI_SCAN_THROTTLE_ON,
+            iconRes = R.drawable.ic_shortcut_wifi_scan_on,
+            shortLabelRes = R.string.shortcut_wifi_scan_on_short,
+            longLabelRes = R.string.shortcut_wifi_scan_on_long
+        ),
+        BuiltInShortcutDefinition(
+            id = ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF,
+            action = ACTION_WIFI_SCAN_THROTTLE_OFF,
+            iconRes = R.drawable.ic_shortcut_wifi_scan_off,
+            shortLabelRes = R.string.shortcut_wifi_scan_off_short,
+            longLabelRes = R.string.shortcut_wifi_scan_off_long
         )
     )
+
+    override val wifiScanSupported: Boolean = TileAvailability.wifiScan(this.context)
 
     override fun maxCount(): Int {
         val shortcutManager = context.getSystemService(ShortcutManager::class.java)
@@ -89,7 +108,8 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
         favoriteShortcutIds: Set<String>
     ) {
         val shortcutManager = context.getSystemService(ShortcutManager::class.java) ?: return
-        val availableShortcutIds = ShortcutCatalog.getAvailableShortcutIds(dnsHostnames)
+        if (!wifiScanSupported) disableUnsupportedPinnedShortcuts(shortcutManager)
+        val availableShortcutIds = ShortcutCatalog.getAvailableShortcutIds(dnsHostnames, wifiScanSupported)
         val effectiveEnabledIds = enabledShortcutIds.intersect(availableShortcutIds)
         val effectiveFavoriteIds = favoriteShortcutIds.intersect(availableShortcutIds)
         val builtInShortcutsById = builtInShortcutDefinitions
@@ -103,7 +123,8 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
 
         val orderedEnabledShortcutIds = ShortcutCatalog.getOrderedShortcutIds(
             hostnames = dnsHostnames,
-            favoriteShortcutIds = effectiveFavoriteIds
+            favoriteShortcutIds = effectiveFavoriteIds,
+            wifiScanSupported = wifiScanSupported
         )
             .filter { shortcutId ->
                 builtInShortcutsById.containsKey(shortcutId) ||
@@ -194,6 +215,19 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
         } catch (e: IllegalStateException) {
             Log.w(TAG, "Unable to publish dynamic shortcuts because the user is locked.", e)
             false
+        }
+    }
+
+    /**
+     * Pinned shortcuts outlive the dynamic list, for example after a launcher restore from a newer
+     * device. Greying them out tells the user why they no longer work.
+     */
+    private fun disableUnsupportedPinnedShortcuts(shortcutManager: ShortcutManager) {
+        try {
+            shortcutManager.disableShortcuts(ShortcutCatalog.wifiScanShortcutIds.toList(),
+                context.getString(R.string.shortcut_wifi_scan_unsupported))
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "Unable to disable unsupported shortcuts while the user is locked.", e)
         }
     }
 

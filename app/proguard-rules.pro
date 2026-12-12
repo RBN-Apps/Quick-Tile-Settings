@@ -22,3 +22,11 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# app_process (root) and Shizuku instantiate these privileged entry points by name.
+-keep class com.rbn.qtsettings.platform.privileged.PrivilegedServer {
+    public static void main(java.lang.String[]);
+}
+-keep class com.rbn.qtsettings.platform.privileged.PrivilegedUserService {
+    public <init>();
+}

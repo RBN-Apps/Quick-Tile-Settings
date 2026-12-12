@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rbn.qtsettings.feature.permissions.domain.GrantMethod
+import com.rbn.qtsettings.feature.privileged.domain.PrivilegedAccessState
 
 @Composable
 fun PermissionSettingsRoot(
@@ -13,7 +14,9 @@ fun PermissionSettingsRoot(
     onOpenAdb: () -> Unit,
     onOpenDeveloperOptions: () -> Unit,
     onRequestShizukuPermission: () -> Unit,
-    onOpenAutomation: () -> Unit
+    onOpenAutomation: () -> Unit,
+    privilegedAccess: PrivilegedAccessState? = null,
+    onOpenPrivilegedAccess: () -> Unit = {}
 ) {
     val snapshot by viewModel.state.collectAsStateWithLifecycle()
     val ready by viewModel.initialized.collectAsStateWithLifecycle()
@@ -31,5 +34,6 @@ fun PermissionSettingsRoot(
         onRequestShizukuPermission = onRequestShizukuPermission,
         onGrantShizuku = { viewModel.grant(GrantMethod.Shizuku) },
         onGrantRoot = { viewModel.grant(GrantMethod.Root) },
-        onOpenAutomation = onOpenAutomation)
+        onOpenAutomation = onOpenAutomation,
+        privilegedAccess = privilegedAccess, onOpenPrivilegedAccess = onOpenPrivilegedAccess)
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import com.rbn.qtsettings.app.AppScaffold
+import com.rbn.qtsettings.platform.tiles.TileAvailability
 import com.rbn.qtsettings.app.navigation.*
 import com.rbn.qtsettings.core.designsystem.theme.QuickTileSettingsTheme
 import org.junit.Assert.assertEquals
@@ -248,11 +249,13 @@ class AppNavigationRailInstrumentedTest {
         show(fontScale = 1.5f)
         for (layoutWidth in listOf(390, 700, 1000)) {
             resize(layoutWidth)
-            for (target in AppRailTarget.entries) {
+            // Android 10 has no Wi-Fi scan tile, so its rail lists one target fewer.
+            val targets = railTargets(TileAvailability.wifiScan(context))
+            for (target in targets) {
                 compose.selectNavigationTarget(context, target)
                 val compact = compose.openNavigationIfNeeded(context)
                 compose.onNodeWithTag(target.testTag).performScrollTo().assertIsSelected()
-                AppRailTarget.entries.filter { it != target }.forEach {
+                targets.filter { it != target }.forEach {
                     compose.onNodeWithTag(it.testTag).assertIsNotSelected()
                 }
                 if (compact) icon(R.string.navigation_collapse).performClick()
@@ -294,7 +297,7 @@ class AppNavigationRailInstrumentedTest {
             var inspectedFrames = 0
             repeat(40) {
                 compose.mainClock.advanceTimeByFrame()
-                AppArea.entries.forEach { area ->
+                railTargets(TileAvailability.wifiScan(context)).mapNotNull { it.area }.forEach { area ->
                     val label = compose.onNodeWithTag("navigation_short_label_${area.name}", true)
                         .fetchSemanticsNode().boundsInRoot
                     val icon = compose.onNodeWithTag("navigation_icon_${area.name}", true)

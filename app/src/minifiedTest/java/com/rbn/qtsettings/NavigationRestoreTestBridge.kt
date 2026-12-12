@@ -23,7 +23,7 @@ fun verifyMinifiedNavigationRestore() {
         AppRoute.Usb, AppRoute.UsbTile, AppRoute.UsbActions, AppRoute.UsbRevert,
         AppRoute.Shortcuts(AppArea.Dns), AppRoute.Shortcuts(AppArea.Usb),
         AppRoute.Shortcuts(AppArea.Dns, true), AppRoute.Shortcuts(AppArea.Usb, true), AppRoute.ShortcutHelp,
-        AppRoute.Settings(AppArea.Dns), AppRoute.Settings(AppArea.Usb), AppRoute.About, AppRoute.Permissions, AppRoute.AdbInstructions
+        AppRoute.WifiScan, AppRoute.PrivilegedAccess(AppArea.WifiScan), AppRoute.PrivilegedAccess(), AppRoute.Settings(AppArea.WifiScan), AppRoute.Settings(AppArea.Dns), AppRoute.Settings(AppArea.Usb), AppRoute.About, AppRoute.Permissions, AppRoute.AdbInstructions
     )
     // Global navigation is independently saveable, including its empty state and caller links.
     val paths = listOf(original, NavBackStack<NavKey>(),

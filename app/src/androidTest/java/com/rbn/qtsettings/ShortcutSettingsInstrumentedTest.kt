@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.rbn.qtsettings.app.AppStores
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
+import com.rbn.qtsettings.platform.tiles.TileAvailability
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -167,7 +168,8 @@ class ShortcutSettingsInstrumentedTest {
         ensureEnoughShortcutsForLimit(maxCount)
 
         val prefsManager = AppStores.getInstance(context)
-        val allOrderedIds = ShortcutCatalog.getOrderedShortcutIds(prefsManager.dns.dnsHostnames.value)
+        val allOrderedIds = ShortcutCatalog.getOrderedShortcutIds(prefsManager.dns.dnsHostnames.value,
+            wifiScanSupported = TileAvailability.wifiScan(context))
         val idToTitle = buildIdToTitleMap()
 
         check(allOrderedIds.size > maxCount) {
@@ -234,7 +236,8 @@ class ShortcutSettingsInstrumentedTest {
         ensureEnoughShortcutsForLimit(maxCount)
 
         val prefsManager = AppStores.getInstance(context)
-        val allOrderedIds = ShortcutCatalog.getOrderedShortcutIds(prefsManager.dns.dnsHostnames.value)
+        val allOrderedIds = ShortcutCatalog.getOrderedShortcutIds(prefsManager.dns.dnsHostnames.value,
+            wifiScanSupported = TileAvailability.wifiScan(context))
 
         check(allOrderedIds.size > maxCount) {
             "Expected more than $maxCount shortcuts after adding custom entries, " +
@@ -291,7 +294,8 @@ class ShortcutSettingsInstrumentedTest {
         composeTestRule.waitForIdle()
 
         // The canonical order from ShortcutCatalog must be reflected in the published shortcuts
-        val expectedOrder = ShortcutCatalog.getOrderedShortcutIds(prefsManager.dns.dnsHostnames.value)
+        val expectedOrder = ShortcutCatalog.getOrderedShortcutIds(prefsManager.dns.dnsHostnames.value,
+            wifiScanSupported = TileAvailability.wifiScan(context))
             .filter { targetIds.contains(it) }
 
         val publishedIds = shortcutManager?.dynamicShortcuts

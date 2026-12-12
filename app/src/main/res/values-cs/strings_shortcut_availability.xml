@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_wifi_scan_unsupported">Omezení vyhledávání Wi-Fi vyžaduje Android 11 nebo novější.</string>
+</resources>
