@@ -1,4 +1,4 @@
-<p>Schalte privates DNS und USB-Debugging direkt in den Schnelleinstellungen um. Bestimme, zwischen welchen Zuständen die Kacheln wechseln, oder lasse nach einer festgelegten Zeit die vorherige Einstellung wiederherstellen.</p>
+<p>Schalte privates DNS und USB-Debugging direkt in den Schnelleinstellungen um. Bestimme, zwischen welchen Zuständen die Kacheln wechseln, oder lasse nach einer festgelegten Zeit die vorherige Einstellung wiederherstellen. Eine dritte Kachel steuert die WLAN-Suchdrosselung.</p>
 
 <p><b>Privates DNS</b></p>
 <ul>
@@ -21,13 +21,20 @@
 <ul>
 <li>Schalte USB-Debugging über die Kachel ein oder aus.</li>
 <li>Schalte auf Wunsch die Entwickleroptionen und Wireless Debugging gleichzeitig um.</li>
+<li>Oder ändere nur USB-Debugging und lasse die Entwickleroptionen aus, sofern dein ROM das erlaubt.</li>
 <li>Wähle die Zustände der Kachel und lasse bei Bedarf die vorherige Einstellung automatisch wiederherstellen.</li>
+</ul>
+
+<p><b>WLAN-Suchdrosselung</b></p>
+<ul>
+<li>Schalte Androids Begrenzung der WLAN-Suche über die Kachel aus und wieder ein, etwa für WLAN-Analyse-Apps. WLAN selbst bleibt an.</li>
+<li>Braucht bei jedem Umschalten Root oder einen laufenden Shizuku-Dienst.</li>
 </ul>
 
 <p><b>Shortcuts und Einstellungen</b></p>
 <ul>
-<li>Starte Aktionen über den Launcher oder kompatible Automatisierungs-Apps und hefte Shortcuts an den Startbildschirm.</li>
-<li>Wähle bis zu vier Favoriten. DNS und USB teilen sich das für dein Gerät angezeigte Shortcut-Limit.</li>
+<li>Starte Aktionen über den Launcher oder kompatible Automatisierungs-Apps und hefte Shortcuts an den Startbildschirm. Andere Apps erreichen sie nur über Android-App-Shortcuts.</li>
+<li>Wähle bis zu vier Favoriten. Aktionen für DNS, USB und WLAN-Suche teilen sich das für dein Gerät angezeigte Shortcut-Limit.</li>
 <li>Verlange vor dem Umschalten einer Kachel das Entsperren des Geräts.</li>
 <li>Sichere Einstellungen, DNS-Einträge, Netzwerkregeln und Shortcuts in einer Backup-Datei.</li>
 <li>Nutze das helle oder dunkle Design, ab Android 12 auch mit dynamischen Farben.</li>
@@ -35,6 +42,8 @@
 
 <p><b>Einrichtung</b></p>
 <p>Du brauchst Android 10 oder neuer und die Berechtigung WRITE_SECURE_SETTINGS. Der Willkommensablauf und die Seite zur Berechtigungseinrichtung führen dich durch die Vergabe mit ADB, Shizuku oder vorhandenem Root-Zugriff. Für die ADB-Methode brauchst du kein Root. Füge anschließend Privates DNS und USB-Debugging zu deinen Schnelleinstellungen hinzu.</p>
+
+<p>Die WLAN-Suchdrosselung nutzt diese Berechtigung nicht. Sie braucht Android 11 oder neuer und bei jedem Umschalten Root oder einen laufenden, autorisierten Shizuku-Dienst. Das richtest du auf der Seite der Kachel oder in der Berechtigungseinrichtung ein. Manche Geräte unterstützen die Einstellung nicht.</p>
 
 <p>Die Hintergrunderkennung nutzt einen Vordergrunddienst. Ab Android 13 ist die Benachrichtigungsberechtigung optional; Android zeigt den Dienst weiterhin bei den aktiven Apps an. Ältere Versionen benötigen eine dauerhafte Dienstbenachrichtigung. WLAN-Regeln brauchen die Hintergrunderkennung und Standortzugriff. Die App erklärt die dafür nötigen Berechtigungen.</p>
 

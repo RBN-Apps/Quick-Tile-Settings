@@ -1,1 +1,1 @@
-Kacheln für privates DNS und USB-Debugging, Netzwerkregeln und Shortcuts.
+Kacheln für privates DNS, USB-Debugging und WLAN-Suche, Regeln und Shortcuts.
