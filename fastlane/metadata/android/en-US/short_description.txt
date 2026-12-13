@@ -1,1 +1,1 @@
-Private DNS and USB debugging tiles, network rules and launcher shortcuts.
+Private DNS, USB debugging and Wi-Fi scan tiles, network rules and shortcuts.

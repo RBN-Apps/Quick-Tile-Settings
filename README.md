@@ -14,7 +14,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-banner.png" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-banner-light.png" />
-    <img src="docs/assets/readme-banner-light.png" alt="QuickTile Settings: Your settings. One tap away. Private DNS and USB debugging, shown in the app's light and dark designs." width="100%" />
+    <img src="docs/assets/readme-banner-light.png" alt="QuickTile Settings: Your settings. One tap away. Private DNS, USB debugging and Wi-Fi scan throttling, shown in the app's light and dark designs." width="100%" />
   </picture>
 </p>
 
@@ -62,17 +62,22 @@ The navigation menu takes you to each tile, Shortcut Actions, Settings, permissi
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/gallery/providers-dark.png" />
     <source media="(prefers-color-scheme: light)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" />
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Provider selection with DNS Off, Auto, AdGuard, Cloudflare and Quad9" width="30%" />
+    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Provider selection with DNS Off, Auto, AdGuard, Cloudflare and Quad9" width="23%" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/gallery/shortcuts-light.png" />
-    <img src="docs/assets/gallery/shortcuts-light.png" alt="Shortcut actions with shared action and favorite counts" width="30%" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/gallery/wifi-scan-light.png" />
+    <img src="docs/assets/gallery/wifi-scan-light.png" alt="Wi-Fi scan throttling page with the current state and Shizuku access" width="23%" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/gallery/shortcuts-light.png" />
+    <img src="docs/assets/gallery/shortcuts-light.png" alt="Shortcut actions with shared action and favorite counts" width="23%" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/gallery/permission-light.png" />
-    <img src="docs/assets/gallery/permission-light.png" alt="Permission setup with ADB, Shizuku and root options" width="30%" />
+    <img src="docs/assets/gallery/permission-light.png" alt="Permission setup with ADB, Shizuku and root options" width="23%" />
   </picture>
 </p>
 

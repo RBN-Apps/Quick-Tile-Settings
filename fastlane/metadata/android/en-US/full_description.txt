@@ -1,4 +1,4 @@
-<p>Switch Private DNS and USB debugging from your Quick Settings panel. Choose the states each tile cycles through, or restore the previous setting automatically after a delay.</p>
+<p>Switch Private DNS and USB debugging from your Quick Settings panel. Choose the states each tile cycles through, or restore the previous setting automatically after a delay. A third tile controls Wi-Fi scan throttling.</p>
 
 <p><b>Private DNS</b></p>
 <ul>
@@ -21,20 +21,29 @@
 <ul>
 <li>Turn USB debugging on or off from its tile.</li>
 <li>Optionally toggle Developer Options and Wireless Debugging at the same time.</li>
+<li>Or change only USB debugging and leave Developer Options off, if your ROM allows it.</li>
 <li>Choose the tile's states and set an automatic return to the previous setting.</li>
+</ul>
+
+<p><b>Wi-Fi scan throttling</b></p>
+<ul>
+<li>Turn Android's limit on Wi-Fi scans off and on again from its tile, for example for Wi-Fi analyzer apps. Wi-Fi itself stays on.</li>
+<li>Needs Root or a running Shizuku service every time it switches.</li>
 </ul>
 
 <p><b>Shortcuts and settings</b></p>
 <ul>
-<li>Run actions from your launcher or compatible automation apps, and pin shortcuts to the home screen.</li>
-<li>Choose up to four favorites. DNS and USB share the shortcut limit shown for your device.</li>
-<li>Require device unlock before either tile changes a setting.</li>
+<li>Run actions from your launcher or compatible automation apps, and pin shortcuts to the home screen. Other apps reach them through Android app shortcuts only.</li>
+<li>Choose up to four favorites. DNS, USB and Wi-Fi scan actions share the shortcut limit shown for your device.</li>
+<li>Require device unlock before a tile changes a setting.</li>
 <li>Export settings, DNS entries, network rules and shortcut configuration to a backup file.</li>
 <li>Use light or dark mode, with dynamic colors on Android 12 and later.</li>
 </ul>
 
 <p><b>Setup</b></p>
 <p>Requires Android 10 or later and WRITE_SECURE_SETTINGS permission. The welcome flow and permission setup page guide you through granting it with ADB, Shizuku or existing root access. Root is not required when using ADB. Then add Private DNS and USB Debugging to your Quick Settings panel.</p>
+
+<p>Wi-Fi scan throttling does not use this permission. It needs Android 11 or later and Root or a running, authorized Shizuku service every time it switches. You set this up on the tile's page or in permission setup. Some devices do not support the setting.</p>
 
 <p>Background detection uses a foreground service. On Android 13 and later, notification permission is optional; Android still lists the service in its active apps area. Earlier versions require an ongoing service notification. Wi-Fi network rules need background detection and location access; the app explains the required permissions.</p>
 
