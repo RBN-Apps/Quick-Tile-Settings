@@ -23,6 +23,7 @@
     <!-- UI Settings Screen -->
     <string name="setting_title_private_dns">Tlačítko Privátní DNS</string>
     <string name="setting_title_usb_debugging">Tlačítko Ladění USB</string>
+    <string name="setting_title_wifi_scan">Tlačítko Omezení skenování Wi-Fi</string>
     <string name="setting_desc_tile_cycles">Vyberte stavy, mezi kterými přepíná tlačítko v rychlém nastavení:</string>
     <string name="app_settings_title">Nastavení</string>
     <string name="tab_title_dns">Privátní DNS</string>
@@ -58,12 +59,16 @@
     <string name="button_copy_install_command">Kopírovat instalační příkaz</string>
     <string name="help_dialog_apk_path_note">Potřebujete soubor APK. Pokud jste aplikaci sestavili sami, bývá v app/build/outputs/apk/… Můžete jej také stáhnout z GitHubu.</string>
     <string name="github_releases_link_text">Stáhnout nejnovější verzi z GitHubu</string>
+    <string name="github_releases_url" translatable="false">https://github.com/RBN-Apps/Quick-Tile-Settings/releases</string>
+    <string name="github_repo_url" translatable="false">https://github.com/RBN-Apps/Quick-Tile-Settings</string>
+    <string name="fdroid_app_url" translatable="false">https://f-droid.org/packages/com.rbn.qtsettings/</string>
     <string name="adb_command_install_g">adb install -g -r path/to/your/app.apk</string>
 
     <!-- Shizuku Method -->
     <string name="shizuku_ready_to_grant_desc">Shizuku je dostupné a aplikace ho smí používat. Můžete nyní požádat o WRITE_SECURE_SETTINGS přes Shizuku.</string>
     <string name="button_open_shizuku_play_store_short">Shizuku (Play Store)</string>
     <string name="button_open_shizuku_github_short">Shizuku (GitHub)</string>
+    <string name="shizuku_github_releases_url" translatable="false">https://github.com/RikkaApps/Shizuku/releases</string>
     <string name="shizuku_not_available_detailed">Shizuku není dostupné nebo neběží. Nejprve ho nainstalujte a spusťte.</string>
     <string name="shizuku_permission_not_granted_to_app_detailed">Požádejte o oprávnění, aby tato aplikace mohla používat Shizuku.</string>
     <string name="button_request_shizuku_permission">Požádat o oprávnění Shizuku</string>
@@ -73,6 +78,7 @@
     <string name="shizuku_permission_granted_to_app">Oprávnění Shizuku uděleno.</string>
     <string name="shizuku_permission_denied_to_app">Oprávnění Shizuku zamítnuto.</string>
     <string name="shizuku_not_available_or_not_ready">Shizuku není dostupné nebo připravené.</string>
+    <string name="shizuku_play_store_url" translatable="false">https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api</string>
 
     <!-- Root Method -->
     <string name="device_not_rooted_detailed">Zařízení není rootnuté nebo nebyl udělen přístup root.</string>
@@ -100,6 +106,13 @@
 
     <string name="setting_also_hide_dev_options">Přepínat i možnosti pro vývojáře</string>
     <string name="setting_also_hide_dev_options_desc">Zapíná a vypíná možnosti pro vývojáře spolu s laděním USB.</string>
+    <string name="setting_allow_without_dev_options">Přepínat bez možností pro vývojáře</string>
+    <string name="setting_allow_without_dev_options_desc">Mění pouze ladění USB (adb_enabled) a možnosti pro vývojáře ponechá nedotčené. Podpora závisí na ROM vašeho zařízení.</string>
+    <string name="usb_without_dev_options_unsupported_title">Tato ROM vyžaduje možnosti pro vývojáře</string>
+    <string name="usb_without_dev_options_unsupported_message">Tato ROM neumožňuje zapnout ladění USB při vypnutých možnostech pro vývojáře. Zapněte možnosti pro vývojáře nebo místo toho použijte „Přepínat i možnosti pro vývojáře“.</string>
+    <string name="button_enable_developer_options">Zapnout možnosti pro vývojáře</string>
+    <string name="toast_developer_options_enabled">Možnosti pro vývojáře zapnuty.</string>
+    <string name="toast_usb_without_dev_options_unsupported">Tato ROM vyžaduje pro ladění USB možnosti pro vývojáře. Zapněte prosím možnosti pro vývojáře.</string>
     <string name="setting_also_disable_wireless_debugging">Přepínat i bezdrátové ladění</string>
     <string name="setting_also_disable_wireless_debugging_desc">Přepíná bezdrátové ladění spolu s laděním USB.</string>
     <string name="usb_set_active_mode">Nastavit stav ladění USB na %1$s</string>
@@ -153,6 +166,8 @@
     <string name="about_description">QuickTile Settings přidává tlačítka do panelu rychlého nastavení.</string>
     <string name="about_features_title">Funkce</string>
     <string name="about_developer_info">Vyvinuto RBN-Apps\nOpen source projekt na GitHubu</string>
+    <string name="about_button_github" translatable="false">GitHub</string>
+    <string name="about_button_fdroid" translatable="false">F-Droid</string>
 
     <!-- App Settings -->
     <string name="settings_backup_title">Záloha a obnovení</string>
@@ -197,6 +212,38 @@
     <string name="setting_network_type_detection_mode">Režim detekce sítě:</string>
 
 
+    <!-- Pravidla DNS pro sítě Wi-Fi -->
+    <string name="setting_wifi_network_rules_title">Pravidla sítí Wi-Fi</string>
+    <string name="wifi_rules_enabled">Používat pravidla pro jednotlivé sítě</string>
+    <string name="wifi_ssid_permission_title">Je vyžadována přesná poloha</string>
+    <string name="wifi_ssid_permission_description">Android považuje názvy Wi-Fi (SSID), identifikátory přístupových bodů (BSSID) a výsledky okolních sítí za údaje související s polohou. K jejich čtení je nutné oprávnění k přesné poloze. Funkce nečte souřadnice polohy.</string>
+    <string name="wifi_ssid_permission_docs_link">Dokumentace Androidu k oprávnění pro SSID</string>
+    <string name="wifi_ssid_permission_docs_url" translatable="false">https://developer.android.com/develop/connectivity/wifi/wifi-scan#permissions</string>
+    <string name="wifi_ssid_permission_grant">Povolit přístup</string>
+    <string name="wifi_location_services_title">Zapnout služby určování polohy</string>
+    <string name="wifi_location_services_description">Oprávnění je uděleno, ale Android zobrazí připojené SSID/BSSID a poslední výsledky Wi-Fi jen při zapnutých službách určování polohy.</string>
+    <string name="wifi_location_services_open">Otevřít nastavení polohy</string>
+    <string name="wifi_ssid_manual_entry_notice">Pravidlo můžete zadat ručně, automatické přiřazení však tento přístup stále potřebuje. Dokud není aktuální síť známá, privátní DNS se nezmění.</string>
+    <string name="wifi_ssid_permission_denied">K rozpoznání sítí Wi-Fi je nutné oprávnění k přesné poloze. Dokud nebude přístup povolen, privátní DNS se nezmění.</string>
+    <string name="wifi_location_services_disabled">Zapněte služby určování polohy Androidu, aby bylo možné zjistit název připojené sítě Wi-Fi. Dokud není identita sítě dostupná, privátní DNS se nezmění.</string>
+    <string name="wifi_rules_require_background_detection">Pravidla Wi-Fi vyžadují detekci na pozadí. Vypněte je, než omezíte detekci pouze na dobu, kdy je tlačítko rychlého nastavení viditelné.</string>
+    <string name="wifi_rules_enabled_background_detection">Detekce na pozadí byla zapnuta, protože ji pravidla Wi-Fi potřebují.</string>
+    <string name="wifi_ssid_label">Název sítě (SSID)</string>
+    <string name="wifi_network_current_title">Aktuálně připojeno</string>
+    <string name="wifi_network_nearby_title">Sítě v okolí</string>
+    <string name="wifi_network_history_title">Nedávno rozpoznané sítě</string>
+    <string name="wifi_network_scanning">Načítají se poslední dostupné výsledky vyhledávání Wi-Fi z Androidu…</string>
+    <string name="wifi_network_none_found">Nejsou dostupné žádné nedávné výsledky Wi-Fi. Aplikace nespouští nový sken; Android může poskytnout výsledky z mezipaměti.</string>
+    <string name="wifi_network_refresh">Znovu načíst výsledky</string>
+    <string name="wifi_hidden_network">Skrytá síť</string>
+    <string name="wifi_bssid_label">MAC adresa přístupového bodu (BSSID, volitelné)</string>
+    <string name="wifi_bssid_hint">Ponechte prázdné, aby pravidlo odpovídalo všem přístupovým bodům s tímto SSID.</string>
+    <string name="wifi_rule_action_label">Akce pro tuto síť</string>
+    <string name="wifi_rule_action_default">Použít výchozí nastavení DNS pro Wi-Fi</string>
+    <string name="wifi_rule_invalid_or_duplicate">Zadejte platné SSID nebo BSSID a ověřte, že stejné pravidlo ještě neexistuje.</string>
+    <string name="wifi_rule_delete_title">Odstranit pravidlo sítě?</string>
+    <string name="wifi_rule_delete_message">Odstranit pravidlo pro „%1$s“?</string>
+
     <string name="dns_mode_off_label">Vypnuto</string>
     <string name="dns_mode_auto_label">Automaticky</string>
 
@@ -233,6 +280,12 @@
     <string name="shortcut_toast_dns_hostname">Privátní DNS nastaveno na %1$s</string>
     <string name="shortcut_toast_usb_on">Ladění USB zapnuto</string>
     <string name="shortcut_toast_usb_off">Ladění USB vypnuto</string>
+    <string name="shortcut_wifi_scan_on_short">Omezení skenování zap.</string>
+    <string name="shortcut_wifi_scan_on_long">Zapnout omezení skenování Wi-Fi</string>
+    <string name="shortcut_wifi_scan_off_short">Omezení skenování vyp.</string>
+    <string name="shortcut_wifi_scan_off_long">Vypnout omezení skenování Wi-Fi</string>
+    <string name="shortcut_toast_wifi_scan_on">Omezení skenování Wi-Fi zapnuto</string>
+    <string name="shortcut_toast_wifi_scan_off">Omezení skenování Wi-Fi vypnuto</string>
     <string name="shortcut_toast_permission_missing">Chybí oprávnění. Spusťte aplikaci a udělte jí oprávnění.</string>
     <string name="shortcut_toast_action_disabled">Akce zkratky je deaktivována. Nejprve ji v aplikaci povolte.</string>
     <string name="shortcut_toast_action_unavailable">Akce zkratky již není k dispozici. Zkontrolujte nastavení aplikace.</string>
@@ -255,46 +308,281 @@
     <string name="shortcut_settings_mark_favorite_desc">Označit %1$s jako oblíbené</string>
     <string name="shortcut_settings_remove_favorite_desc">Odstranit %1$s z oblíbených</string>
     <string name="shortcut_settings_open_desc">Otevřít nastavení zkratek</string>
+    <!-- Shortcut Help -->
+    <string name="shortcut_help_title">Jak fungují akce zkratek</string>
+    <string name="shortcut_help_entry_summary">Co to je a jak je spouštět, připínat nebo automatizovat</string>
+    <string name="shortcut_help_intro">Akce zkratky je zkratka aplikace pro Android pro jedno konkrétní nastavení, například zapnutí privátního DNS na Cloudflare nebo vypnutí ladění USB. Klepnutím se nastavení okamžitě použije a zobrazí se krátké potvrzení. Samotná aplikace zůstane zavřená.</string>
+    <string name="shortcut_help_steps_title">Používání akcí zkratek</string>
+    <string name="shortcut_help_step_open_title">Otevřete nabídku zkratek</string>
+    <string name="shortcut_help_step_open_summary">Podržte prst na ikoně této aplikace na domovské obrazovce nebo v šuplíku aplikací. V nabídce vedle ní se zobrazí aktivní akce.</string>
+    <string name="shortcut_help_step_run_title">Spusťte akci</string>
+    <string name="shortcut_help_step_run_summary">Klepněte na akci v nabídce. Nastavení se změní okamžitě bez potvrzovacího dialogu.</string>
+    <string name="shortcut_help_step_pin_title">Připněte akci na domovskou obrazovku</string>
+    <string name="shortcut_help_step_pin_summary">Podržte akci v nabídce a přetáhněte ji na volné místo na domovské obrazovce. Vytvoří se tam samostatná ikona, která po klepnutí akci spustí.</string>
+    <string name="shortcut_help_step_automate_title">Spouštění z jiných aplikací</string>
+    <string name="shortcut_help_step_automate_summary">Ve své automatizační aplikaci vyberte zkratku aplikace pro Android. Přímé záměry (intents) akcí jsou blokovány, aby jiné aplikace nemohly měnit systémová nastavení.</string>
+    <string name="shortcut_help_rules_title">Aktivní akce a oblíbené</string>
+    <string name="shortcut_help_permission_title">Oprávnění</string>
+    <string name="shortcut_help_permission_summary">Akce zkratek mění stejná systémová nastavení jako dlaždice a vyžadují stejné oprávnění. Bez něj akce pouze oznámí, že oprávnění chybí.</string>
+    <string name="shortcut_help_launcher_note">Launchery se liší. Některé nabídku pojmenovávají jinak a ne každý launcher umí připínat zkratky na domovskou obrazovku.</string>
     <!-- Quick Action Dialog -->
     <string name="quick_action_title">Rychlé akce</string>
     <string name="quick_action_dns_title">Privátní DNS</string>
     <string name="quick_action_usb_title">Ladění USB</string>
     <string name="quick_action_no_actions">Pro toto tlačítko nejsou zapnuté žádné akce.</string>
     <string name="quick_action_open_app">Otevřít aplikaci</string>
-    <!-- Pravidla DNS pro sítě Wi-Fi -->
-    <string name="setting_wifi_network_rules_title">Pravidla sítí Wi-Fi</string>
-    <string name="wifi_rules_enabled">Používat pravidla pro jednotlivé sítě</string>
-    <string name="wifi_ssid_permission_title">Je vyžadována přesná poloha</string>
-    <string name="wifi_ssid_permission_description">Android považuje názvy Wi-Fi (SSID), identifikátory přístupových bodů (BSSID) a výsledky okolních sítí za údaje související s polohou. K jejich čtení je nutné oprávnění k přesné poloze. Funkce nečte souřadnice polohy.</string>
-    <string name="wifi_ssid_permission_docs_link">Dokumentace Androidu k oprávnění pro SSID</string>
-    <string name="wifi_ssid_permission_grant">Povolit přístup</string>
-    <string name="wifi_location_services_title">Zapnout služby určování polohy</string>
-    <string name="wifi_location_services_description">Oprávnění je uděleno, ale Android zobrazí připojené SSID/BSSID a poslední výsledky Wi-Fi jen při zapnutých službách určování polohy.</string>
-    <string name="wifi_location_services_open">Otevřít nastavení polohy</string>
-    <string name="wifi_ssid_manual_entry_notice">Pravidlo můžete zadat ručně, automatické přiřazení však tento přístup stále potřebuje. Dokud není aktuální síť známá, privátní DNS se nezmění.</string>
-    <string name="wifi_ssid_permission_denied">K rozpoznání sítí Wi-Fi je nutné oprávnění k přesné poloze. Dokud nebude přístup povolen, privátní DNS se nezmění.</string>
-    <string name="wifi_location_services_disabled">Zapněte služby určování polohy Androidu, aby bylo možné zjistit název připojené sítě Wi-Fi. Dokud není identita sítě dostupná, privátní DNS se nezmění.</string>
-    <string name="wifi_rules_require_background_detection">Pravidla Wi-Fi vyžadují detekci na pozadí. Vypněte je, než omezíte detekci pouze na dobu, kdy je tlačítko rychlého nastavení viditelné.</string>
-    <string name="wifi_rules_enabled_background_detection">Detekce na pozadí byla zapnuta, protože ji pravidla Wi-Fi potřebují.</string>
-    <string name="wifi_ssid_label">Název sítě (SSID)</string>
-    <string name="wifi_network_current_title">Aktuálně připojeno</string>
-    <string name="wifi_network_nearby_title">Sítě v okolí</string>
-    <string name="wifi_network_history_title">Nedávno rozpoznané sítě</string>
-    <string name="wifi_network_scanning">Načítají se poslední dostupné výsledky vyhledávání Wi-Fi z Androidu…</string>
-    <string name="wifi_network_none_found">Nejsou dostupné žádné nedávné výsledky Wi-Fi. Aplikace nespouští nový sken; Android může poskytnout výsledky z mezipaměti.</string>
-    <string name="wifi_network_refresh">Znovu načíst výsledky</string>
-    <string name="wifi_hidden_network">Skrytá síť</string>
-    <string name="wifi_bssid_label">MAC adresa přístupového bodu (BSSID, volitelné)</string>
-    <string name="wifi_bssid_hint">Ponechte prázdné, aby pravidlo odpovídalo všem přístupovým bodům s tímto SSID.</string>
-    <string name="wifi_rule_action_label">Akce pro tuto síť</string>
-    <string name="wifi_rule_action_default">Použít výchozí nastavení DNS pro Wi-Fi</string>
-    <string name="wifi_rule_invalid_or_duplicate">Zadejte platné SSID nebo BSSID a ověřte, že stejné pravidlo ještě neexistuje.</string>
-    <string name="wifi_rule_delete_title">Odstranit pravidlo sítě?</string>
-    <string name="wifi_rule_delete_message">Odstranit pravidlo pro „%1$s“?</string>
     <string name="wifi_permission_open_settings">Otevřít nastavení aplikace</string>
     <string name="wifi_permission_blocked_description">Android již nezobrazuje dialog oprávnění k poloze. Otevřete nastavení aplikace, zvolte Oprávnění → Poloha a povolte přesnou polohu.</string>
     <string name="wifi_boot_title">Automaticky pokračovat po restartu</string>
     <string name="wifi_boot_description">Aby pravidla Wi-Fi fungovala po restartu a odemknutí telefonu, otevřete nastavení aplikace → Oprávnění → Poloha a zvolte „Povolit vždy“ se zapnutou přesnou polohou. Aplikace tak může rozpoznávat sítě Wi-Fi na pozadí; souřadnice polohy nečte. Je to volitelné: bez tohoto oprávnění otevřete aplikaci po každém restartu.</string>
     <string name="wifi_boot_ready">Pravidla Wi-Fi se automaticky obnoví po restartu a odemknutí telefonu.</string>
     <string name="wifi_rule_use_detected_bssid">Použít zjištěnou BSSID: %1$s</string>
+    <string name="navigation_open">Otevřít navigaci</string>
+    <string name="navigation_expand">Rozbalit navigaci</string>
+    <string name="navigation_collapse">Sbalit navigaci</string>
+    <string name="navigation_dns_short">DNS</string>
+    <string name="navigation_usb_short">USB</string>
+    <string name="usb_menu_tile">Chování dlaždice</string>
+    <string name="usb_menu_actions">Další akce</string>
+    <string name="usb_menu_revert">Automatické obnovení</string>
+    <string name="usb_menu_tile_summary">Vyberte, mezi jakými stavy dlaždice přepíná, nebo nastavte stav ihned.</string>
+    <string name="usb_menu_actions_summary">Přepínat možnosti pro vývojáře a bezdrátové ladění společně s USB.</string>
+    <string name="usb_menu_revert_summary">Obnovit předchozí stav po klepnutí na dlaždici.</string>
+    <string name="usb_status_on">Ladění USB je zapnuto</string>
+    <string name="usb_status_off">Ladění USB je vypnuto</string>
+    <string name="status_current_state">Aktuální stav systému</string>
+    <string name="status_cycle_action">Klepnutím přepnete na další stav v cyklu dlaždice</string>
+    <plurals name="usb_delay_seconds">
+        <item quantity="one">%1$d sekunda</item>
+        <item quantity="few">%1$d sekundy</item>
+        <item quantity="many">%1$d sekundy</item>
+        <item quantity="other">%1$d sekund</item>
+    </plurals>
+    <string name="usb_seconds_label">Sekundy</string>
+    <string name="usb_apply">Použít</string>
+    <string name="usb_delay_error">Zadejte celé číslo větší než nula.</string>
+    <string name="usb_revert_details">Jak funguje automatické obnovení</string>
+    <string name="usb_revert_explanation">Když klepnutí na dlaždici změní ladění USB, časovač po nastavené prodlevě obnoví předchozí stav. Pokud jsou zapnuté příslušné další akce, obnoví také možnosti pro vývojáře a bezdrátové ladění. Změna nastavení přímo v aplikaci časovač nespustí.</string>
+    <string name="usb_revert_cancellation">Opětovné klepnutí na dlaždici zruší aktuální časovač a přepne na další vybraný stav. Časovač se zastaví také tehdy, pokud nastavení úspěšně změníte přímo nebo pokud Android zastaví službu dlaždice.</string>
+    <string name="usb_tile_cycle_title">Cyklus dlaždice</string>
+    <string name="usb_tile_cycle_explanation">Každé klepnutí na dlaždici přepne na další vybraný stav.</string>
+    <string name="usb_state_active">Právě aktivní</string>
+    <string name="dns_menu_providers">Poskytovatelé a dlaždice</string>
+    <string name="dns_menu_providers_summary">Spravujte poskytovatele a vyberte stavy, mezi kterými dlaždice přepíná.</string>
+    <string name="dns_menu_automation">Automatizace</string>
+    <string name="dns_menu_automation_summary">Řízení DNS pro Wi-Fi, mobilní sítě a připojení VPN.</string>
+    <string name="dns_menu_revert_summary">Obnovit předchozí nastavení DNS po uplynutí prodlevy.</string>
+    <string name="dns_status_unavailable">Stav není k dispozici</string>
+    <string name="dns_cycle_title">Cyklus dlaždice</string>
+    <string name="dns_cycle_explanation">Vyberte stavy a poskytovatele, mezi kterými se bude přepínat po klepnutí na dlaždici. Nastavení můžete použít také přímo v aplikaci.</string>
+    <string name="dns_providers_empty">Nejsou k dispozici žádní poskytovatelé. Přidejte název hostitele a zařaďte ho do cyklu.</string>
+    <string name="dns_revert_explanation">Po změně DNS pomocí dlaždice časovač obnoví předchozí nastavení. Opětovné klepnutí na dlaždici zruší aktuální časovač a přepne na další vybraný stav. Úspěšná přímá změna DNS aktuální časovač zruší. Aby se časovač spustil, musí být zapnuté automatické obnovení s prodlevou větší než nula.</string>
+    <string name="dns_delay_error">Zadejte celé číslo v sekundách. Nulové nebo záporné hodnoty časovač nespustí.</string>
+    <string name="automation_detection_mode">Režim detekce</string>
+    <string name="automation_mode_tile">Když je dlaždice viditelná</string>
+    <string name="automation_mode_background">Na pozadí</string>
+    <string name="automation_vpn_tile_description">Detekovat změny VPN, dokud je dlaždice Privátní DNS viditelná v rychlém nastavení.</string>
+    <string name="automation_network_tile_description">Detekovat změny sítě, dokud je dlaždice Privátní DNS viditelná v rychlém nastavení.</string>
+    <string name="automation_background_description">Detekovat změny i když je dlaždice skrytá. Používá službu v popředí; přístup k oznámením je v Androidu 13 a novějším volitelný.</string>
+    <string name="automation_network_section">Změny sítě</string>
+    <string name="automation_network_summary">Zvolte samostatná nastavení DNS pro Wi-Fi a mobilní data.</string>
+    <string name="automation_wifi">DNS na Wi-Fi</string>
+    <string name="automation_wifi_fallback">Výchozí pro sítě bez odpovídajícího pravidla.</string>
+    <string name="automation_mobile">DNS na mobilních datech</string>
+    <string name="automation_network_details">Jak funguje přepínání sítí</string>
+    <string name="automation_vpn_section">Připojení VPN</string>
+    <string name="automation_vpn_summary">Vypne privátní DNS po dobu připojení k VPN a po odpojení VPN ho obnoví. Zapnutím zvolíte, kdy se mají změny VPN zjišťovat.</string>
+    <string name="automation_notification_title">Oznámení sledování</string>
+    <string name="automation_rules_summary">Zvolte nastavení DNS pro konkrétní sítě Wi-Fi. Sítě bez pravidla použijí výchozí nastavení pro Wi-Fi.</string>
+    <string name="automation_rules_requires_network">Nejprve v sekci Automatizace zapněte „Automaticky přepínat DNS podle typu sítě“.</string>
+    <string name="automation_picker_access">Sítě v okolí nejsou bez přístupu k poloze a zapnutých služeb určování polohy dostupné. Stále můžete vybrat nedávnou síť nebo zadat pravidlo ručně.</string>
+    <string name="automation_known_empty">Zatím žádné nedávné sítě. SSID nebo BSSID můžete zadat ručně.</string>
+    <string name="wifi_rule_add">Přidat pravidlo</string>
+    <string name="wifi_rules_empty_guidance">Zatím žádná pravidla. Přidejte síť a zvolte, jaké nastavení DNS se má používat při připojení k ní.</string>
+    <string name="wifi_rule_title">Pravidlo sítě</string>
+    <string name="wifi_rules_list_title">Pravidla</string>
+    <string name="wifi_rules_status_off">Vypnuto</string>
+    <string name="wifi_rules_status_none">Zapnuto, zatím bez pravidel</string>
+    <plurals name="wifi_rules_count">
+        <item quantity="one">%d pravidlo</item>
+        <item quantity="few">%d pravidla</item>
+        <item quantity="many">%d pravidla</item>
+        <item quantity="other">%d pravidel</item>
+    </plurals>
+    <string name="wifi_rules_fallback_status">Sítě bez pravidla použijí výchozí DNS pro Wi-Fi: %1$s</string>
+    <string name="wifi_rules_access_section">Přístup k poloze</string>
+    <string name="wifi_rule_network_section">Síť</string>
+    <string name="wifi_rule_pick_section">Vybrat síť</string>
+    <string name="wifi_rule_pick_summary">Klepnutím na síť vyplníte její název.</string>
+    <string name="wifi_rule_action_summary">Použije se při připojení k této síti.</string>
+    <string name="wifi_rule_action_default_summary">Aktuálně: %1$s</string>
+    <string name="wifi_rule_delete">Odstranit pravidlo</string>
+    <string name="wifi_rule_step_network">Krok 1 ze 2 · Síť</string>
+    <string name="wifi_rule_step_target">Krok 2 ze 2 · Cíl DNS</string>
+    <string name="wifi_rule_next">Další</string>
+    <string name="wifi_rule_previous">Zpět</string>
+    <string name="wifi_rule_search_networks">Hledat název Wi-Fi nebo BSSID</string>
+    <string name="wifi_rule_search_targets">Hledat název DNS nebo hostitele</string>
+    <string name="wifi_rule_search_empty">Žádné odpovídající položky.</string>
+    <string name="automation_notification_optional_summary">Volitelné: zobrazuje probíhající stav sledování v oznamovací liště. Detekce funguje i bez tohoto oprávnění.</string>
+    <string name="automation_notification_legacy_summary">Detekce na pozadí vyžaduje na této verzi Androidu trvalé oznámení služby. Jeho viditelnost spravujte v nastavení oznámení Androidu.</string>
+    <string name="search_hide_keyboard">Hledat a skrýt klávesnici</string>
+    <string name="shortcut_settings_pinned_details">Jak fungují připnuté zkratky</string>
+    <string name="backup_export_summary">Uložit aktuální nastavení do souboru JSON.</string>
+    <string name="backup_restore_summary">Vyberte soubor zálohy a před nahrazením nastavení akci potvrďte.</string>
+    <string name="developer_options_enabled_status">Možnosti pro vývojáře jsou zapnuté</string>
+    <string name="developer_options_disabled_status">Možnosti pro vývojáře jsou vypnuté</string>
+    <string name="shortcut_menu_summary">Spouštějte tyto akce z launcheru nebo je připněte na domovskou obrazovku</string>
+    <string name="shortcut_favorites_count">Oblíbené: %1$d / %2$d</string>
+
+    <!-- About page -->
+    <string name="about_loading">Načítání…</string>
+    <string name="about_unknown">Neznámé</string>
+    <string name="about_dns_details">Pomocí dlaždice můžete privátní DNS vypnout, nastavit na automatiku nebo zvolit poskytovatele, jako je AdGuard, Cloudflare či Quad9. Můžete přidat vlastní názvy hostitelů, zvolit nastavení, mezi kterými dlaždice přepíná, a nastavení použít i přímo.</string>
+    <string name="about_usb_details">Pomocí dlaždice můžete zapínat a vypínat ladění USB. Společně s ním lze přepínat také možnosti pro vývojáře a bezdrátové ladění. Pro změnu těchto chráněných nastavení udělte při úvodním nastavení potřebné oprávnění.</string>
+    <string name="about_automation_details">Zvolte nastavení DNS pro Wi-Fi a mobilní data a určete, co se stane při připojení VPN. Pravidla Wi-Fi mohou odpovídat názvu sítě a volitelně i adrese přístupového bodu (BSSID). Detekce na pozadí vyžaduje příslušná oprávnění a běžící službu. Oznámení závisí na verzi Androidu.</string>
+    <string name="about_safety_title">Dočasné změny a odemčení zařízení</string>
+    <string name="about_safety_details">Po nastavené prodlevě se vrátí předchozí nastavení DNS nebo ladění USB. Můžete také vyžadovat odemčení zařízení před změnou nastavení dlaždicí.</string>
+    <string name="about_shortcuts_details">Spouštějte akce ze zkratek a rychlých akcí nebo je připněte na domovskou obrazovku. DNS, USB a omezení skenování Wi-Fi sdílejí dostupné sloty akcí a čtyři oblíbené položky. Limit akcí závisí na vašem zařízení a je zobrazen v přehledu zkratek.</string>
+    <string name="about_backup_details">Exportujte nastavení dlaždic, záznamy DNS, pravidla automatizace a zkratky do souboru. Můžete obnovit aktuální i podporované starší zálohy. Obnovení nahradí stávající nastavení. Systémová oprávnění je nutné udělit na každém zařízení zvlášť.</string>
+    <string name="about_technical_title">Technické informace</string>
+    <string name="about_version_label">Verze / číslo sestavení</string>
+    <string name="about_package_label">Název balíčku</string>
+    <string name="about_android_label">Android / úroveň API</string>
+    <string name="about_device_label">Výrobce / model</string>
+    <string name="about_abi_label">Podporované architektury (ABI)</string>
+    <string name="about_copy_technical">Kopírovat technické informace</string>
+    <string name="about_technical_copied">Technické informace zkopírovány.</string>
+    <string name="about_project_title">Projekt a nápověda</string>
+    <string name="about_releases">Vydání a změny</string>
+    <string name="about_report_issue">Nahlásit problém</string>
+    <string name="about_license">Licence: GNU GPL v3</string>
+    <string name="about_permission_setup">Nastavit oprávnění</string>
+    <string name="about_permission_summary">Zjistěte, proč chráněná nastavení vyžadují oprávnění a jak ho udělit přes ADB, Shizuku nebo root.</string>
+    <string name="about_no_link_handler">Odkaz se nepodařilo otevřít. Nainstalujte nebo povolte prohlížeč a zkuste to znovu.</string>
+    <string name="about_feature_request">Navrhnout funkci</string>
+    <string name="about_report_open">Pokračovat na GitHub</string>
+    <string name="about_report_include">Zahrnout technické informace</string>
+    <string name="about_report_explanation">Popište chybu a kroky k jejímu zopakování na GitHubu. Návrh můžete před odesláním zkontrolovat a upravit. Technické informace jsou volitelné.</string>
+    <string name="about_report_privacy">Zahrnuje verze aplikace/zařízení, displej, jazyk a stav oprávnění. Neobsahuje názvy sítí, adresy DNS, ID zařízení ani logy.</string>
+    <string name="permission_checking">Kontrola stavu…</string>
+    <string name="permission_check_failed">Stav se nepodařilo zkontrolovat. Zkuste to prosím znovu.</string>
+    <string name="permission_is_granted">Oprávnění uděleno</string>
+    <string name="permission_not_setup">Zatím nenastaveno</string>
+    <string name="permission_grant_running">Udělování oprávnění…</string>
+    <string name="permission_page_explanation">Přepínání DNS a ladění USB vyžaduje oprávnění WRITE_SECURE_SETTINGS. Android pro tento přístup nenabízí běžné dialogové okno oprávnění. Omezení skenování Wi-Fi toto oprávnění nepoužívá; při každém použití vyžaduje Root nebo Shizuku.</string>
+    <string name="permission_refresh">Zkontrolovat znovu</string>
+    <string name="permission_status_action">Klepnutím stav znovu zkontrolujete</string>
+    <string name="permission_methods_title">Způsoby nastavení</string>
+    <string name="permission_adb_title">ADB s počítačem</string>
+    <string name="permission_shizuku_title">Shizuku</string>
+    <string name="permission_root_title">Existující přístup root</string>
+    <string name="permission_root_detected">Byl nalezen spustitelný soubor root. Tuto metodu použijte pouze tehdy, pokud už root na tomto zařízení spravujete. Správce rootu může při udělení oprávnění vyžádat potvrzení.</string>
+    <string name="permission_check_before_grant">Před udělením oprávnění počkejte na úspěšnou kontrolu stavu.</string>
+    <string name="permission_optional_title">Další oprávnění funkcí</string>
+    <string name="permission_optional_summary">Pravidla Wi-Fi a detekce na pozadí mohou vyžadovat také přístup k poloze a běhu na pozadí. Tato oprávnění můžete nastavit v sekci Automatizace nezávisle na oprávnění dlaždice. Oznámení závisí na verzi Androidu.</string>
+    <string name="permission_adb_intro">Udělte oprávnění nainstalované aplikaci pomocí Android Platform Tools na počítači. Není vyžadován root ani přeinstalace.</string>
+    <string name="permission_adb_step_computer">Připravte počítač</string>
+    <string name="permission_adb_computer_summary">Stáhněte a rozbalte Android Platform Tools. V dané složce otevřete terminál. Ve Windows v případě potřeby použijte .\\adb místo adb.</string>
+    <string name="permission_adb_step_device">Zapněte ladění USB</string>
+    <string name="permission_adb_device_summary">V nastavení Androidu zapněte možnosti pro vývojáře sedmkrát po sobě klepnutím na Číslo sestavení a poté zapněte ladění USB. Názvy nabídek se mohou u jednotlivých výrobců lišit.</string>
+    <string name="permission_adb_step_connect">Připojte a autorizujte</string>
+    <string name="permission_adb_connect_summary">Připojte odemčené zařízení k počítači kabelem USB a na zařízení potvrďte autorizaci ladění. Spusťte adb devices; zařízení by se mělo zobrazit jako device, nikoli unauthorized.</string>
+    <string name="permission_adb_step_grant">Udělte oprávnění</string>
+    <string name="permission_adb_platform_tools">Stáhnout Android Platform Tools</string>
+    <string name="permission_adb_verify">Vraťte se na stránku nastavení a klepněte na Zkontrolovat znovu. Úspěch se zobrazí až poté, co Android oprávnění potvrdí. Ladění USB můžete následně vypnout, pokud už připojení k počítači nepotřebujete.</string>
+    <string name="permission_adb_install_title">Nainstalovat APK pomocí ADB</string>
+    <string name="permission_adb_install_summary">Nainstaluje nebo aktualizuje APK a během instalace mu udělí oprávnění. Soubor APK musí odpovídat nainstalované aplikaci podpisem i verzí. Pokud instalace selže, aplikaci neodininstalujte.</string>
+    <string name="permission_adb_steps_title">Krok za krokem</string>
+    <string name="permission_adb_step_number">Krok %1$d</string>
+    <string name="permission_adb_step_verify">Zkontrolujte výsledek</string>
+    <string name="permission_adb_alternative_title">Alternativa</string>
+    <string name="permission_adb_install_warning">Příznak -g udělí každé oprávnění, které aplikace požaduje, včetně oznámení a polohy. Příkaz pro udělení ve 4. kroku přidá pouze WRITE_SECURE_SETTINGS a nic jiného.</string>
+    <string name="permission_adb_apk_title">Kde získat APK</string>
+    <string name="permission_recommended">Doporučeno pro vás</string>
+    <string name="navigation_group_tiles">Dlaždice</string>
+    <string name="navigation_group_app">Aplikace</string>
+    <string name="navigation_group_help">Nápověda a info</string>
+    <string name="navigation_shortcuts_short">Zkratky</string>
+    <string name="navigation_permissions_short">Nastavení</string>
+    <string name="navigation_about_short">@string/menu_about</string>
+
+    <string name="onboarding_progress">Krok %1$d z %2$d</string>
+    <string name="onboarding_skip">Přeskočit</string>
+    <string name="onboarding_start">Začít</string>
+    <string name="onboarding_next">Další</string>
+    <string name="onboarding_later">Nastavit později</string>
+    <string name="onboarding_finish">Dokončit nastavení</string>
+    <string name="onboarding_welcome_subtitle">Přepínejte privátní DNS, ladění USB a omezení skenování Wi-Fi z rychlého nastavení.</string>
+    <string name="onboarding_tiles_title">Co dělají dlaždice</string>
+    <string name="onboarding_tiles_subtitle">Zvolte, co se stane po klepnutí na jednotlivé dlaždice.</string>
+    <string name="onboarding_highlight_dns">Jedinou dlaždicí přepínejte mezi vypnuto, automatikou a vlastními poskytovateli DNS.</string>
+    <string name="onboarding_highlight_usb">Zapněte ladění USB, když ho potřebujete, a po dokončení ho vypněte.</string>
+    <string name="onboarding_highlight_revert_title">Pravidla a automatické obnovení</string>
+    <string name="onboarding_highlight_revert">Pomocí pravidel automaticky vybírejte vhodného poskytovatele DNS pro každou síť Wi-Fi. Volitelně vraťte předchozí stav po uplynutí prodlevy.</string>
+    <string name="onboarding_highlight_shortcuts_title">Zkratky</string>
+    <string name="onboarding_highlight_shortcuts">Každá akce je zároveň zkratkou aplikace pro launchery a automatizační nástroje.</string>
+    <string name="onboarding_permission_title">Nejprve jedno oprávnění</string>
+    <string name="onboarding_permission_subtitle">Privátní DNS a ladění USB vyžadují oprávnění WRITE_SECURE_SETTINGS. Android pro něj nemá dialogové okno oprávnění, proto ho udělte jednou při nastavení. Omezení skenování Wi-Fi toto oprávnění nepoužívá; nastavuje se přes Root nebo Shizuku na vlastní stránce.</string>
+    <string name="onboarding_methods_title">Vyberte způsob nastavení</string>
+    <string name="onboarding_method_adb">Funguje na každém zařízení s počítačem a kabelem USB.</string>
+    <string name="onboarding_method_shizuku_ready">Shizuku běží. Oprávnění udělíte dvěma klepnutími.</string>
+    <string name="onboarding_method_shizuku_missing">Nainstalujte Shizuku a po každém restartu zařízení ho spusťte.</string>
+    <string name="onboarding_method_root_ready">Na tomto zařízení byl nalezen správce rootu.</string>
+    <string name="onboarding_method_root_missing">Pro zařízení, která už mají root.</string>
+    <string name="onboarding_grant_shizuku_subtitle">Shizuku spustí příkaz bez počítače.</string>
+    <string name="onboarding_grant_root_subtitle">Příkaz spustí váš správce rootu a může vyžadovat potvrzení.</string>
+    <string name="onboarding_adb_verify">Aplikace kontroluje oprávnění během dokončování kroků na počítači. Po udělení oprávnění pokračuje automaticky.</string>
+    <string name="onboarding_done_title">Připraveno</string>
+    <string name="onboarding_done_subtitle">Oprávnění je uděleno. Privátní DNS a ladění USB nyní mohou měnit svá nastavení. Omezení skenování Wi-Fi se nastavuje přes Root nebo Shizuku na vlastní stránce.</string>
+    <string name="onboarding_pending_title">Oprávnění zatím není uděleno</string>
+    <string name="onboarding_pending_subtitle">Privátní DNS a ladění USB vyžadují oprávnění WRITE_SECURE_SETTINGS. Omezení skenování Wi-Fi nikoli; nastavuje se přes Root nebo Shizuku na vlastní stránce.</string>
+    <string name="onboarding_pending_hint">V nastavení můžete pokračovat v sekci Nápověda a info.</string>
+    <string name="onboarding_add_tile_title">Přidejte dlaždice</string>
+    <string name="onboarding_add_tile_summary">Stáhněte panel rychlého nastavení, otevřete režim úprav a přetáhněte do něj Privátní DNS, Ladění USB nebo Omezení skenování Wi-Fi.</string>
+    <string name="onboarding_replay_title">Zobrazit úvod znovu</string>
+    <string name="onboarding_replay_summary">Znovu zobrazí úvod a nastavení oprávnění.</string>
+    <string name="platform_tools_url" translatable="false">https://developer.android.com/tools/releases/platform-tools</string>
+    <string name="onboarding_tile_add_summary">Přidat do panelu rychlého nastavení</string>
+    <string name="onboarding_tile_added">V panelu rychlého nastavení</string>
+
+    <!-- Root/Shizuku access, shared by every tile that needs it at each use -->
+    <string name="privileged_access_title">Přístup Root nebo Shizuku</string>
+    <string name="privileged_access_summary">Jak tato dlaždice přistupuje k chráněnému systémovému nastavení</string>
+    <string name="privileged_methods_title">Způsob přístupu</string>
+    <string name="privileged_method_shizuku">Shizuku</string>
+    <string name="privileged_method_root">Root</string>
+    <string name="privileged_method_shizuku_summary">Spusťte Shizuku a povolte Quick-Tile Settings. Shizuku musí zůstat spuštěné; bez rootu ho po každém restartu spusťte znovu.</string>
+    <string name="privileged_method_root_summary">Pro zařízení s rootem. Povolte Quick-Tile Settings ve správci rootu a oprávnění ponechte.</string>
+    <string name="privileged_status_verified">Přístup ověřen</string>
+    <string name="privileged_status_missing">Přístup nenastaven</string>
+    <string name="privileged_status_unavailable">Bez přístupu</string>
+    <string name="privileged_status_checking">Ověřování přístupu…</string>
+    <string name="privileged_warning_title">Je vyžadován přístup Root nebo Shizuku</string>
+    <string name="privileged_setup_action">Nastavit přístup</string>
+    <string name="privileged_open_shizuku">Otevřít Shizuku</string>
+    <string name="privileged_shizuku_guide">Průvodce nastavením Shizuku</string>
+    <string name="privileged_no_browser">Pokyny k nastavení otevřete v prohlížeči na adrese shizuku.rikka.app.</string>
+    <string name="privileged_failure_setup_required">Pro nastavení přístupu zvolte Root nebo Shizuku.</string>
+    <string name="privileged_failure_unsupported">Toto zařízení nenabízí systémové ovládání, které tato dlaždice potřebuje. Některé verze Androidu a výrobci to neumožňují.</string>
+    <string name="privileged_failure_shizuku_stopped">Shizuku neběží. Spusťte ho v aplikaci Shizuku.</string>
+    <string name="privileged_failure_shizuku_permission">Aplikace Quick-Tile Settings zatím nemá povoleno používat Shizuku.</string>
+    <string name="privileged_failure_root_denied">Přístup root není k dispozici nebo byl zamítnut. Zkontrolujte oprávnění ve správci rootu.</string>
+    <string name="privileged_failure_connection">Nepodařilo se spojit s chráněnou systémovou službou. Zkontrolujte Root nebo Shizuku a zkuste to znovu.</string>
+    <string name="privileged_failure_timeout">Ověření trvalo příliš dlouho. Odpovězte na případnou žádost rootu nebo restartujte Shizuku a zkuste to znovu.</string>
+    <string name="privileged_failure_not_applied">Android změnu nepotvrdil. Před dalším pokusem zkontrolujte aktuální stav.</string>
+
+    <!-- Wi-Fi scan throttling -->
+    <string name="wifi_scan_title">Omezení skenování Wi-Fi</string>
+    <string name="wifi_scan_short_title">Skenování Wi-Fi</string>
+    <string name="wifi_scan_description">Je-li zapnuto, Android omezuje, jak často mohou aplikace vyhledávat sítě Wi-Fi. Na chvíli ho vypněte například pro analyzátory Wi-Fi. Samotná Wi-Fi zůstane zapnutá. Vyžaduje Android 11 nebo novější.</string>
+    <string name="wifi_scan_enabled">Omezení skenování je zapnuto</string>
+    <string name="wifi_scan_disabled">Omezení skenování je vypnuto</string>
+    <string name="wifi_scan_unknown">Stav neznámý</string>
+    <string name="wifi_scan_toggle">Klepnutím zapnete nebo vypnete omezení skenování</string>
+    <string name="wifi_scan_onboarding">Zrušte limit Androidu pro skenování Wi-Fi, například pro analyzátory sítí. Místo jednorázového oprávnění vyžaduje při každém použití Root nebo Shizuku.</string>
+    <string name="about_wifi_scan_details">Zapínejte a vypínejte omezení skenování Wi-Fi v Androidu, například pro analyzátory Wi-Fi. Dlaždice potřebuje při každém přepnutí Root nebo běžící službu Shizuku; nastavíte to na stránce dlaždice. Vyžaduje Android 11 nebo novější.</string>
+
+    <string name="about_third_party_licenses">Licence třetích stran</string>
+    <string name="licenses_intro">Tato aplikace je postavena na těchto open-source knihovnách. Klepnutím na knihovnu si přečtete její licenci.</string>
 </resources>
