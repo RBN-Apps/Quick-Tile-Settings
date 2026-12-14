@@ -59,16 +59,12 @@
     <string name="button_copy_install_command">Kopírovat instalační příkaz</string>
     <string name="help_dialog_apk_path_note">Potřebujete soubor APK. Pokud jste aplikaci sestavili sami, bývá v app/build/outputs/apk/… Můžete jej také stáhnout z GitHubu.</string>
     <string name="github_releases_link_text">Stáhnout nejnovější verzi z GitHubu</string>
-    <string name="github_releases_url" translatable="false">https://github.com/RBN-Apps/Quick-Tile-Settings/releases</string>
-    <string name="github_repo_url" translatable="false">https://github.com/RBN-Apps/Quick-Tile-Settings</string>
-    <string name="fdroid_app_url" translatable="false">https://f-droid.org/packages/com.rbn.qtsettings/</string>
     <string name="adb_command_install_g">adb install -g -r path/to/your/app.apk</string>
 
     <!-- Shizuku Method -->
     <string name="shizuku_ready_to_grant_desc">Shizuku je dostupné a aplikace ho smí používat. Můžete nyní požádat o WRITE_SECURE_SETTINGS přes Shizuku.</string>
     <string name="button_open_shizuku_play_store_short">Shizuku (Play Store)</string>
     <string name="button_open_shizuku_github_short">Shizuku (GitHub)</string>
-    <string name="shizuku_github_releases_url" translatable="false">https://github.com/RikkaApps/Shizuku/releases</string>
     <string name="shizuku_not_available_detailed">Shizuku není dostupné nebo neběží. Nejprve ho nainstalujte a spusťte.</string>
     <string name="shizuku_permission_not_granted_to_app_detailed">Požádejte o oprávnění, aby tato aplikace mohla používat Shizuku.</string>
     <string name="button_request_shizuku_permission">Požádat o oprávnění Shizuku</string>
@@ -78,7 +74,6 @@
     <string name="shizuku_permission_granted_to_app">Oprávnění Shizuku uděleno.</string>
     <string name="shizuku_permission_denied_to_app">Oprávnění Shizuku zamítnuto.</string>
     <string name="shizuku_not_available_or_not_ready">Shizuku není dostupné nebo připravené.</string>
-    <string name="shizuku_play_store_url" translatable="false">https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api</string>
 
     <!-- Root Method -->
     <string name="device_not_rooted_detailed">Zařízení není rootnuté nebo nebyl udělen přístup root.</string>
@@ -166,8 +161,6 @@
     <string name="about_description">QuickTile Settings přidává tlačítka do panelu rychlého nastavení.</string>
     <string name="about_features_title">Funkce</string>
     <string name="about_developer_info">Vyvinuto RBN-Apps\nOpen source projekt na GitHubu</string>
-    <string name="about_button_github" translatable="false">GitHub</string>
-    <string name="about_button_fdroid" translatable="false">F-Droid</string>
 
     <!-- App Settings -->
     <string name="settings_backup_title">Záloha a obnovení</string>
@@ -218,7 +211,6 @@
     <string name="wifi_ssid_permission_title">Je vyžadována přesná poloha</string>
     <string name="wifi_ssid_permission_description">Android považuje názvy Wi-Fi (SSID), identifikátory přístupových bodů (BSSID) a výsledky okolních sítí za údaje související s polohou. K jejich čtení je nutné oprávnění k přesné poloze. Funkce nečte souřadnice polohy.</string>
     <string name="wifi_ssid_permission_docs_link">Dokumentace Androidu k oprávnění pro SSID</string>
-    <string name="wifi_ssid_permission_docs_url" translatable="false">https://developer.android.com/develop/connectivity/wifi/wifi-scan#permissions</string>
     <string name="wifi_ssid_permission_grant">Povolit přístup</string>
     <string name="wifi_location_services_title">Zapnout služby určování polohy</string>
     <string name="wifi_location_services_description">Oprávnění je uděleno, ale Android zobrazí připojené SSID/BSSID a poslední výsledky Wi-Fi jen při zapnutých službách určování polohy.</string>
@@ -542,7 +534,6 @@
     <string name="onboarding_add_tile_summary">Stáhněte panel rychlého nastavení, otevřete režim úprav a přetáhněte do něj Privátní DNS, Ladění USB nebo Omezení skenování Wi-Fi.</string>
     <string name="onboarding_replay_title">Zobrazit úvod znovu</string>
     <string name="onboarding_replay_summary">Znovu zobrazí úvod a nastavení oprávnění.</string>
-    <string name="platform_tools_url" translatable="false">https://developer.android.com/tools/releases/platform-tools</string>
     <string name="onboarding_tile_add_summary">Přidat do panelu rychlého nastavení</string>
     <string name="onboarding_tile_added">V panelu rychlého nastavení</string>
 
