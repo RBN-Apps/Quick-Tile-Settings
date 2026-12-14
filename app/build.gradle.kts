@@ -64,6 +64,7 @@ android {
     }
     lint {
         disable += "MissingTranslation"
+        error += "Untranslatable"
     }
     testOptions {
         unitTests {
