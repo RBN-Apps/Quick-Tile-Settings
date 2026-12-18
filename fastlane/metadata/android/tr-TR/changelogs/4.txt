@@ -1,0 +1,8 @@
+Sürüm 1.1.0
+
+- **Gelişmiş Özel DNS yönetimi:**
+  - Birden fazla DNS ana makine adı: hazır sunuculardan (Cloudflare, AdGuard, Quad9) seçin veya özel kayıtlar ekleyin.
+  - Özelleştirilebilir kutucuk döngüsü: hangi ana makine adlarının (Kapalı/Otomatik dahil) kutucuk döngüsünde yer alacağını seçin.
+  - Bilgi düğmeleri: hazır DNS sunucularının avantajlarını doğrudan uygulama içinde öğrenin.
+- **Arayüz iyileştirmesi:**
+  - Çok sayıda ana makine adı kaydı olduğunda daha iyi bir deneyim için Özel DNS ayarları kartı artık kaydırılabiliyor.

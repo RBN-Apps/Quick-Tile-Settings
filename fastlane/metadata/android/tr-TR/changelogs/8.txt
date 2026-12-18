@@ -1,0 +1,6 @@
+Sürüm 1.3.0
+
+- Yeni özellik: DNS ve USB kutucuk eylemleri için Android uygulama kısayolları; başlatıcılardan ve otomasyon uygulamalarından kullanılabilir.
+- Yeni özellik: Uygulama ayarlarını, özel DNS kayıtlarını, kutucuk seçeneklerini ve kısayolları JSON olarak dışa aktarma ve geri yükleme.
+- DNS/USB kutucuk eylemleri için kilit açma gerektiren seçenekler ile Geliştirici seçenekleri ve kablosuz hata ayıklama için yeni USB ayarları eklendi.
+- Gezinme, Material You stili, izin pencereleri ve VPN’i dikkate alan ağ algılama iyileştirildi; Çekçe ve Brezilya Portekizcesi eklendi.

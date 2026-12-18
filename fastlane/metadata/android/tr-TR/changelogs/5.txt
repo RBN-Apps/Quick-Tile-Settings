@@ -1,0 +1,3 @@
+Sürüm 1.1.1
+
+- Açıklama ve değişiklik günlüklerinin uzunluğu ayarlandı

@@ -1,0 +1,3 @@
+Sürüm 1.5.1
+
+- Android 17 çalıştıran etkilenen cihazlarda USB hata ayıklama ve Geliştirici seçenekleri algılaması düzeltildi.

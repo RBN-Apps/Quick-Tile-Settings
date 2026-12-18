@@ -1,0 +1,6 @@
+Sürüm 1.5.0
+
+- Özel DNS’i otomatik kapatın, otomatik moda alın veya tek tek Wi-Fi ağları için bir DNS sağlayıcısı seçin.
+- Bilinen ağlardan Wi-Fi kuralları oluşturun veya ağ adını ve BSSID’yi elle girin.
+- Wi-Fi kurallarını ve bilinen ağları ayarlarınızla birlikte yedekleyip geri yükleyin.
+- Çeviriler iyileştirildi ve bağımlılıklar güncellendi.

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_explanation">Aşağıda listelenen tüm kutucuklar için tek bir yöntem seçin. Bu kutucuklar her kullanımda root veya çalışan, yetkilendirilmiş bir Shizuku hizmeti gerektirir. Özel DNS ve USB hata ayıklama için verilen tek seferlik izin bundan ayrıdır.</string>
+    <string name="access_status_unchecked">Henüz denetlenmedi</string>
+    <string name="access_status_summary">%1$s: %2$s</string>
+    <string name="access_used_by_title">Kullanan kutucuklar</string>
+    <string name="access_permissions_title">Gelişmiş sistem erişimi</string>
+    <string name="access_permissions_summary">Wi-Fi tarama kısıtlaması gibi kutucuklar için her kullanımda Root veya Shizuku</string>
+    <string name="access_success_title">Erişim hazır</string>
+    <string name="access_success_message">Bu cihazdaki geçerli ayarı denetlemek için “%1$s” sayfasını açın.</string>
+    <string name="access_back_to_tile">Geri dön: %1$s</string>
+    <string name="access_add_tile">Kutucuğu Hızlı Ayarlar’a ekle</string>
+    <string name="access_tile_added">Kutucuk Hızlı Ayarlar’da</string>
+    <string name="access_tile_not_added">Kutucuk eklenmedi. Daha sonra Hızlı Ayarlar düzenleyicisinden ekleyebilirsiniz.</string>
+    <string name="access_check_again">Yeniden denetle</string>
+    <string name="access_allow_shizuku">Shizuku’da izin ver</string>
+    <string name="access_check_state">Durumu yeniden denetle</string>
+    <string name="access_not_confirmed_title">Değişiklik onaylanmadı</string>
+    <string name="access_unsupported_title">Bu cihazda kullanılamıyor</string>
+</resources>

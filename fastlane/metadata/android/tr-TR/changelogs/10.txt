@@ -1,0 +1,4 @@
+Sürüm 1.4.1
+
+- Düzeltme: Önceki uygulama sürümlerinde oluşturulan yedekler yeniden geri yüklenebiliyor.
+- Uygulama kısayolları için Çekçe çeviriler eklendi.

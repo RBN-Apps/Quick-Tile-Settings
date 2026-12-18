@@ -1,0 +1,10 @@
+Quick-Tile Settings’in ilk sürümü!
+Özellikler:
+- Özel DNS hızlı kutucuğu: Kapalı, Otomatik, Açık (özel ana makine adı) arasında geçiş.
+- USB hata ayıklama hızlı kutucuğu: Açık/Kapalı geçişi.
+- Her iki kutucuk için özelleştirilebilir döngü durumları.
+- Özel DNS ana makine adı belirleme.
+- Her iki kutucuk için, ayarlanabilir gecikmeyle önceki duruma isteğe bağlı otomatik geri alma.
+- Jetpack Compose ile oluşturulmuş uygulama içi ayarlar arayüzü.
+- ADB izni (`WRITE_SECURE_SETTINGS`) için yardım penceresi.
+- İngilizce ve Almanca yerelleştirme.

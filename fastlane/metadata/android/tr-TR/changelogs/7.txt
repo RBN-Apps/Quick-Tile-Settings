@@ -1,0 +1,4 @@
+Sürüm 1.2.0
+
+- Yeni özellik: Ağ türüne (Wi-Fi veya mobil veri) göre Özel DNS’i isteğe bağlı otomatik değiştirme; her ağ için ayrı DNS davranışı ve yalnızca kutucuk veya arka plan hizmetiyle algılama seçeneği.
+- Türkçe ve Rusça yerelleştirmeler eklendi.
