@@ -48,6 +48,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Check F-Droid metadata lengths for all locales
+        run: ./gradlew validateFdroidMetadata
+
       - name: Run linters
         run: ./gradlew lintDebug
 
