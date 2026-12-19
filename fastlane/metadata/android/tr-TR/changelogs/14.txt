@@ -1,7 +1,7 @@
 Sürüm 2.0.0
 
-- Her kutucuk, otomasyon ve kısayollar için ayrı sayfalar ile yönlendirmeli ilk açılış kurulumu içeren yeniden tasarlanmış uygulama.
-- Wi-Fi tarama kısıtlaması için yeni kutucuk. Her geçişte Root veya Shizuku gerektirir.
-- ROM’unuz izin veriyorsa USB hata ayıklama, Geliştirici seçenekleri kapalıyken de açılıp kapatılabiliyor.
-- DNS veya USB hata ayıklamayı doğrudan uygulamada değiştirin.
-- AdGuard DNS artık dns.adguard-dns.com kullanıyor. Diğer uygulamalar eylemleri yalnızca uygulama kısayolları üzerinden çalıştırabiliyor.
+- Yeniden tasarlanmış uygulama: kutucuk, otomasyon ve kısayol sayfaları ile yönlendirmeli ilk kurulum.
+- Yeni Wi-Fi tarama kısıtlaması kutucuğu (Root veya Shizuku gerekir).
+- ROM izin veriyorsa USB hata ayıklama, Geliştirici seçenekleri kapalıyken de değiştirilebiliyor.
+- DNS veya USB hata ayıklama doğrudan uygulamada değiştirilebiliyor.
+- AdGuard DNS artık dns.adguard-dns.com kullanıyor. Diğer uygulamalar yalnızca kısayollarla eylem çalıştırabiliyor.
