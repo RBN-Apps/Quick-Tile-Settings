@@ -1,0 +1,6 @@
+Sürüm 1.4.0
+
+- Yeni hızlı eylemler: Ayarları doğrudan değiştirmek için DNS veya USB kutucuğuna uzun basın.
+- DNS kayıtları artık alfabetik veya elle sıralanabiliyor ve doğrudan uygulamadan etkinleştirilebiliyor.
+- Etkin arka plan izleme, cihaz yeniden başlatıldıktan sonra otomatik olarak yeniden başlıyor.
+- Çeviriler düzenlendi ve bağımlılıklar güncellendi.

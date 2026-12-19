@@ -1,0 +1,52 @@
+<p>Özel DNS ve USB hata ayıklamayı Hızlı Ayarlar panelinizden değiştirin. Her kutucuğun hangi durumlar arasında geçiş yapacağını seçin veya önceki ayarı bir gecikmeden sonra otomatik geri yükleyin. Üçüncü bir kutucuk Wi-Fi tarama kısıtlamasını denetler.</p>
+
+<p><b>Özel DNS</b></p>
+<ul>
+<li>Kapalı, Otomatik ve seçtiğiniz DNS sağlayıcıları arasında geçiş yapın.</li>
+<li>AdGuard, Cloudflare veya Quad9’u kullanın ya da kendi ana makine adınızı ekleyin.</li>
+<li>Kutucuk döngüsüne dahil edilen sağlayıcıları seçin ve sıralayın.</li>
+<li>DNS hedefini doğrudan uygulamadan ayarlayın.</li>
+</ul>
+
+<p><b>Her bağlantı için DNS</b></p>
+<ul>
+<li>Wi-Fi ve mobil veri için ayrı DNS hedefleri seçin.</li>
+<li>Tek tek Wi-Fi ağları için ağ adına (SSID) göre kurallar ekleyin; belirli bir erişim noktası için isteğe bağlı BSSID kullanın.</li>
+<li>Kural kurarken ağ ve DNS listelerinde arama yapın.</li>
+<li>Bir VPN bağlıyken Özel DNS’i kapatın ve sonrasında geri yükleyin.</li>
+<li>Değişiklikleri kutucuk görünürken veya arka planda algılayın.</li>
+</ul>
+
+<p><b>USB hata ayıklama</b></p>
+<ul>
+<li>USB hata ayıklamayı kutucuğundan açıp kapatın.</li>
+<li>İsteğe bağlı olarak Geliştirici seçeneklerini ve Kablosuz hata ayıklamayı aynı anda açıp kapatın.</li>
+<li>ROM’unuz izin veriyorsa yalnızca USB hata ayıklamayı değiştirin ve Geliştirici seçeneklerini kapalı bırakın.</li>
+<li>Kutucuğun durumlarını seçin ve önceki ayara otomatik dönüş ayarlayın.</li>
+</ul>
+
+<p><b>Wi-Fi tarama kısıtlaması</b></p>
+<ul>
+<li>Android’in Wi-Fi taramaları üzerindeki sınırını kutucuğundan kapatıp yeniden açın; örneğin Wi-Fi çözümleyici uygulamalar için. Wi-Fi’nin kendisi açık kalır.</li>
+<li>Her geçişte Root veya çalışan bir Shizuku hizmeti gerektirir.</li>
+</ul>
+
+<p><b>Kısayollar ve ayarlar</b></p>
+<ul>
+<li>Eylemleri başlatıcınızdan veya uyumlu otomasyon uygulamalarından çalıştırın ve kısayolları ana ekrana sabitleyin. Diğer uygulamalar bunlara yalnızca Android uygulama kısayolları üzerinden ulaşır.</li>
+<li>En fazla dört favori seçin. DNS, USB ve Wi-Fi tarama eylemleri, cihazınız için gösterilen kısayol sınırını paylaşır.</li>
+<li>Bir kutucuk ayarı değiştirmeden önce cihaz kilidinin açılmasını isteyin.</li>
+<li>Ayarları, DNS kayıtlarını, ağ kurallarını ve kısayol yapılandırmasını bir yedek dosyasına aktarın.</li>
+<li>Açık veya koyu temayı kullanın; Android 12 ve sonrasında dinamik renkler desteklenir.</li>
+</ul>
+
+<p><b>Kurulum</b></p>
+<p>Android 10 veya üstü ve WRITE_SECURE_SETTINGS izni gerekir. Karşılama akışı ve izin kurulum sayfası, bu izni ADB, Shizuku veya mevcut root erişimiyle vermenizde size yol gösterir. ADB kullanırken root gerekmez. Ardından Özel DNS ve USB hata ayıklama kutucuklarını Hızlı Ayarlar panelinize ekleyin.</p>
+
+<p>Wi-Fi tarama kısıtlaması bu izni kullanmaz. Android 11 veya üstü ile her geçişte Root ya da çalışan, yetkilendirilmiş bir Shizuku hizmeti gerektirir. Bunu kutucuğun sayfasında veya izin kurulumunda ayarlarsınız. Bazı cihazlar bu ayarı desteklemez.</p>
+
+<p>Arka planda algılama bir ön plan hizmeti kullanır. Android 13 ve sonrasında bildirim izni isteğe bağlıdır; Android hizmeti yine de etkin uygulamalar bölümünde listeler. Önceki sürümler sürekli bir hizmet bildirimi gerektirir. Wi-Fi ağ kuralları arka planda algılama ve konum erişimi gerektirir; uygulama gerekli izinleri açıklar.</p>
+
+<p>Yedekler uygulama yapılandırmasını geri yükler ve mevcut ayarların yerine geçer. Sistem izinleri her cihazda ayrıca verilmelidir.</p>
+
+<p>QuickTile Ayarları, GNU GPL v3 lisansı altında açık kaynaklıdır.</p>

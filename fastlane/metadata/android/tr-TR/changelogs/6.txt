@@ -1,0 +1,6 @@
+Sürüm 1.1.2
+
+- İzin, yeni bir yönlendirmeli pencere ile ADB, Root veya Shizuku üzerinden verilebiliyor.
+- Yeni seçenek: Çakışmaları önlemek için VPN bağlantısı etkinken Özel DNS’i otomatik kapat (yalnızca kutucuk veya arka plan modlarıyla).
+- DNS kutucuğu artık hazır sağlayıcılar (AdGuard, Cloudflare, Quad9) için özel simgeler gösteriyor.
+- İzin yardımı akışı yenilendi ve yeni bir “Hakkında” penceresi eklendi.
