@@ -1,0 +1,5 @@
+Sürüm 1.0.1
+
+- Daha iyi otomatik geri alma mantığı
+- CI/CD otomasyonu
+- Fastlane entegrasyonu

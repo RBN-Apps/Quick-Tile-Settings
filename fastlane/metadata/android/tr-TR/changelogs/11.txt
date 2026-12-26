@@ -1,0 +1,5 @@
+Sürüm 1.4.2
+
+- Düzeltme: Eski uygulama sürümlerinde saklanan DNS kayıtları güncellemeden sonra korunuyor.
+- Düzeltme: Önceki uygulama sürümlerinde oluşturulan yedekler yeniden geri yüklenebiliyor.
+- Uygulama kısayolları için Çekçe çeviriler eklendi.
