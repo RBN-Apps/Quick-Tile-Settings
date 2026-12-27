@@ -38,6 +38,38 @@ class UsbActionsTest {
         }
     }
 
+    @Test fun wirelessTile_onlyWritesWireless() {
+        val gateway = FakeGateway()
+        val actions = UsbActions(gateway)
+        assertEquals(UsbActionResult.Success, actions.toggleWireless())
+        assertTrue(gateway.snapshot.wireless)
+        assertEquals(UsbActionResult.Success, actions.toggleWireless())
+        assertFalse(gateway.snapshot.wireless)
+        assertEquals(listOf(UsbSetting.Wireless to true, UsbSetting.Wireless to false), gateway.writes)
+    }
+
+    @Test fun wirelessTile_reportsMissingAccessAndRejectedWrites() {
+        val gateway = FakeGateway().apply { permission = false }
+        val actions = UsbActions(gateway)
+        assertEquals(UsbActionResult.PermissionMissing, actions.toggleWireless())
+        gateway.permission = true
+        gateway.snapshot = UsbSystemState(false, false, false)
+        assertEquals(UsbActionResult.DeveloperOptionsDisabled, actions.toggleWireless())
+        assertTrue(gateway.writes.isEmpty())
+        gateway.snapshot = UsbSystemState(false, true, false)
+        gateway.failWrites = setOf(1)
+        assertEquals(UsbActionResult.Failed, actions.toggleWireless())
+    }
+
+    @Test fun wirelessTap_preservesUsbCountdownAndOverridesWirelessRestore() {
+        val gateway = FakeGateway().apply { snapshot = UsbSystemState(true, true, false) }
+        val revert = UsbAutoRevert(UsbActions(gateway), revertScope)
+        revert.schedule(UsbSystemState(false, true, false), gateway.epoch)
+        assertEquals(UsbActionResult.Success, revert.toggleWireless())
+        assertEquals(UsbActionResult.Success, revert.finish(UsbSettings(alsoDisableWirelessDebugging = true)))
+        assertEquals(UsbSystemState(false, true, true), gateway.snapshot)
+    }
+
     @Test fun failedWirelessWrite_rollsBackAllCompanions_withoutInvalidatingPendingRevert() {
         val gateway = FakeGateway().apply { snapshot = UsbSystemState(false, false, false); failWrites = setOf(3) }
         assertEquals(UsbActionResult.Failed, UsbActions(gateway).set(true, true, true))

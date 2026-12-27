@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Usb
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.Card
 import androidx.compose.material3.ButtonDefaults
@@ -112,7 +113,10 @@ internal fun OnboardingDonePage(
             stringResource(if (granted) R.string.onboarding_done_title else R.string.onboarding_pending_title),
             stringResource(if (granted) R.string.onboarding_done_subtitle else R.string.onboarding_pending_subtitle)
         )
-        if (state.canAddTiles) SettingsGroup(OnboardingTile.available(booleanResource(R.bool.wifi_scan_tile_supported)), itemKey = { it },
+        if (state.canAddTiles) SettingsGroup(OnboardingTile.available(
+            booleanResource(R.bool.wifi_scan_tile_supported),
+            booleanResource(R.bool.wireless_debugging_tile_supported)
+        ), itemKey = { it },
             title = stringResource(R.string.onboarding_add_tile_title)) { tile ->
             TileRow(tile, added = tile in state.tilesInPanel, onAdd = { onAddTile(tile) })
         } else Card(Modifier.fillMaxWidth(), shape = AppShapes.groupItem(0, 1)) {
@@ -139,12 +143,14 @@ private fun TileRow(tile: OnboardingTile, added: Boolean, onAdd: () -> Unit) {
         title = stringResource(when (tile) {
             OnboardingTile.Dns -> R.string.tab_title_dns
             OnboardingTile.Usb -> R.string.tab_title_usb
+            OnboardingTile.Wireless -> R.string.tile_label_wireless_debugging
             OnboardingTile.WifiScan -> R.string.wifi_scan_title
         }),
         summary = stringResource(if (added) R.string.onboarding_tile_added else R.string.onboarding_tile_add_summary),
         icon = when (tile) {
             OnboardingTile.Dns -> Icons.Outlined.Dns
             OnboardingTile.Usb -> Icons.Outlined.Usb
+            OnboardingTile.Wireless -> Icons.Outlined.BugReport
             OnboardingTile.WifiScan -> Icons.Outlined.Wifi
         },
         enabled = !added,

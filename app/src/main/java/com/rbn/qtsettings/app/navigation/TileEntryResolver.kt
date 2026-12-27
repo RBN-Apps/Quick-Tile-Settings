@@ -13,7 +13,7 @@ fun Intent.resolveTileArea(wifiScanSupported: Boolean): AppArea? {
     val text = component?.className ?: getStringExtra(Intent.EXTRA_COMPONENT_NAME) ?: return null
     return when {
         text.contains("PrivateDnsTileService") -> AppArea.Dns
-        text.contains("UsbDebuggingTileService") -> AppArea.Usb
+        text.contains("UsbDebuggingTileService") || text.contains("WirelessDebuggingTileService") -> AppArea.Usb
         text.contains("WifiScanThrottleTileService") -> AppArea.WifiScan.takeIf { wifiScanSupported }
         else -> null
     }

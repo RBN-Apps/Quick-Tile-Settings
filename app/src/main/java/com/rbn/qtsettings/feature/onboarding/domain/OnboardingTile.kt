@@ -1,11 +1,10 @@
 package com.rbn.qtsettings.feature.onboarding.domain
 
 /** The tiles the first run can offer to place in the quick settings panel. */
-enum class OnboardingTile { Dns, Usb, WifiScan;
+enum class OnboardingTile { Dns, Usb, WifiScan, Wireless;
 
     companion object {
-        /** The tiles this device can run; Android 10 has no Wi-Fi scan tile to introduce or place. */
-        fun available(wifiScanSupported: Boolean): List<OnboardingTile> =
-            OnboardingTile.entries.filter { it != OnboardingTile.WifiScan || wifiScanSupported }
+        fun available(wifiScanSupported: Boolean, wirelessSupported: Boolean): List<OnboardingTile> =
+            entries.filter { (it != WifiScan || wifiScanSupported) && (it != Wireless || wirelessSupported) }
     }
 }

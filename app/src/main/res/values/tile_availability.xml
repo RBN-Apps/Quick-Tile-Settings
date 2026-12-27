@@ -6,4 +6,5 @@
         onboarding) reads it too, so Android 10 never offers a tile it cannot run.
     -->
     <bool name="wifi_scan_tile_supported">false</bool>
+    <bool name="wireless_debugging_tile_supported">false</bool>
 </resources>

@@ -10,6 +10,7 @@ import com.rbn.qtsettings.R
 import com.rbn.qtsettings.feature.onboarding.domain.OnboardingTile
 import com.rbn.qtsettings.services.PrivateDnsTileService
 import com.rbn.qtsettings.services.UsbDebuggingTileService
+import com.rbn.qtsettings.services.WirelessDebuggingTileService
 import com.rbn.qtsettings.services.WifiScanThrottleTileService
 
 /**
@@ -29,16 +30,19 @@ class TilePanelRequests(private val activity: Activity) {
         val service = when (tile) {
             OnboardingTile.Dns -> PrivateDnsTileService::class.java
             OnboardingTile.Usb -> UsbDebuggingTileService::class.java
+            OnboardingTile.Wireless -> WirelessDebuggingTileService::class.java
             OnboardingTile.WifiScan -> WifiScanThrottleTileService::class.java
         }
         val label = activity.getString(when (tile) {
             OnboardingTile.Dns -> R.string.tile_label_private_dns
             OnboardingTile.Usb -> R.string.tile_label_usb_debugging
+            OnboardingTile.Wireless -> R.string.tile_label_wireless_debugging
             OnboardingTile.WifiScan -> R.string.wifi_scan_title
         })
         val icon = when (tile) {
             OnboardingTile.Dns -> R.drawable.ic_dns_auto
             OnboardingTile.Usb -> R.drawable.ic_usb_off
+            OnboardingTile.Wireless -> R.drawable.ic_wireless_debugging
             OnboardingTile.WifiScan -> R.drawable.ic_wifi_scan
         }
         val manager = activity.getSystemService(StatusBarManager::class.java) ?: return onResult(false)

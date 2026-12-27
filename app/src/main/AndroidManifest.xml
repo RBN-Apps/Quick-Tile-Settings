@@ -112,6 +112,18 @@
         </service>
 
         <service
+            android:name=".services.WirelessDebuggingTileService"
+            android:enabled="@bool/wireless_debugging_tile_supported"
+            android:exported="true"
+            android:icon="@drawable/ic_wireless_debugging"
+            android:label="@string/tile_label_wireless_debugging"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
             android:name=".services.WifiScanThrottleTileService"
             android:enabled="@bool/wifi_scan_tile_supported"
             android:exported="true"

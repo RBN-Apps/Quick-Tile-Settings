@@ -6,6 +6,17 @@ class UsbActions(private val gateway: UsbSystemGateway) {
     fun hasPermission() = gateway.hasPermission()
     fun generation() = gateway.generation()
 
+    fun toggleWireless(): UsbActionResult = synchronized(lock) {
+        if (!gateway.hasPermission()) return@synchronized UsbActionResult.PermissionMissing
+        val before = runCatching { gateway.read() }.getOrElse { return@synchronized UsbActionResult.Failed }
+        if (!before.developerOptions && !before.wireless) return@synchronized UsbActionResult.DeveloperOptionsDisabled
+        val enabled = !before.wireless
+        val changed = runCatching {
+            gateway.write(UsbSetting.Wireless, enabled) && gateway.read().wireless == enabled
+        }.getOrDefault(false)
+        if (changed) UsbActionResult.Success else UsbActionResult.Failed
+    }
+
     fun set(
         enabled: Boolean,
         toggleDeveloperOptions: Boolean,

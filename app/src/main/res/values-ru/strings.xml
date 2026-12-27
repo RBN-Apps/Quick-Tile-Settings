@@ -3,6 +3,7 @@
 
     <!-- Tile Labels -->
     <string name="tile_label_private_dns">Частный DNS</string>
+    <string name="tile_label_wireless_debugging">Беспроводная отладка</string>
     <string name="tile_label_usb_debugging">Отладка по USB</string>
     <string name="dns_state_reverted_to">DNS возвращен к %1$s</string>
     <string name="usb_state_reverted_to">Отладка по USB возвращена к %1$s</string>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <bool name="wifi_scan_tile_supported">true</bool>
+    <bool name="wireless_debugging_tile_supported">true</bool>
 </resources>

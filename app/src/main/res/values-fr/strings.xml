@@ -2,6 +2,7 @@
     <string name="app_name">QuickTile Settings</string>
     <!--  Tile Labels  -->
     <string name="tile_label_private_dns">DNS privé</string>
+    <string name="tile_label_wireless_debugging">Débogage sans fil</string>
     <string name="tile_label_usb_debugging">Débogage USB</string>
     <string name="dns_state_reverted_to">DNS rétabli sur %1$s</string>
     <string name="usb_state_reverted_to">Débogage USB rétabli sur %1$s</string>
