@@ -62,7 +62,7 @@ object SystemQuickActions {
     fun getActiveDnsMode(context: Context): String? = dnsActions(context).read()?.toPersisted()?.mode
 
     fun isUsbDebuggingEnabled(context: Context): Boolean = runCatching {
-        AndroidUsbSystemGateway(context).read().active
+        AndroidUsbSystemGateway(context).read().usb
     }.getOrDefault(false)
 }
 

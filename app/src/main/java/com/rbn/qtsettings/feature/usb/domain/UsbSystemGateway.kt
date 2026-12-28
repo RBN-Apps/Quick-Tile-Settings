@@ -1,10 +1,7 @@
 package com.rbn.qtsettings.feature.usb.domain
 
-data class UsbSystemState(val usb: Boolean, val developerOptions: Boolean, val wireless: Boolean) {
-    val active: Boolean get() = usb && developerOptions
-    fun isActive(settings: UsbSettings): Boolean =
-        usb && (settings.allowWithoutDevOptions || developerOptions)
-}
+/** [usb] mirrors adb_enabled alone: other apps and adb can enable it while Developer Options are off. */
+data class UsbSystemState(val usb: Boolean, val developerOptions: Boolean, val wireless: Boolean)
 enum class UsbSetting { Usb, DeveloperOptions, Wireless }
 enum class UsbActionResult {
     Success,

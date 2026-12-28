@@ -77,15 +77,20 @@ class UsbActionsTest {
         assertEquals(UsbSetting.DeveloperOptions to false, gateway.writes.last())
     }
 
-    @Test fun emptyCycleAndSingleStateAndStaleAdbFlag() {
+    @Test fun emptyCycleAndSingleState() {
         val gateway = FakeGateway()
         val actions = UsbActions(gateway)
         assertEquals(UsbActionResult.NoCycleStates, actions.cycle(UsbSettings(toggleEnable = false, toggleDisable = false)).result)
         assertTrue(gateway.writes.isEmpty())
         repeat(2) { actions.cycle(UsbSettings(toggleDisable = false)); assertTrue(gateway.snapshot.usb) }
-        gateway.snapshot = UsbSystemState(true, false, false)
-        actions.cycle(UsbSettings(alsoHideDevOptions = true))
-        assertTrue(gateway.snapshot.active)
+    }
+
+    @Test fun adbEnabledExternallyWithoutDevOptions_cyclesToOff() {
+        for (settings in listOf(UsbSettings(alsoHideDevOptions = true), UsbSettings(allowWithoutDevOptions = true))) {
+            val gateway = FakeGateway().apply { snapshot = UsbSystemState(true, false, false) }
+            assertEquals(UsbActionResult.Success, UsbActions(gateway).cycle(settings).result)
+            assertEquals(UsbSystemState(false, false, false), gateway.snapshot)
+        }
     }
 
     @Test fun actionBetweenCycleAndScheduling_cannotBeOverwrittenByTimer() {
@@ -134,7 +139,7 @@ class UsbActionsTest {
         assertEquals(UsbActionResult.Success, cycleOn.result)
         assertTrue(gateway.snapshot.usb)
         assertFalse(gateway.snapshot.developerOptions)
-        assertTrue(gateway.snapshot.isActive(settings))
+        assertTrue(gateway.snapshot.usb)
         assertEquals(listOf(UsbSetting.Usb to true), gateway.writes)
 
         val revert = UsbAutoRevert(actions, revertScope)

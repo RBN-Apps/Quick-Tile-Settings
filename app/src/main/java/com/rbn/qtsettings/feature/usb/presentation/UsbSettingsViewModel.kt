@@ -105,7 +105,7 @@ class UsbSettingsViewModel(
                 handleActionOutcome(cycle.result)
                 messages.trySend(if (cycle.result == UsbActionResult.Success) {
                     armRevert(settings, cycle)
-                    if (actions.read().isActive(settings)) R.string.shortcut_toast_usb_on else R.string.shortcut_toast_usb_off
+                    if (actions.read().usb) R.string.shortcut_toast_usb_on else R.string.shortcut_toast_usb_off
                 } else errorFor(cycle.result))
             }
             UsbSettingsAction.EnableDeveloperOptions -> {

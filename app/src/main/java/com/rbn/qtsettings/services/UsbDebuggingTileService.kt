@@ -1,7 +1,11 @@
 package com.rbn.qtsettings.services
 
 import android.content.Context
+import android.database.ContentObserver
 import android.graphics.drawable.Icon
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
@@ -13,6 +17,7 @@ import com.rbn.qtsettings.feature.usb.domain.UsbActionResult
 import com.rbn.qtsettings.feature.usb.domain.UsbActions
 import com.rbn.qtsettings.feature.usb.domain.UsbAutoRevert
 import com.rbn.qtsettings.feature.usb.domain.UsbSystemState
+import com.rbn.qtsettings.utils.Constants
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,6 +31,9 @@ class UsbDebuggingTileService : TileService() {
     private lateinit var actions: UsbActions
     private lateinit var autoRevert: UsbAutoRevert
     private var subtitleScope: CoroutineScope? = null
+    private val settingsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) = updateTile()
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -44,6 +52,10 @@ class UsbDebuggingTileService : TileService() {
             autoRevert.remainingSeconds.collectLatest { remaining ->
                 if (remaining == null) updateTile() else renderSubtitle(remaining)
             }
+        }
+        // Other apps and adb can change these while the panel is open.
+        listOf(Constants.ADB_ENABLED, Constants.DEVELOPMENT_SETTINGS_ENABLED).forEach {
+            contentResolver.registerContentObserver(Settings.Global.getUriFor(it), false, settingsObserver)
         }
         updateTile()
     }
@@ -139,7 +151,7 @@ class UsbDebuggingTileService : TileService() {
         if (autoRevert.remainingSeconds.value == null) tile.subtitle = ""
         val settings = store.read()
         val state = actions.read()
-        if (!settings.alsoHideDevOptions && !settings.allowWithoutDevOptions && !state.developerOptions) {
+        if (!state.usb && !settings.alsoHideDevOptions && !settings.allowWithoutDevOptions && !state.developerOptions) {
             tile.state = Tile.STATE_UNAVAILABLE
             tile.label = getString(R.string.usb_dev_options_off)
             tile.icon = Icon.createWithResource(this, R.drawable.ic_usb_off)
@@ -147,7 +159,7 @@ class UsbDebuggingTileService : TileService() {
             cancelTimer(R.string.toast_developer_options_disabled_revert_cancelled)
             return
         }
-        val active = state.isActive(settings)
+        val active = state.usb
         tile.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.label = getString(if (active) R.string.usb_state_on else R.string.usb_state_off)
         tile.icon = Icon.createWithResource(this, if (active) R.drawable.ic_usb_on else R.drawable.ic_usb_off)
@@ -155,6 +167,7 @@ class UsbDebuggingTileService : TileService() {
     }
 
     override fun onStopListening() {
+        contentResolver.unregisterContentObserver(settingsObserver)
         subtitleScope?.cancel()
         subtitleScope = null
         super.onStopListening()
@@ -162,6 +175,7 @@ class UsbDebuggingTileService : TileService() {
 
     // The pending revert deliberately outlives this service now; only the rendering stops.
     override fun onDestroy() {
+        contentResolver.unregisterContentObserver(settingsObserver)
         subtitleScope?.cancel()
         subtitleScope = null
         super.onDestroy()

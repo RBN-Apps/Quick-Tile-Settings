@@ -91,6 +91,24 @@ class UsbDebuggingRedactionTest {
         } finally { controller.destroy() }
     }
 
+    @Test fun openTileFollowsExternalAdbChange_whileDeveloperOptionsAreOff() {
+        provider.values.clear()
+        for (alsoHide in listOf(true, false)) {
+            prefs.setAlsoHideDevOptions(alsoHide)
+            Settings.Global.putInt(application.contentResolver, Constants.ADB_ENABLED, 0)
+            val controller = Robolectric.buildService(UsbDebuggingTileService::class.java).create()
+            try {
+                controller.get().onStartListening()
+                assertNotEquals(Tile.STATE_ACTIVE, controller.get().qsTile.state)
+                Settings.Global.putInt(application.contentResolver, Constants.ADB_ENABLED, 1)
+                application.contentResolver.notifyChange(Settings.Global.getUriFor(Constants.ADB_ENABLED), null)
+                shadowOf(Looper.getMainLooper()).idle()
+                assertEquals(Tile.STATE_ACTIVE, controller.get().qsTile.state)
+                controller.get().onStopListening()
+            } finally { controller.destroy() }
+        }
+    }
+
     @Test fun tileWithoutDeveloperOptionsCompanion_isNotBlockedByRedaction() {
         prefs.setAlsoHideDevOptions(false)
         provider.values[Constants.ADB_ENABLED] = "0"

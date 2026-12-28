@@ -106,15 +106,15 @@ class TileActionCharacterizationTest {
     }
 
     @Test
-    fun usbTile_hiddenDeveloperOptionsTreatStaleAdbFlagAsOff() = withUsbTile { tile ->
+    fun usbTile_turnsOffAdbEnabledExternallyWhileDeveloperOptionsAreHidden() = withUsbTile { tile ->
         preferences.usb.setAlsoHideDevOptions(true)
         preferences.usb.setAlsoDisableWirelessDebugging(true)
         Settings.Global.putInt(application.contentResolver, DEVELOPMENT_SETTINGS_ENABLED, 0)
         Settings.Global.putInt(application.contentResolver, ADB_ENABLED, 1)
         tile.onClick()
-        assertEquals(1, globalInt(DEVELOPMENT_SETTINGS_ENABLED))
-        assertEquals(1, globalInt(ADB_ENABLED))
-        assertEquals(1, globalInt(ADB_WIFI_ENABLED))
+        assertEquals(0, globalInt(DEVELOPMENT_SETTINGS_ENABLED))
+        assertEquals(0, globalInt(ADB_ENABLED))
+        assertEquals(0, globalInt(ADB_WIFI_ENABLED))
     }
 
     @Test

@@ -46,8 +46,7 @@ class UsbActions(private val gateway: UsbSystemGateway) {
             if (settings.toggleDisable) add(false)
         }
         if (choices.isEmpty()) return@synchronized CycleResult(UsbActionResult.NoCycleStates)
-        val effective = before.isActive(settings)
-        val next = choices[(choices.indexOf(effective) + 1) % choices.size]
+        val next = choices[(choices.indexOf(before.usb) + 1) % choices.size]
         CycleResult(
             set(
                 enabled = next,
