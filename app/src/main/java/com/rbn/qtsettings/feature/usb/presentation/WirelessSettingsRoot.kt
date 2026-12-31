@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Adb
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,7 +51,13 @@ fun WirelessSettingsRoot(
                     summary = stringResource(if (system.developerOptions) R.string.developer_options_enabled_status
                         else R.string.developer_options_disabled_status)
                 )
-                3 -> DebuggingUnlockRow(state, viewModel::onAction)
+                3 -> SettingsSwitchRow(
+                    title = stringResource(R.string.setting_require_unlock),
+                    checked = state.settings.wirelessRequireUnlock,
+                    onCheckedChange = { viewModel.onAction(UsbSettingsAction.WirelessRequireUnlock(it)) },
+                    summary = stringResource(R.string.setting_require_unlock_desc),
+                    icon = Icons.Outlined.Lock
+                )
             }
         }
     }

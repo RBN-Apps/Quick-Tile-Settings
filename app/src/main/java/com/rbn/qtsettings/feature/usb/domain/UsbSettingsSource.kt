@@ -14,6 +14,7 @@ interface UsbSettingsSource {
     fun setAlsoDisableWirelessDebugging(value: Boolean)
     fun setEnableAutoRevert(value: Boolean)
     fun setAutoRevertDelaySeconds(value: Int)
+    fun setWirelessRequireUnlock(value: Boolean)
     fun setRequireUnlock(value: Boolean)
     fun setWithoutDevOptionsUnsupported(value: Boolean)
 }

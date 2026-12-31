@@ -35,7 +35,7 @@ class WirelessDebuggingTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        if (isLocked && AppStores.getInstance(applicationContext).usb.read().requireUnlock) {
+        if (isLocked && AppStores.getInstance(applicationContext).usb.read().wirelessRequireUnlock) {
             unlockAndRun { toggle() }
         } else toggle()
     }

@@ -5,7 +5,6 @@
     <string name="tile_label_private_dns">Özel DNS</string>
     <string name="tile_label_wireless_debugging">Kablosuz hata ayıklama</string>
     <string name="navigation_wireless_short">ADB Wi-Fi</string>
-    <string name="debugging_unlock_summary">USB ve kablosuz hata ayıklama kutucukları için ekran kilidinin açılmasını iste.</string>
     <string name="tile_label_usb_debugging">USB hata ayıklama</string>
     <string name="dns_state_reverted_to">DNS geri alındı: %1$s</string>
     <string name="usb_state_reverted_to">USB hata ayıklama geri alındı: %1$s</string>

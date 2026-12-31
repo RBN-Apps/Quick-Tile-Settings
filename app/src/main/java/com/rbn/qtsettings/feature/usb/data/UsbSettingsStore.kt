@@ -9,6 +9,13 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** Uses the existing preference file; restore and synchronous service reads share this owner. */
 class UsbSettingsStore(private val preferences: SharedPreferences) : UsbSettingsSource {
+    init {
+        // Before the split, both tiles used the USB unlock preference.
+        if (!preferences.contains(KEY_WIRELESS_REQUIRE_UNLOCK)) {
+            preferences.edit { putBoolean(KEY_WIRELESS_REQUIRE_UNLOCK, preferences.getBoolean(KEY_USB_REQUIRE_UNLOCK, false)) }
+        }
+    }
+
     private val mutableState = MutableStateFlow(read())
     override val state = mutableState.asStateFlow()
     private val mutableWithoutDevOptionsUnsupported = MutableStateFlow(isWithoutDevOptionsUnsupported())
@@ -29,6 +36,7 @@ class UsbSettingsStore(private val preferences: SharedPreferences) : UsbSettings
             alsoDisableWirelessDebugging = preferences.getBoolean(KEY_USB_ALSO_DISABLE_WIRELESS_DEBUGGING, false),
             enableAutoRevert = preferences.getBoolean(KEY_USB_ENABLE_AUTO_REVERT, false),
             autoRevertDelaySeconds = preferences.getInt(KEY_USB_AUTO_REVERT_DELAY_SECONDS, 5),
+            wirelessRequireUnlock = preferences.getBoolean(KEY_WIRELESS_REQUIRE_UNLOCK, false),
             requireUnlock = preferences.getBoolean(KEY_USB_REQUIRE_UNLOCK, false),
             allowWithoutDevOptions = allowWithout
         )
@@ -76,6 +84,10 @@ class UsbSettingsStore(private val preferences: SharedPreferences) : UsbSettings
         preferences.edit { putInt(KEY_USB_AUTO_REVERT_DELAY_SECONDS, value) }
         refresh()
     }
+    override fun setWirelessRequireUnlock(value: Boolean) {
+        preferences.edit { putBoolean(KEY_WIRELESS_REQUIRE_UNLOCK, value) }
+        refresh()
+    }
     override fun setRequireUnlock(value: Boolean) {
         preferences.edit { putBoolean(KEY_USB_REQUIRE_UNLOCK, value) }
         refresh()
@@ -94,6 +106,7 @@ class UsbSettingsStore(private val preferences: SharedPreferences) : UsbSettings
         editor.putBoolean(KEY_USB_ALSO_DISABLE_WIRELESS_DEBUGGING, settings.alsoDisableWirelessDebugging)
         editor.putBoolean(KEY_USB_ENABLE_AUTO_REVERT, settings.enableAutoRevert)
         editor.putInt(KEY_USB_AUTO_REVERT_DELAY_SECONDS, settings.autoRevertDelaySeconds)
+        editor.putBoolean(KEY_WIRELESS_REQUIRE_UNLOCK, settings.wirelessRequireUnlock)
         editor.putBoolean(KEY_USB_REQUIRE_UNLOCK, settings.requireUnlock)
     }
 
@@ -106,6 +119,7 @@ class UsbSettingsStore(private val preferences: SharedPreferences) : UsbSettings
         const val KEY_USB_ALSO_DISABLE_WIRELESS_DEBUGGING = "usb_also_disable_wireless_debugging"
         const val KEY_USB_ENABLE_AUTO_REVERT = "usb_enable_auto_revert"
         const val KEY_USB_AUTO_REVERT_DELAY_SECONDS = "usb_auto_revert_delay_seconds"
+        const val KEY_WIRELESS_REQUIRE_UNLOCK = "wireless_debugging_require_unlock"
         const val KEY_USB_REQUIRE_UNLOCK = "usb_require_unlock"
     }
 }

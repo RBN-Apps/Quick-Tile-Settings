@@ -56,6 +56,7 @@ class SettingsBackupStore(
                     alsoDisableWirelessDebugging = usbStore.state.value.alsoDisableWirelessDebugging,
                     enableAutoRevert = usbStore.state.value.enableAutoRevert,
                     autoRevertDelaySeconds = usbStore.state.value.autoRevertDelaySeconds,
+                    wirelessRequireUnlock = usbStore.state.value.wirelessRequireUnlock,
                     requireUnlock = usbStore.state.value.requireUnlock
                 ),
                 shortcuts = ShortcutSettingsBackup(
@@ -96,6 +97,7 @@ class SettingsBackupStore(
                 enableAutoRevert = usb.enableAutoRevert,
                 autoRevertDelaySeconds = usb.autoRevertDelaySeconds,
                 requireUnlock = usb.requireUnlock,
+                wirelessRequireUnlock = usb.wirelessRequireUnlock ?: usb.requireUnlock,
                 allowWithoutDevOptions = usb.allowWithoutDevOptions
             ))
         }

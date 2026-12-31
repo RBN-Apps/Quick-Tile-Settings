@@ -84,6 +84,7 @@ class UsbSettingsViewModel(
             is UsbSettingsAction.AlsoDisableWirelessDebugging -> store.setAlsoDisableWirelessDebugging(action.value)
             is UsbSettingsAction.EnableAutoRevert -> store.setEnableAutoRevert(action.value)
             is UsbSettingsAction.AutoRevertDelaySeconds -> store.setAutoRevertDelaySeconds(action.value)
+            is UsbSettingsAction.WirelessRequireUnlock -> store.setWirelessRequireUnlock(action.value)
             is UsbSettingsAction.RequireUnlock -> store.setRequireUnlock(action.value)
             is UsbSettingsAction.SetActive -> {
                 val settings = store.read()

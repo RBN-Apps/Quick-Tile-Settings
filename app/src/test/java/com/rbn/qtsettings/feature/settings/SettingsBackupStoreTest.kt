@@ -30,6 +30,22 @@ class SettingsBackupStoreTest {
     private val shortcuts = ShortcutSettingsStore(preferences, dns.dnsHostnames, publisher)
     private val backup = SettingsBackupStore(preferences, dns, usb, automation, shortcuts)
 
+    @Test fun debuggingUnlockPreferencesRestoreSeparatelyAndLegacyBackupsKeepTheirSharedValue() {
+        usb.setRequireUnlock(true)
+        usb.setWirelessRequireUnlock(false)
+        val json = backup.exportSettingsBackupJson()
+        usb.setRequireUnlock(false)
+        usb.setWirelessRequireUnlock(true)
+        backup.restoreSettingsBackupJson(json)
+        assertTrue(usb.read().requireUnlock)
+        assertFalse(usb.read().wirelessRequireUnlock)
+
+        val legacy = JsonParser.parseString(json).asJsonObject
+        legacy.getAsJsonObject("usb").remove("wirelessRequireUnlock")
+        backup.restoreSettingsBackupJson(legacy.toString())
+        assertTrue(usb.read().wirelessRequireUnlock)
+    }
+
     @Test fun portableRestore_doesNotCompleteOrRestartTheLocalOnboarding() {
         val app = AppSettingsStore(preferences)
         for (sourceCompleted in listOf(false, true)) {

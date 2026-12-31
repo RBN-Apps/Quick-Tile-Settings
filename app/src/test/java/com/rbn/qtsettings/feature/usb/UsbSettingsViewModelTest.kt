@@ -19,7 +19,7 @@ import kotlinx.coroutines.Dispatchers
 @RunWith(RobolectricTestRunner::class)
 class UsbSettingsViewModelTest {
 
-    @Test fun existingPreferenceKeysAndDefaults_areReadWithoutMigration() {
+    @Test fun legacyUnlockSettingIsCopiedOnceAndThenIndependent() {
         val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("qt_settings_prefs", Context.MODE_PRIVATE)
         prefs.edit().clear()
             .putBoolean("usb_toggle_enable", false)
@@ -30,7 +30,14 @@ class UsbSettingsViewModelTest {
             .putInt("usb_auto_revert_delay_seconds", 27)
             .putBoolean("usb_require_unlock", true).commit()
         val store = UsbSettingsStore(prefs)
-        assertEquals(com.rbn.qtsettings.feature.usb.domain.UsbSettings(false, false, true, true, true, 27, true), store.read())
+        assertEquals(com.rbn.qtsettings.feature.usb.domain.UsbSettings(false, false, true, true, true, 27, true,
+            wirelessRequireUnlock = true), store.read())
+        store.setRequireUnlock(false)
+        assertTrue(UsbSettingsStore(prefs).read().wirelessRequireUnlock)
+        store.setRequireUnlock(true)
+        store.setWirelessRequireUnlock(false)
+        assertTrue(store.read().requireUnlock)
+        assertFalse(UsbSettingsStore(prefs).read().wirelessRequireUnlock)
         store.setToggleEnable(true)
         assertTrue(prefs.getBoolean("usb_toggle_enable", false))
         prefs.edit().clear().commit()

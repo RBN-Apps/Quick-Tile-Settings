@@ -79,7 +79,9 @@ data class UsbSettingsBackup(
     @field:SerializedName("autoRevertDelaySeconds")
     val autoRevertDelaySeconds: Int = 5,
     @field:SerializedName("requireUnlock")
-    val requireUnlock: Boolean = false
+    val requireUnlock: Boolean = false,
+    @field:SerializedName("wirelessRequireUnlock")
+    val wirelessRequireUnlock: Boolean? = null
 )
 
 data class ShortcutSettingsBackup(

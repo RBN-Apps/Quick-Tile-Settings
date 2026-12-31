@@ -30,11 +30,11 @@ class AppEntryFlowInstrumentedTest : AppFlowTestFixture() {
 
     @Test
     @androidx.test.filters.SdkSuppress(minSdkVersion = 30)
-    fun wirelessAreaShowsDeveloperOptionsAndSharedUnlockSetting() {
+    fun wirelessAreaShowsDeveloperOptionsAndUnlockSetting() {
         composeTestRule.selectNavigationArea(context, AppArea.Wireless)
         composeTestRule.assertNavigationAreaSelected(context, AppArea.Wireless)
         composeTestRule.safeScrollToAndAssert(context.getString(R.string.button_open_developer_options))
-        composeTestRule.safeScrollToAndAssert(context.getString(R.string.debugging_unlock_summary))
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.setting_require_unlock))
     }
 
     @Test
