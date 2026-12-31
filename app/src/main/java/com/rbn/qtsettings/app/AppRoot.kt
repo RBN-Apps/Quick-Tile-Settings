@@ -50,6 +50,7 @@ import com.rbn.qtsettings.feature.shortcuts.presentation.ShortcutHelpRoot
 import com.rbn.qtsettings.feature.shortcuts.presentation.ShortcutSection
 import com.rbn.qtsettings.feature.shortcuts.presentation.ShortcutSettingsRoot
 import com.rbn.qtsettings.feature.usb.presentation.UsbSettingsRoot
+import com.rbn.qtsettings.feature.usb.presentation.WirelessSettingsRoot
 import com.rbn.qtsettings.feature.usb.presentation.UsbSettingsViewModel
 import com.rbn.qtsettings.feature.permissions.presentation.PermissionSettingsRoot
 import com.rbn.qtsettings.feature.permissions.presentation.AdbInstructionsRoot
@@ -64,7 +65,7 @@ private class PrivilegedTile(@param:StringRes val title: Int, val icon: ImageVec
 
 private val AppArea.privilegedTile: PrivilegedTile? get() = when (this) {
     AppArea.WifiScan -> PrivilegedTile(R.string.wifi_scan_title, Icons.Default.Wifi, OnboardingTile.WifiScan)
-    AppArea.Dns, AppArea.Usb -> null
+    AppArea.Dns, AppArea.Usb, AppArea.Wireless -> null
 }
 
 /** Binds feature owners to the app shell and Navigation 3 destinations. */
@@ -163,6 +164,8 @@ fun AppRoot(
                         onOpenRuleTarget = navigation::openWifiRuleTarget,
                         onCloseRuleEditor = navigation::closeWifiRule, onBack = navigation::back)
                 }
+            } else if (route == AppRoute.Wireless) {
+                WirelessSettingsRoot(usbViewModel, showPermissionHelp, onOpenAdbSettings)
             } else if (route == AppRoute.WifiScan) {
                 val scanThrottle: ScanThrottleViewModel = viewModel(factory = scanThrottleViewModelFactory)
                 ScanThrottleRoot(scanThrottle, onOpenAccess = navigation::openPrivilegedAccess,
@@ -192,6 +195,7 @@ fun AppRoot(
                     initialSection = if (!route.focusOrigin) null else when (route.origin) {
                         AppArea.Dns -> ShortcutSection.Dns
                         AppArea.Usb -> ShortcutSection.Usb
+                        AppArea.Wireless -> null
                         AppArea.WifiScan -> ShortcutSection.WifiScan
                     })
             } else if (route == AppRoute.ShortcutHelp) {

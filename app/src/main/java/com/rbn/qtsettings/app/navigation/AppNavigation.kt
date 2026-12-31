@@ -148,7 +148,9 @@ fun rememberAppNavigation(initialArea: AppArea = AppArea.Dns): AppNavigation {
     val selectedArea = rememberSaveable { mutableStateOf(initialArea) }
     val dns = rememberNavBackStack(AppNavigationSavedState, AppRoute.Dns)
     val usb = rememberNavBackStack(AppNavigationSavedState, AppRoute.Usb)
+    val wireless = rememberNavBackStack(AppNavigationSavedState, AppRoute.Wireless)
     val wifiScan = rememberNavBackStack(AppNavigationSavedState, AppRoute.WifiScan)
     val global = rememberNavBackStack(AppNavigationSavedState)
-    return remember { AppNavigation(selectedArea, mapOf(AppArea.Dns to dns, AppArea.Usb to usb, AppArea.WifiScan to wifiScan), global) }
+    return remember { AppNavigation(selectedArea, mapOf(AppArea.Dns to dns, AppArea.Usb to usb,
+        AppArea.Wireless to wireless, AppArea.WifiScan to wifiScan), global) }
 }

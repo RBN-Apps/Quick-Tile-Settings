@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Usb
+import androidx.compose.material.icons.filled.Adb
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.rbn.qtsettings.R
@@ -27,6 +28,8 @@ enum class AppRailTarget(
 ) {
     Dns(AppRailGroup.Tiles, R.string.tab_title_dns, R.string.navigation_dns_short, Icons.Default.Dns, AppArea.Dns),
     Usb(AppRailGroup.Tiles, R.string.tab_title_usb, R.string.navigation_usb_short, Icons.Default.Usb, AppArea.Usb),
+    Wireless(AppRailGroup.Tiles, R.string.tile_label_wireless_debugging, R.string.navigation_wireless_short,
+        Icons.Default.Adb, AppArea.Wireless),
     WifiScan(AppRailGroup.Tiles, R.string.wifi_scan_title, R.string.wifi_scan_short_title, Icons.Default.Wifi, AppArea.WifiScan),
     Shortcuts(AppRailGroup.App, R.string.shortcut_settings_title, R.string.navigation_shortcuts_short,
         Icons.Default.AppShortcut, destination = AppDestination.ShortcutSettings),
@@ -51,6 +54,7 @@ enum class AppRailTarget(
             AppDestination.TileSettings -> when (area) {
                 AppArea.Dns -> Dns
                 AppArea.Usb -> Usb
+                AppArea.Wireless -> Wireless
                 AppArea.WifiScan -> WifiScan
             }
         }

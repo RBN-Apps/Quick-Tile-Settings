@@ -29,6 +29,7 @@ sealed interface AppRoute : NavKey {
     @Serializable @SerialName("usb_revert") data object UsbRevert : AppRoute
     @Serializable @SerialName("dns") data object Dns : AppRoute
     @Serializable @SerialName("usb") data object Usb : AppRoute
+    @Serializable @SerialName("wireless") data object Wireless : AppRoute
     @Serializable @SerialName("wifi_scan") data object WifiScan : AppRoute
     /**
      * The one Root/Shizuku page shared by every privileged tile. [origin] names the tile area that
@@ -59,6 +60,7 @@ internal val AppNavigationSavedState = SavedStateConfiguration {
             subclass(AppRoute.UsbRevert.serializer())
             subclass(AppRoute.Dns.serializer())
             subclass(AppRoute.Usb.serializer())
+            subclass(AppRoute.Wireless.serializer())
             subclass(AppRoute.WifiScan.serializer())
             subclass(AppRoute.PrivilegedAccess.serializer())
             subclass(AppRoute.Shortcuts.serializer())
@@ -73,7 +75,7 @@ internal val AppNavigationSavedState = SavedStateConfiguration {
 }
 
 internal val AppRoute.destination: AppDestination get() = when (this) {
-    AppRoute.Dns, AppRoute.Usb, AppRoute.WifiScan -> AppDestination.TileSettings
+    AppRoute.Dns, AppRoute.Usb, AppRoute.Wireless, AppRoute.WifiScan -> AppDestination.TileSettings
     is AppRoute.Shortcuts -> AppDestination.ShortcutSettings
     AppRoute.ShortcutHelp -> AppDestination.ShortcutHelp
     is AppRoute.Settings -> AppDestination.AppSettings

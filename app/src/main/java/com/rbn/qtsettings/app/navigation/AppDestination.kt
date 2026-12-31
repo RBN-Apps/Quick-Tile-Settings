@@ -6,4 +6,4 @@ import kotlinx.serialization.Serializable
 enum class AppDestination { TileSettings, ShortcutSettings, ShortcutHelp, AppSettings, About, Licenses, Permissions, AdbInstructions, DnsProviders, DnsAutomation, DnsWifiTarget, DnsMobileTarget, WifiRules, WifiRule, DnsRevert, UsbTile, UsbActions, UsbRevert, PrivilegedAccess }
 
 @Serializable
-enum class AppArea { Dns, Usb, WifiScan }
+enum class AppArea { Dns, Usb, Wireless, WifiScan }

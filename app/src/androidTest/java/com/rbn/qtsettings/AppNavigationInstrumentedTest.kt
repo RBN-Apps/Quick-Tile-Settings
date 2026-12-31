@@ -57,6 +57,7 @@ class AppNavigationInstrumentedTest {
                             is AppRoute.WifiRule -> "Wi-Fi rule ${route.ruleId}"
                             AppRoute.DnsRevert -> "DNS revert"
                             AppRoute.Usb -> "USB root"
+                            AppRoute.Wireless -> "Wireless debugging root"
                             AppRoute.WifiScan -> "Wi-Fi scan root"
                             is AppRoute.PrivilegedAccess -> "Privileged access ${route.origin}"
                             AppRoute.UsbTile -> "USB tile settings"

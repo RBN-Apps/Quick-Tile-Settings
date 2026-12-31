@@ -29,6 +29,15 @@ class AppEntryFlowInstrumentedTest : AppFlowTestFixture() {
     }
 
     @Test
+    @androidx.test.filters.SdkSuppress(minSdkVersion = 30)
+    fun wirelessAreaShowsDeveloperOptionsAndSharedUnlockSetting() {
+        composeTestRule.selectNavigationArea(context, AppArea.Wireless)
+        composeTestRule.assertNavigationAreaSelected(context, AppArea.Wireless)
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.button_open_developer_options))
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.debugging_unlock_summary))
+    }
+
+    @Test
     fun permissionWarningCard_matchesPermission_andOpensHelpWhenMissing() {
         // Upgrade/device runs can legitimately retain this permission; a fresh CI install cannot.
         if (PermissionUtils.hasWriteSecureSettingsPermission(context)) {

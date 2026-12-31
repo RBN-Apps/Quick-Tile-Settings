@@ -250,7 +250,7 @@ class AppNavigationRailInstrumentedTest {
         for (layoutWidth in listOf(390, 700, 1000)) {
             resize(layoutWidth)
             // Android 10 has no Wi-Fi scan tile, so its rail lists one target fewer.
-            val targets = railTargets(TileAvailability.wifiScan(context))
+            val targets = railTargets(TileAvailability.wifiScan(context), TileAvailability.wireless(context))
             for (target in targets) {
                 compose.selectNavigationTarget(context, target)
                 val compact = compose.openNavigationIfNeeded(context)
@@ -297,7 +297,7 @@ class AppNavigationRailInstrumentedTest {
             var inspectedFrames = 0
             repeat(40) {
                 compose.mainClock.advanceTimeByFrame()
-                railTargets(TileAvailability.wifiScan(context)).mapNotNull { it.area }.forEach { area ->
+                railTargets(TileAvailability.wifiScan(context), TileAvailability.wireless(context)).mapNotNull { it.area }.forEach { area ->
                     val label = compose.onNodeWithTag("navigation_short_label_${area.name}", true)
                         .fetchSemanticsNode().boundsInRoot
                     val icon = compose.onNodeWithTag("navigation_icon_${area.name}", true)

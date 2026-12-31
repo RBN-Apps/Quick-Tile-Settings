@@ -79,7 +79,10 @@ fun AppNavigationRail(
     onSelectTarget: (AppRailTarget) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val targets = railTargets(wifiScanSupported = booleanResource(R.bool.wifi_scan_tile_supported))
+    val targets = railTargets(
+        wifiScanSupported = booleanResource(R.bool.wifi_scan_tile_supported),
+        wirelessSupported = booleanResource(R.bool.wireless_debugging_tile_supported)
+    )
     val itemSpacing by animateDpAsState(
         if (expanded) 0.dp else AppSpacing.contentGap,
         animationSpec = railSpatialAnimation(),
@@ -114,8 +117,11 @@ fun AppNavigationRail(
 }
 
 /** The rail never offers an area the device cannot run; Android 10 has no Wi-Fi scan tile. */
-internal fun railTargets(wifiScanSupported: Boolean): List<AppRailTarget> =
-    AppRailTarget.entries.filter { it != AppRailTarget.WifiScan || wifiScanSupported }
+internal fun railTargets(wifiScanSupported: Boolean, wirelessSupported: Boolean): List<AppRailTarget> =
+    AppRailTarget.entries.filter {
+        (it != AppRailTarget.WifiScan || wifiScanSupported) &&
+            (it != AppRailTarget.Wireless || wirelessSupported)
+    }
 
 /** Intrinsic text width up to a readable rail width; collapsed mode has a stable narrow column. */
 internal fun Modifier.railWidth(expanded: Boolean): Modifier =

@@ -25,6 +25,7 @@ sealed interface UsbSettingsAction {
     data class AutoRevertDelaySeconds(val value: Int) : UsbSettingsAction
     data class RequireUnlock(val value: Boolean) : UsbSettingsAction
     data class SetActive(val enabled: Boolean) : UsbSettingsAction
+    data object ToggleWireless : UsbSettingsAction
     data object Cycle : UsbSettingsAction
     data object EnableDeveloperOptions : UsbSettingsAction
     data object DismissEnableDevOptionsSuggestion : UsbSettingsAction

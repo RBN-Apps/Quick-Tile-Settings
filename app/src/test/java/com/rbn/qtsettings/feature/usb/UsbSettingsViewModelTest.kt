@@ -38,6 +38,23 @@ class UsbSettingsViewModelTest {
         assertEquals(com.rbn.qtsettings.feature.usb.domain.UsbSettings(), store.state.value)
     }
 
+    @Test fun wirelessSwitchUpdatesOnlyWirelessAndReportsMissingPermission() = runBlocking {
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("wireless-vm-test", Context.MODE_PRIVATE)
+        val gateway = UsbActionsTest.FakeGateway()
+        val actions = UsbActions(gateway)
+        val vm = UsbSettingsViewModel(UsbSettingsStore(prefs), actions, UsbAutoRevert(actions, CoroutineScope(Dispatchers.Unconfined)))
+        val before = gateway.snapshot
+        vm.onAction(UsbSettingsAction.ToggleWireless)
+        assertEquals(before.copy(wireless = true), vm.state.value.system)
+        vm.onAction(UsbSettingsAction.ToggleWireless)
+        assertEquals(before, vm.state.value.system)
+        gateway.permission = false
+        vm.onAction(UsbSettingsAction.ToggleWireless)
+        assertEquals(com.rbn.qtsettings.R.string.toast_permission_not_granted_adb, vm.events.first())
+        assertFalse(vm.state.value.hasPermission)
+        assertEquals(before, gateway.snapshot)
+    }
+
     @Test fun cycleFromOverview_advancesTheSameCycleAsTheTile() = runBlocking {
         val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("usb-vm-cycle-test", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()

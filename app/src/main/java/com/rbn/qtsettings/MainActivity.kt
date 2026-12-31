@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         // Recreation restores Navigation 3's stacks, not the original tile intent.
         if (savedInstanceState == null) {
-            externalArea = intent.resolveTileArea(TileAvailability.wifiScan(this))
+            externalArea = intent.resolveTileArea(TileAvailability.wifiScan(this), TileAvailability.wireless(this))
             externalAccessSetup = intent.opensAccessSetup()
         }
         (application as QuickTileSettingsApplication).container.shortcutSettingsStore.refreshShortcutConfiguration()
@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        externalArea = intent.resolveTileArea(TileAvailability.wifiScan(this))
+        externalArea = intent.resolveTileArea(TileAvailability.wifiScan(this), TileAvailability.wireless(this))
         externalAccessSetup = intent.opensAccessSetup()
     }
 }

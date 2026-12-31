@@ -99,6 +99,10 @@ class UsbSettingsViewModel(
                     else -> errorFor(result)
                 })
             }
+            UsbSettingsAction.ToggleWireless -> {
+                val result = autoRevert.toggleWireless()
+                if (result != UsbActionResult.Success) messages.trySend(errorFor(result))
+            }
             UsbSettingsAction.Cycle -> {
                 val settings = store.read()
                 val cycle = actions.cycle(settings)

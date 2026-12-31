@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Usb
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -88,12 +89,19 @@ fun UsbSettingsScreen(
                     onShortcuts,
                     summary = stringResource(R.string.shortcut_menu_summary)
                 )
-                5 -> SettingsSwitchRow(
-                    stringResource(R.string.setting_require_unlock), state.settings.requireUnlock,
-                    { onAction(UsbSettingsAction.RequireUnlock(it)) },
-                    summary = stringResource(R.string.setting_require_unlock_desc), icon = Icons.Outlined.Lock
-                )
+                5 -> DebuggingUnlockRow(state, onAction)
             }
         }
     }
+}
+
+@Composable
+internal fun DebuggingUnlockRow(state: UsbSettingsState, onAction: (UsbSettingsAction) -> Unit) {
+    SettingsSwitchRow(
+        stringResource(R.string.setting_require_unlock), state.settings.requireUnlock,
+        { onAction(UsbSettingsAction.RequireUnlock(it)) },
+        summary = stringResource(if (booleanResource(R.bool.wireless_debugging_tile_supported))
+            R.string.debugging_unlock_summary else R.string.setting_require_unlock_desc),
+        icon = Icons.Outlined.Lock
+    )
 }
