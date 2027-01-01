@@ -54,21 +54,25 @@ class ShortcutSettingsViewModelTest {
         } finally { owners.clear() }
     }
 
-    @Test fun unsupportedWifiScan_hasNoSectionOrRows() {
+    @Test fun shortcutSectionsMatchTheAvailableTiles() {
         val unsupported = ShortcutSettingsViewModel(FakeSettings(wifiScanSupported = false),
             MutableStateFlow(emptyList()), SavedStateHandle())
-        val supported = ShortcutSettingsViewModel(FakeSettings(), MutableStateFlow(emptyList()), SavedStateHandle())
+        val supported = ShortcutSettingsViewModel(FakeSettings(wirelessSupported = true),
+            MutableStateFlow(emptyList()), SavedStateHandle())
         val owners = ViewModelStore().apply { put("unsupported", unsupported); put("supported", supported) }
         try {
             assertEquals(listOf(ShortcutSection.Dns, ShortcutSection.Usb), unsupported.state.value.sections)
             assertTrue(unsupported.state.value.wifiScanItems.isEmpty())
+            assertTrue(unsupported.state.value.wirelessItems.isEmpty())
             assertEquals(ShortcutSection.entries, supported.state.value.sections)
             assertEquals(2, supported.state.value.wifiScanItems.size)
+            assertEquals(2, supported.state.value.wirelessItems.size)
         } finally { owners.clear() }
     }
 
-    private class FakeSettings(wifiScanSupported: Boolean = true) : ShortcutSettings {
-        override val state = MutableStateFlow(ShortcutConfiguration(maxCount = 2, wifiScanSupported = wifiScanSupported))
+    private class FakeSettings(wifiScanSupported: Boolean = true, wirelessSupported: Boolean = false) : ShortcutSettings {
+        override val state = MutableStateFlow(ShortcutConfiguration(maxCount = 2,
+            wifiScanSupported = wifiScanSupported, wirelessSupported = wirelessSupported))
         override fun setShortcutExposureEnabled(shortcutId: String, enabled: Boolean) = false
         override fun setShortcutFavorite(shortcutId: String, favorite: Boolean) = false
         override fun setAllowPinnedShortcutsWhenDisabled(enabled: Boolean) { state.value = state.value.copy(allowPinnedWhenDisabled = enabled) }
