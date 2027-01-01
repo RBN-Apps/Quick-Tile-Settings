@@ -1,7 +1,6 @@
 package com.rbn.qtsettings.feature.wireless
 
 import android.content.Context
-import androidx.test.core.app.ApplicationProvider
 import com.rbn.qtsettings.R
 import com.rbn.qtsettings.feature.dns.domain.DnsSettings
 import com.rbn.qtsettings.feature.privileged.domain.PrivilegedAccessManager
@@ -31,12 +30,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class WirelessActionsTest {
-    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val context = RuntimeEnvironment.getApplication()
     private val preferences = context.getSharedPreferences("wireless_test", Context.MODE_PRIVATE)
     private val store = WirelessSettingsStore(preferences)
     private val scope = CoroutineScope(Dispatchers.Unconfined)

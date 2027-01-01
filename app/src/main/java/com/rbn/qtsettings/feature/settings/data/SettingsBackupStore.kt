@@ -86,6 +86,7 @@ class SettingsBackupStore(
         val dns = validatedBackup.dns
         val usb = validatedBackup.usb
         val shortcuts = validatedBackup.shortcuts
+        val wirelessRequireUnlock = usb.wirelessRequireUnlock ?: usb.requireUnlock
 
         sharedPreferences.edit {
             dnsStore.writeTo(this, dns)
@@ -100,10 +101,10 @@ class SettingsBackupStore(
                 enableAutoRevert = usb.enableAutoRevert,
                 autoRevertDelaySeconds = usb.autoRevertDelaySeconds,
                 requireUnlock = usb.requireUnlock,
-                wirelessRequireUnlock = usb.wirelessRequireUnlock ?: usb.requireUnlock,
+                wirelessRequireUnlock = wirelessRequireUnlock,
                 allowWithoutDevOptions = usb.allowWithoutDevOptions
             ))
-            validatedBackup.wireless?.let { wirelessStore.writeTo(this, it) }
+            validatedBackup.wireless?.let { wirelessStore.writeTo(this, it.copy(requireUnlock = wirelessRequireUnlock)) }
         }
 
         usbStore.refresh()

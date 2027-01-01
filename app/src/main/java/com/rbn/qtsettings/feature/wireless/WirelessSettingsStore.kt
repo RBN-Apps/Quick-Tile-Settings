@@ -15,7 +15,8 @@ data class WirelessSettings(
     @field:SerializedName("alsoToggleUsb") val alsoToggleUsb: Boolean = false,
     @field:SerializedName("enableAutoRevert") val enableAutoRevert: Boolean = false,
     @field:SerializedName("autoRevertDelaySeconds") val autoRevertDelaySeconds: Int = 5,
-    @field:SerializedName("requireUnlock") val requireUnlock: Boolean = false
+    // Backups already store this value in UsbSettingsBackup.wirelessRequireUnlock.
+    @Transient val requireUnlock: Boolean = false
 )
 
 class WirelessSettingsStore(private val preferences: SharedPreferences) {
