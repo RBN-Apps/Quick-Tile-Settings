@@ -2,6 +2,7 @@ package com.rbn.qtsettings.data
 
 import com.google.gson.JsonObject
 import com.google.gson.annotations.SerializedName
+import com.rbn.qtsettings.feature.wireless.WirelessSettings
 
 data class SettingsBackup(
     @field:SerializedName("schemaVersion")
@@ -17,7 +18,9 @@ data class SettingsBackup(
     @field:SerializedName("shortcuts")
     val shortcuts: ShortcutSettingsBackup? = null,
     @field:SerializedName("features")
-    val features: Map<String, JsonObject> = emptyMap()
+    val features: Map<String, JsonObject> = emptyMap(),
+    @field:SerializedName("wireless")
+    val wireless: WirelessSettings? = null
 ) {
     companion object {
         const val CURRENT_SCHEMA_VERSION = 1

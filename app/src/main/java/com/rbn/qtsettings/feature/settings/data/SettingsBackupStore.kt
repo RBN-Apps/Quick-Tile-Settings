@@ -10,6 +10,7 @@ import com.rbn.qtsettings.feature.automation.data.AutomationSettingsStore
 import com.rbn.qtsettings.feature.shortcuts.data.ShortcutSettingsStore
 import com.rbn.qtsettings.feature.usb.data.UsbSettingsStore
 import com.rbn.qtsettings.feature.usb.domain.UsbSettings
+import com.rbn.qtsettings.feature.wireless.WirelessSettingsStore
 import java.time.Instant
 
 /** Validates the entire document before writing all feature settings in one editor. */
@@ -18,7 +19,8 @@ class SettingsBackupStore(
     private val dnsStore: DnsSettingsStore,
     private val usbStore: UsbSettingsStore,
     private val automationStore: AutomationSettingsStore,
-    private val shortcutStore: ShortcutSettingsStore
+    private val shortcutStore: ShortcutSettingsStore,
+    private val wirelessStore: WirelessSettingsStore = WirelessSettingsStore(sharedPreferences)
 ) : SettingsBackupAccess {
     private val gson = Gson()
 
@@ -59,6 +61,7 @@ class SettingsBackupStore(
                     wirelessRequireUnlock = usbStore.state.value.wirelessRequireUnlock,
                     requireUnlock = usbStore.state.value.requireUnlock
                 ),
+                wireless = wirelessStore.read(),
                 shortcuts = ShortcutSettingsBackup(
                     enabledShortcutIds = shortcutStore.enabledShortcutIds.value,
                     favoriteShortcutIds = shortcutStore.favoriteShortcutIds.value,
@@ -100,6 +103,7 @@ class SettingsBackupStore(
                 wirelessRequireUnlock = usb.wirelessRequireUnlock ?: usb.requireUnlock,
                 allowWithoutDevOptions = usb.allowWithoutDevOptions
             ))
+            validatedBackup.wireless?.let { wirelessStore.writeTo(this, it) }
         }
 
         usbStore.refresh()

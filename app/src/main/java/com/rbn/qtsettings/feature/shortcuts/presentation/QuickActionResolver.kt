@@ -9,11 +9,14 @@ import com.rbn.qtsettings.feature.dns.presentation.dnsIconForHostname
 import com.rbn.qtsettings.feature.usb.domain.UsbSettings
 import com.rbn.qtsettings.services.PrivateDnsTileService
 import com.rbn.qtsettings.services.UsbDebuggingTileService
+import com.rbn.qtsettings.services.WirelessDebuggingTileService
+import com.rbn.qtsettings.feature.wireless.WirelessSettings
 import com.rbn.qtsettings.services.WifiScanThrottleTileService
 
 internal enum class TileType {
     DNS,
     USB,
+    WIRELESS,
     WIFI_SCAN,
     ALL
 }
@@ -30,6 +33,7 @@ internal sealed interface QuickActionKind {
     data object DnsAuto : QuickActionKind
     data class DnsHostname(val entry: DnsProvider) : QuickActionKind
     data class UsbDebugging(val enable: Boolean) : QuickActionKind
+    data class WirelessDebugging(val enable: Boolean) : QuickActionKind
     data class ScanThrottle(val enable: Boolean) : QuickActionKind
 }
 
@@ -43,6 +47,10 @@ internal object QuickActionResolver {
             componentName?.className == UsbDebuggingTileService::class.java.name ||
                     componentNameText?.contains(UsbDebuggingTileService::class.java.name) == true ->
                 TileType.USB
+
+            componentName?.className == WirelessDebuggingTileService::class.java.name ||
+                    componentNameText?.contains(WirelessDebuggingTileService::class.java.name) == true ->
+                TileType.WIRELESS
 
             componentName?.className == PrivateDnsTileService::class.java.name ||
                     componentNameText?.contains(PrivateDnsTileService::class.java.name) == true ->
@@ -64,7 +72,8 @@ internal object QuickActionResolver {
         // The general list only offers Root/Shizuku actions once a method has been chosen.
         scanThrottleConfigured: Boolean = false,
         // Android 10 cannot run the Wi-Fi scan tile at all, whatever method is chosen.
-        wifiScanSupported: Boolean = true
+        wifiScanSupported: Boolean = true,
+        wireless: WirelessSettings? = null
     ): List<QuickAction> {
         val actions = mutableListOf<QuickAction>()
         if (tileType == TileType.DNS || tileType == TileType.ALL) {
@@ -76,8 +85,19 @@ internal object QuickActionResolver {
         if (wifiScanSupported && (tileType == TileType.WIFI_SCAN || (tileType == TileType.ALL && scanThrottleConfigured))) {
             actions += buildScanThrottleActions(context)
         }
+        if (wireless != null && (tileType == TileType.WIRELESS || tileType == TileType.ALL)) {
+            if (wireless.toggleEnable) actions += wirelessAction(context, true)
+            if (wireless.toggleDisable) actions += wirelessAction(context, false)
+        }
         return actions
     }
+
+    private fun wirelessAction(context: Context, enable: Boolean) = QuickAction(
+        label = context.getString(if (enable) R.string.shortcut_wireless_on else R.string.shortcut_wireless_off),
+        description = context.getString(if (enable) R.string.shortcut_wireless_on_long else R.string.shortcut_wireless_off_long),
+        iconRes = R.drawable.ic_wireless_debugging,
+        kind = QuickActionKind.WirelessDebugging(enable)
+    )
 
     /** The tile is a plain switch, so both states are always on offer. */
     private fun buildScanThrottleActions(context: Context) = listOf(true, false).map { enable ->

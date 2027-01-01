@@ -25,8 +25,11 @@ sealed interface AppRoute : NavKey {
     @Serializable @SerialName("wifi_rule")
     data class WifiRule(val ruleId: String?, val targetStep: Boolean = false) : AppRoute
     @Serializable @SerialName("usb_tile") data object UsbTile : AppRoute
+    @Serializable @SerialName("wireless_tile") data object WirelessTile : AppRoute
     @Serializable @SerialName("usb_actions") data object UsbActions : AppRoute
+    @Serializable @SerialName("wireless_actions") data object WirelessActions : AppRoute
     @Serializable @SerialName("usb_revert") data object UsbRevert : AppRoute
+    @Serializable @SerialName("wireless_revert") data object WirelessRevert : AppRoute
     @Serializable @SerialName("dns") data object Dns : AppRoute
     @Serializable @SerialName("usb") data object Usb : AppRoute
     @Serializable @SerialName("wireless") data object Wireless : AppRoute
@@ -56,8 +59,11 @@ internal val AppNavigationSavedState = SavedStateConfiguration {
             subclass(AppRoute.WifiRules.serializer())
             subclass(AppRoute.WifiRule.serializer())
             subclass(AppRoute.UsbTile.serializer())
+            subclass(AppRoute.WirelessTile.serializer())
             subclass(AppRoute.UsbActions.serializer())
+            subclass(AppRoute.WirelessActions.serializer())
             subclass(AppRoute.UsbRevert.serializer())
+            subclass(AppRoute.WirelessRevert.serializer())
             subclass(AppRoute.Dns.serializer())
             subclass(AppRoute.Usb.serializer())
             subclass(AppRoute.Wireless.serializer())
@@ -91,8 +97,11 @@ internal val AppRoute.destination: AppDestination get() = when (this) {
     is AppRoute.WifiRule -> AppDestination.WifiRule
     AppRoute.DnsRevert -> AppDestination.DnsRevert
     AppRoute.UsbTile -> AppDestination.UsbTile
+    AppRoute.WirelessTile -> AppDestination.WirelessTile
     AppRoute.UsbActions -> AppDestination.UsbActions
+    AppRoute.WirelessActions -> AppDestination.WirelessActions
     AppRoute.UsbRevert -> AppDestination.UsbRevert
+    AppRoute.WirelessRevert -> AppDestination.WirelessRevert
     is AppRoute.PrivilegedAccess -> AppDestination.PrivilegedAccess
 }
 

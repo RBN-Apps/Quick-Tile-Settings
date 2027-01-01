@@ -344,6 +344,22 @@
     <string name="navigation_collapse">Collapse navigation</string>
     <string name="navigation_dns_short">DNS</string>
     <string name="navigation_usb_short">USB</string>
+    <string name="wireless_menu_actions_summary">Toggle Developer Options and USB debugging alongside wireless debugging.</string>
+    <string name="wireless_menu_revert_summary">Restore the previous wireless debugging state after a tile tap.</string>
+    <string name="wireless_revert_explanation">A change from the tile or the overview switch starts the timer. It restores wireless debugging and any linked settings that still have the values set by the action. Selecting a state directly replaces the pending restoration.</string>
+    <string name="wireless_also_hide_dev_options_desc">Turn Developer Options on or off along with wireless debugging.</string>
+    <string name="wireless_allow_without_dev_options_desc">Leave Developer Options unchanged when toggling wireless debugging. Support depends on your device.</string>
+    <string name="wireless_also_toggle_usb">Also toggle USB debugging</string>
+    <string name="wireless_also_toggle_usb_desc">Turn USB debugging on or off along with wireless debugging.</string>
+    <string name="wireless_privileged_access">Root or Shizuku access</string>
+    <string name="shortcut_wireless_on">Wireless debug on</string>
+    <string name="shortcut_wireless_on_long">Enable wireless debugging</string>
+    <string name="shortcut_wireless_off">Wireless debug off</string>
+    <string name="shortcut_wireless_off_long">Disable wireless debugging</string>
+    <string name="shortcut_wireless_unsupported">Wireless debugging is unavailable on this device.</string>
+    <string name="toast_wireless_debugging_endpoint">Wireless debugging: %1$s</string>
+    <string name="toast_no_states_enabled_wireless">Select at least one wireless debugging state.</string>
+
     <string name="usb_menu_tile">Tile behaviour</string>
     <string name="usb_menu_actions">Additional actions</string>
     <string name="usb_menu_revert">Automatically revert</string>

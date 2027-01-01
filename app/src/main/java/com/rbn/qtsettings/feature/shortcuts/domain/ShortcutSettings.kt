@@ -8,7 +8,8 @@ data class ShortcutConfiguration(
     val favoriteIds: Set<String> = emptySet(),
     val allowPinnedWhenDisabled: Boolean = false,
     /** Whether the Wi-Fi scan actions exist on this device at all; see [ShortcutPublisher.wifiScanSupported]. */
-    val wifiScanSupported: Boolean = true
+    val wifiScanSupported: Boolean = true,
+    val wirelessSupported: Boolean = false
 )
 
 interface ShortcutSettings {

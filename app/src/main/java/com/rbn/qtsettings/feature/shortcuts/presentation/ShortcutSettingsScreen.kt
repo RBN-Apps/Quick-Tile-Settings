@@ -56,12 +56,14 @@ internal fun ShortcutSettingsScreen(
                             modifier = highlight,
                             title = stringResource(when (section) {
                                 ShortcutSection.Dns -> R.string.setting_title_private_dns
-                                ShortcutSection.Usb -> R.string.setting_title_usb_debugging
+                                ShortcutSection.Usb -> R.string.setting_title_usb
+                                ShortcutSection.Wireless -> R.string.tile_label_wireless_debugging
                                 ShortcutSection.WifiScan -> R.string.setting_title_wifi_scan
                             }),
                             items = when (section) {
                                 ShortcutSection.Dns -> state.dnsItems
                                 ShortcutSection.Usb -> state.usbItems
+                                ShortcutSection.Wireless -> state.wirelessItems
                                 ShortcutSection.WifiScan -> state.wifiScanItems
                             },
                             enabledShortcutIds = state.configuration.enabledIds,

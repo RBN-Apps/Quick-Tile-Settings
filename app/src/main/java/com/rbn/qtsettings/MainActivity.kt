@@ -94,6 +94,7 @@ class MainActivity : ComponentActivity() {
                     viewModel = viewModel,
                     settingsViewModel = settingsViewModel,
                     usbViewModel = usbViewModel,
+                    wirelessActions = (application as QuickTileSettingsApplication).container.wirelessActions,
                     dnsViewModel = dnsViewModel,
                     automationViewModel = automationViewModel,
                     shortcutViewModelFactory = (application as QuickTileSettingsApplication).container.shortcutViewModelFactory,

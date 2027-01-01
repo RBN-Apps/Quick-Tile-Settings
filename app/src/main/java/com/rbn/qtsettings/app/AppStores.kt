@@ -7,6 +7,7 @@ import com.rbn.qtsettings.feature.settings.data.AppSettingsStore
 import com.rbn.qtsettings.feature.settings.data.SettingsBackupStore
 import com.rbn.qtsettings.feature.shortcuts.data.ShortcutSettingsStore
 import com.rbn.qtsettings.feature.usb.data.UsbSettingsStore
+import com.rbn.qtsettings.feature.wireless.WirelessSettingsStore
 import com.rbn.qtsettings.platform.shortcuts.AndroidShortcutPublisher
 
 /** One process-wide persistence graph, shared by the UI, tiles, services and entry points. */
@@ -15,9 +16,10 @@ class AppStores private constructor(context: Context) {
     val app = AppSettingsStore(preferences)
     val dns = DnsSettingsStore(preferences)
     val usb = UsbSettingsStore(preferences)
+    val wireless = WirelessSettingsStore(preferences)
     val automation = AutomationSettingsStore(preferences)
     val shortcuts = ShortcutSettingsStore(preferences, dns.dnsHostnames, AndroidShortcutPublisher(context))
-    val backup = SettingsBackupStore(preferences, dns, usb, automation, shortcuts)
+    val backup = SettingsBackupStore(preferences, dns, usb, automation, shortcuts, wireless)
     init { dns.onProvidersChanged = shortcuts::reconcileProviders }
 
     companion object {

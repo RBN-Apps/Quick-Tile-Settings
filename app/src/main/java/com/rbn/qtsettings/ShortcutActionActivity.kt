@@ -24,6 +24,7 @@ import com.rbn.qtsettings.utils.Constants.ACTION_DNS_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_QUAD9
 import com.rbn.qtsettings.utils.Constants.ACTION_USB_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_USB_ON
+import com.rbn.qtsettings.utils.Constants.ACTION_WIRELESS_ON
 import com.rbn.qtsettings.utils.Constants.ACTION_WIFI_SCAN_THROTTLE_ON
 import com.rbn.qtsettings.utils.Constants.DNS_MODE_AUTO
 import com.rbn.qtsettings.utils.Constants.DNS_MODE_OFF
@@ -52,16 +53,21 @@ class ShortcutActionActivity : ComponentActivity() {
 
         val keyguard = getSystemService(KeyguardManager::class.java)
         val gate = ShortcutExecutionPolicy.gate(
-            supported = request.tile != ShortcutTile.WifiScan || TileAvailability.wifiScan(this),
-            // Wi-Fi scan throttling runs through Root or Shizuku, which it checks when it runs.
-            permitted = request.tile == ShortcutTile.WifiScan || PermissionUtils.hasWriteSecureSettingsPermission(this),
+            supported = when (request.tile) {
+                ShortcutTile.WifiScan -> TileAvailability.wifiScan(this)
+                ShortcutTile.Wireless -> TileAvailability.wireless(this)
+                else -> true
+            },
+            permitted = request.tile == ShortcutTile.WifiScan || request.tile == ShortcutTile.Wireless ||
+                PermissionUtils.hasWriteSecureSettingsPermission(this),
             allowed = request.shortcutId?.let(container.shortcutSettingsStore::canExecuteShortcutId) ?: (customEntry != null),
             requireUnlock = requiresUnlock(request.tile),
             locked = keyguard?.isKeyguardLocked == true
         )
         when (gate) {
             ShortcutGate.Unsupported -> {
-                toast(R.string.shortcut_wifi_scan_unsupported, Toast.LENGTH_LONG)
+                toast(if (request.tile == ShortcutTile.Wireless) R.string.shortcut_wireless_unsupported
+                    else R.string.shortcut_wifi_scan_unsupported, Toast.LENGTH_LONG)
                 finish()
             }
             ShortcutGate.PermissionMissing -> {
@@ -82,6 +88,7 @@ class ShortcutActionActivity : ComponentActivity() {
     private fun requiresUnlock(tile: ShortcutTile): Boolean = when (tile) {
         ShortcutTile.Dns -> container.dnsSettingsStore.read().requireUnlock
         ShortcutTile.Usb -> container.usbSettingsStore.read().requireUnlock
+        ShortcutTile.Wireless -> container.stores.wireless.read().requireUnlock
         ShortcutTile.WifiScan -> container.scanThrottleActions.state.value.requireUnlock
     }
 
@@ -97,6 +104,13 @@ class ShortcutActionActivity : ComponentActivity() {
     }
 
     private fun run(request: ShortcutRequest, customEntry: DnsHostnameEntry?) {
+        if (request.tile == ShortcutTile.Wireless) {
+            lifecycleScope.launch {
+                try { container.wirelessActions.apply(request.action == ACTION_WIRELESS_ON) }
+                finally { finish() }
+            }
+            return
+        }
         if (request.tile == ShortcutTile.WifiScan) {
             // Root or Shizuku answers asynchronously; the transparent activity stays until it has.
             lifecycleScope.launch {

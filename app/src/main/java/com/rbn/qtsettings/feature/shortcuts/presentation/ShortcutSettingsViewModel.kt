@@ -20,9 +20,12 @@ internal data class ShortcutSettingsState(
         if (configuration.wifiScanSupported) buildScanThrottleShortcutItems() else emptyList(),
     val dialog: ShortcutDialog = ShortcutDialog.None
 ) {
-    /** Sections this device can run; Android 10 has no Wi-Fi scan section. */
+    val wirelessItems = if (configuration.wirelessSupported) buildWirelessShortcutItems() else emptyList()
+
+    /** Sections this device can run; Android 10 has no Wi-Fi scan or wireless debugging section. */
     val sections: List<ShortcutSection> get() = ShortcutSection.entries
         .filter { it != ShortcutSection.WifiScan || configuration.wifiScanSupported }
+        .filter { it != ShortcutSection.Wireless || configuration.wirelessSupported }
 }
 internal sealed interface ShortcutSettingsAction {
     data class Toggle(val id: String, val enabled: Boolean) : ShortcutSettingsAction

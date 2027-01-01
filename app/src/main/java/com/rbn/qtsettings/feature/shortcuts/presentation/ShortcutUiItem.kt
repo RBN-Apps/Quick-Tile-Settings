@@ -85,6 +85,13 @@ internal fun buildScanThrottleShortcutItems() = listOf(
         )
     )
 
+internal fun buildWirelessShortcutItems() = listOf(
+    ShortcutUiItem(ShortcutCatalog.SHORTCUT_ID_WIRELESS_ON, ShortcutText.Resource(R.string.shortcut_wireless_on),
+        ShortcutText.Resource(R.string.shortcut_wireless_on_long), R.drawable.ic_wireless_debugging),
+    ShortcutUiItem(ShortcutCatalog.SHORTCUT_ID_WIRELESS_OFF, ShortcutText.Resource(R.string.shortcut_wireless_off),
+        ShortcutText.Resource(R.string.shortcut_wireless_off_long), R.drawable.ic_wireless_debugging)
+)
+
 internal fun buildUsbShortcutItems() = listOf(
         ShortcutUiItem(
             id = ShortcutCatalog.SHORTCUT_ID_USB_ON,

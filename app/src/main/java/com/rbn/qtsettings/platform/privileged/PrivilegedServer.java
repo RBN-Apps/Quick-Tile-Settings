@@ -1,6 +1,7 @@
 package com.rbn.qtsettings.platform.privileged;
 
 import com.rbn.qtsettings.platform.wifiscan.ScanThrottleOperation;
+import com.rbn.qtsettings.platform.wireless.WirelessDebuggingOperation;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -31,6 +32,8 @@ public final class PrivilegedServer {
     public static int execute(String operation, int argument) {
         if (ACCESS_PROBE.equals(operation)) return probe();
         if (ScanThrottleOperation.ID.equals(operation)) return ScanThrottleOperation.execute(argument);
+        if (WirelessDebuggingOperation.SETTINGS.equals(operation)) return WirelessDebuggingOperation.settings(argument);
+        if (WirelessDebuggingOperation.PORT.equals(operation)) return WirelessDebuggingOperation.port();
         return UNSUPPORTED;
     }
 

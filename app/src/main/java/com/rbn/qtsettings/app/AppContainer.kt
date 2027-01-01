@@ -1,6 +1,15 @@
 package com.rbn.qtsettings.app
 
 import android.content.Context
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.widget.Toast
+import com.rbn.qtsettings.feature.wireless.WirelessActions
+import com.rbn.qtsettings.platform.wireless.AndroidWirelessEndpoint
+import com.rbn.qtsettings.platform.wireless.wirelessEndpoint
+import com.rbn.qtsettings.utils.Constants
 import android.net.wifi.WifiManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -78,6 +87,22 @@ class AppContainer(context: Context) {
     val usbSettingsStore get() = stores.usb
     val usbActions by lazy { UsbActions(AndroidUsbSystemGateway(applicationContext)) }
     val usbAutoRevert by lazy { UsbAutoRevert(usbActions, revertScope) }
+    val wirelessActions by lazy {
+        val context = applicationContext
+        val endpoint = AndroidWirelessEndpoint(context)
+        WirelessActions(stores.wireless, privilegedAccess, privilegedRunner, usbActions, usbAutoRevert,
+            revertScope, { port -> endpoint.address()?.let { wirelessEndpoint(it, port) } }) { resource, address ->
+            val message = if (address == null) context.getString(resource) else context.getString(resource, address)
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }.also { actions ->
+            val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) = actions.refresh()
+            }
+            listOf(Constants.ADB_WIFI_ENABLED, Constants.DEVELOPMENT_SETTINGS_ENABLED, Constants.ADB_ENABLED).forEach {
+                context.contentResolver.registerContentObserver(Settings.Global.getUriFor(it), false, observer)
+            }
+        }
+    }
     val usbViewModelFactory = object : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             require(modelClass == UsbSettingsViewModel::class.java)

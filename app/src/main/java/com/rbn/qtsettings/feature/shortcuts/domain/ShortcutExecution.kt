@@ -3,7 +3,7 @@ package com.rbn.qtsettings.feature.shortcuts.domain
 import com.rbn.qtsettings.utils.Constants
 
 /** The tile whose settings (permission, unlock requirement) govern a launcher shortcut. */
-enum class ShortcutTile { Dns, Usb, WifiScan }
+enum class ShortcutTile { Dns, Usb, Wireless, WifiScan }
 
 /**
  * What a launcher shortcut intent asks for. [shortcutId] is null for custom DNS entries, whose ID
@@ -21,6 +21,10 @@ data class ShortcutRequest(val action: String, val tile: ShortcutTile, val short
             Constants.ACTION_DNS_CUSTOM -> ShortcutRequest(action, ShortcutTile.Dns, null)
             Constants.ACTION_USB_ON -> ShortcutRequest(action, ShortcutTile.Usb, ShortcutCatalog.SHORTCUT_ID_USB_ON)
             Constants.ACTION_USB_OFF -> ShortcutRequest(action, ShortcutTile.Usb, ShortcutCatalog.SHORTCUT_ID_USB_OFF)
+            Constants.ACTION_WIRELESS_ON ->
+                ShortcutRequest(action, ShortcutTile.Wireless, ShortcutCatalog.SHORTCUT_ID_WIRELESS_ON)
+            Constants.ACTION_WIRELESS_OFF ->
+                ShortcutRequest(action, ShortcutTile.Wireless, ShortcutCatalog.SHORTCUT_ID_WIRELESS_OFF)
             Constants.ACTION_WIFI_SCAN_THROTTLE_ON ->
                 ShortcutRequest(action, ShortcutTile.WifiScan, ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON)
             Constants.ACTION_WIFI_SCAN_THROTTLE_OFF ->

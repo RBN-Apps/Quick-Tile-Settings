@@ -19,11 +19,12 @@ class ShortcutSettingsStore(
     private val publisher: ShortcutPublisher
 ) : ShortcutSettings {
     private val wifiScanSupported = publisher.wifiScanSupported
-    private val _state = MutableStateFlow(ShortcutConfiguration(wifiScanSupported = wifiScanSupported))
+    private val wirelessSupported = publisher.wirelessSupported
+    private val _state = MutableStateFlow(ShortcutConfiguration(wifiScanSupported = wifiScanSupported, wirelessSupported = wirelessSupported))
     override val state = _state.asStateFlow()
     private fun publishState() {
         _state.value = ShortcutConfiguration(_shortcutMaxCount.value, _enabledShortcutIds.value,
-            _favoriteShortcutIds.value, _allowPinnedShortcutsWhenDisabled.value, wifiScanSupported)
+            _favoriteShortcutIds.value, _allowPinnedShortcutsWhenDisabled.value, wifiScanSupported, wirelessSupported)
     }
     // App Shortcut Settings
     private val _shortcutMaxCount = MutableStateFlow(publisher.maxCount())
@@ -189,7 +190,8 @@ class ShortcutSettingsStore(
         val preferredOrder = ShortcutCatalog.getOrderedShortcutIds(
             hostnames = providers.value,
             favoriteShortcutIds = _favoriteShortcutIds.value,
-            wifiScanSupported = wifiScanSupported
+            wifiScanSupported = wifiScanSupported,
+            wirelessSupported = wirelessSupported
         )
         return preferredOrder
             .filter { shortcutIds.contains(it) }
@@ -198,7 +200,8 @@ class ShortcutSettingsStore(
     }
 
     private fun normalizeFavoriteIds(shortcutIds: Set<String>): Set<String> {
-        val preferredOrder = ShortcutCatalog.getOrderedShortcutIds(providers.value, wifiScanSupported = wifiScanSupported)
+        val preferredOrder = ShortcutCatalog.getOrderedShortcutIds(providers.value, wifiScanSupported = wifiScanSupported,
+            wirelessSupported = wirelessSupported)
         val enabledIds = _enabledShortcutIds.value
         return preferredOrder
             .filter { shortcutIds.contains(it) && enabledIds.contains(it) }
@@ -235,7 +238,7 @@ class ShortcutSettingsStore(
     }
 
     /** Every gate (exposure, favorites, execution) only knows the actions this device can run. */
-    private fun availableShortcutIds() = ShortcutCatalog.getAvailableShortcutIds(providers.value, wifiScanSupported)
+    private fun availableShortcutIds() = ShortcutCatalog.getAvailableShortcutIds(providers.value, wifiScanSupported, wirelessSupported)
 
     private fun saveEnabledShortcutIdsInternal() {
         sharedPreferences.edit { putStringSet(KEY_ENABLED_SHORTCUT_IDS, _enabledShortcutIds.value) }

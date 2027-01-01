@@ -21,6 +21,8 @@ import com.rbn.qtsettings.utils.Constants.ACTION_DNS_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_QUAD9
 import com.rbn.qtsettings.utils.Constants.ACTION_USB_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_USB_ON
+import com.rbn.qtsettings.utils.Constants.ACTION_WIRELESS_OFF
+import com.rbn.qtsettings.utils.Constants.ACTION_WIRELESS_ON
 import com.rbn.qtsettings.utils.Constants.ACTION_WIFI_SCAN_THROTTLE_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_WIFI_SCAN_THROTTLE_ON
 import com.rbn.qtsettings.utils.Constants.EXTRA_DNS_ENTRY_ID
@@ -79,6 +81,20 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
             longLabelRes = R.string.shortcut_usb_off_long
         ),
         BuiltInShortcutDefinition(
+            id = ShortcutCatalog.SHORTCUT_ID_WIRELESS_ON,
+            action = ACTION_WIRELESS_ON,
+            iconRes = R.drawable.ic_wireless_debugging,
+            shortLabelRes = R.string.shortcut_wireless_on,
+            longLabelRes = R.string.shortcut_wireless_on_long
+        ),
+        BuiltInShortcutDefinition(
+            id = ShortcutCatalog.SHORTCUT_ID_WIRELESS_OFF,
+            action = ACTION_WIRELESS_OFF,
+            iconRes = R.drawable.ic_wireless_debugging,
+            shortLabelRes = R.string.shortcut_wireless_off,
+            longLabelRes = R.string.shortcut_wireless_off_long
+        ),
+        BuiltInShortcutDefinition(
             id = ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON,
             action = ACTION_WIFI_SCAN_THROTTLE_ON,
             iconRes = R.drawable.ic_shortcut_wifi_scan_on,
@@ -95,6 +111,7 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
     )
 
     override val wifiScanSupported: Boolean = TileAvailability.wifiScan(this.context)
+    override val wirelessSupported: Boolean = TileAvailability.wireless(this.context)
 
     override fun maxCount(): Int {
         val shortcutManager = context.getSystemService(ShortcutManager::class.java)
@@ -109,7 +126,9 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
     ) {
         val shortcutManager = context.getSystemService(ShortcutManager::class.java) ?: return
         if (!wifiScanSupported) disableUnsupportedPinnedShortcuts(shortcutManager)
-        val availableShortcutIds = ShortcutCatalog.getAvailableShortcutIds(dnsHostnames, wifiScanSupported)
+        if (!wirelessSupported) shortcutManager.disableShortcuts(ShortcutCatalog.wirelessShortcutIds.toList(),
+            context.getString(R.string.shortcut_wireless_unsupported))
+        val availableShortcutIds = ShortcutCatalog.getAvailableShortcutIds(dnsHostnames, wifiScanSupported, wirelessSupported)
         val effectiveEnabledIds = enabledShortcutIds.intersect(availableShortcutIds)
         val effectiveFavoriteIds = favoriteShortcutIds.intersect(availableShortcutIds)
         val builtInShortcutsById = builtInShortcutDefinitions
@@ -124,7 +143,8 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
         val orderedEnabledShortcutIds = ShortcutCatalog.getOrderedShortcutIds(
             hostnames = dnsHostnames,
             favoriteShortcutIds = effectiveFavoriteIds,
-            wifiScanSupported = wifiScanSupported
+            wifiScanSupported = wifiScanSupported,
+            wirelessSupported = wirelessSupported
         )
             .filter { shortcutId ->
                 builtInShortcutsById.containsKey(shortcutId) ||

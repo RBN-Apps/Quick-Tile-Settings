@@ -15,6 +15,7 @@ import com.rbn.qtsettings.core.designsystem.theme.QuickTileSettingsTheme
 import com.rbn.qtsettings.feature.shortcuts.presentation.*
 import com.rbn.qtsettings.services.PrivateDnsTileService
 import com.rbn.qtsettings.services.UsbDebuggingTileService
+import com.rbn.qtsettings.services.WirelessDebuggingTileService
 import com.rbn.qtsettings.services.WifiScanThrottleTileService
 import com.rbn.qtsettings.app.navigation.EXTRA_OPEN_ACCESS_SETUP
 import com.rbn.qtsettings.platform.shortcuts.ScanThrottleQuickActions
@@ -35,8 +36,12 @@ class QuickActionDialogActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setShowWhenLocked(true)
 
-        // Wi-Fi scan throttling needs a chosen Root/Shizuku method, not WRITE_SECURE_SETTINGS.
-        if (resolveTileType() == TileType.WIFI_SCAN) {
+        val requestedTile = resolveTileType()
+        if (requestedTile == TileType.WIRELESS && !TileAvailability.wireless(this)) {
+            finish()
+            return
+        }
+        if (requestedTile == TileType.WIFI_SCAN) {
             // The tile service is disabled on Android 10; a stale request has nothing to offer.
             if (!wifiScanSupported) {
                 Toast.makeText(this, R.string.shortcut_wifi_scan_unsupported, Toast.LENGTH_LONG).show()
@@ -47,7 +52,7 @@ class QuickActionDialogActivity : ComponentActivity() {
                 openApp(TileType.WIFI_SCAN, setup = true)
                 return
             }
-        } else if (!PermissionUtils.hasWriteSecureSettingsPermission(this)) {
+        } else if (requestedTile != TileType.WIRELESS && !PermissionUtils.hasWriteSecureSettingsPermission(this)) {
             Toast.makeText(this, R.string.toast_permission_not_granted_adb, Toast.LENGTH_LONG)
                 .show()
             openApp(resolveTileType())
@@ -93,6 +98,9 @@ class QuickActionDialogActivity : ComponentActivity() {
                 flattenedComponent.contains(UsbDebuggingTileService::class.java.name) ->
                     ComponentName(this@QuickActionDialogActivity, UsbDebuggingTileService::class.java)
 
+                flattenedComponent.contains(WirelessDebuggingTileService::class.java.name) ->
+                    ComponentName(this@QuickActionDialogActivity, WirelessDebuggingTileService::class.java)
+
                 flattenedComponent.contains(PrivateDnsTileService::class.java.name) ->
                     ComponentName(this@QuickActionDialogActivity, PrivateDnsTileService::class.java)
 
@@ -106,7 +114,11 @@ class QuickActionDialogActivity : ComponentActivity() {
     private fun buildQuickActions(tileType: TileType): List<QuickAction> {
         return QuickActionResolver.buildQuickActions(this, container.dnsSettingsStore.read(), container.usbSettingsStore.read(),
             tileType, scanThrottleConfigured = container.privilegedAccess.state.value.method != null,
-            wifiScanSupported = wifiScanSupported)
+            wifiScanSupported = wifiScanSupported,
+            wireless = container.stores.wireless.read().takeIf {
+                TileAvailability.wireless(this) && (tileType == TileType.WIRELESS ||
+                    container.privilegedAccess.state.value.method != null)
+            })
     }
 
     private fun runQuickAction(action: QuickAction) {
@@ -116,6 +128,7 @@ class QuickActionDialogActivity : ComponentActivity() {
             QuickActionKind.DnsOff -> container.dnsSettingsStore.read().requireUnlock
 
             is QuickActionKind.UsbDebugging -> container.usbSettingsStore.read().requireUnlock
+            is QuickActionKind.WirelessDebugging -> container.stores.wireless.read().requireUnlock
             is QuickActionKind.ScanThrottle -> container.scanThrottleActions.state.value.requireUnlock
         }
 
@@ -145,6 +158,17 @@ class QuickActionDialogActivity : ComponentActivity() {
 
     private fun executeQuickAction(action: QuickAction) {
         val kind = action.kind
+        if (kind is QuickActionKind.WirelessDebugging) {
+            if (container.privilegedAccess.state.value.method == null) {
+                openApp(TileType.WIRELESS, setup = true)
+            } else {
+                lifecycleScope.launch {
+                    try { container.wirelessActions.apply(kind.enable) }
+                    finally { finish() }
+                }
+            }
+            return
+        }
         if (kind is QuickActionKind.ScanThrottle) {
             // Root or Shizuku answers asynchronously; the dialog closes once it has.
             lifecycleScope.launch {
@@ -236,7 +260,7 @@ class QuickActionDialogActivity : ComponentActivity() {
                     }
                 }
 
-                is QuickActionKind.ScanThrottle -> Unit // Handled asynchronously above.
+                is QuickActionKind.ScanThrottle, is QuickActionKind.WirelessDebugging -> Unit
             }
         } catch (_: Exception) {
             Toast.makeText(this, R.string.toast_error_saving_settings, Toast.LENGTH_SHORT).show()
@@ -282,6 +306,7 @@ class QuickActionDialogActivity : ComponentActivity() {
         val tileSource = when (tileType) {
             TileType.DNS -> PrivateDnsTileService::class.java.name
             TileType.USB -> UsbDebuggingTileService::class.java.name
+            TileType.WIRELESS -> WirelessDebuggingTileService::class.java.name
             TileType.WIFI_SCAN -> WifiScanThrottleTileService::class.java.name.takeIf { wifiScanSupported }
             TileType.ALL -> null
         }

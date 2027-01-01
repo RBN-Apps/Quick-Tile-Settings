@@ -32,6 +32,8 @@ object Constants {
     const val ACTION_DNS_CUSTOM = "com.rbn.qtsettings.action.DNS_CUSTOM"
     const val ACTION_USB_ON = "com.rbn.qtsettings.action.USB_ON"
     const val ACTION_USB_OFF = "com.rbn.qtsettings.action.USB_OFF"
+    const val ACTION_WIRELESS_ON = "com.rbn.qtsettings.action.WIRELESS_ON"
+    const val ACTION_WIRELESS_OFF = "com.rbn.qtsettings.action.WIRELESS_OFF"
     const val ACTION_WIFI_SCAN_THROTTLE_ON = "com.rbn.qtsettings.action.WIFI_SCAN_THROTTLE_ON"
     const val ACTION_WIFI_SCAN_THROTTLE_OFF = "com.rbn.qtsettings.action.WIFI_SCAN_THROTTLE_OFF"
 

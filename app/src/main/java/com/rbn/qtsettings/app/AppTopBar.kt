@@ -54,8 +54,8 @@ private val AppDestination.title: Int get() = when (this) {
     AppDestination.AdbInstructions -> R.string.adb_instructions_title
     AppDestination.About -> R.string.menu_about
     AppDestination.Licenses -> R.string.about_third_party_licenses
-    AppDestination.UsbTile -> R.string.usb_menu_tile
-    AppDestination.UsbActions -> R.string.usb_menu_actions
+    AppDestination.UsbTile, AppDestination.WirelessTile -> R.string.usb_menu_tile
+    AppDestination.UsbActions, AppDestination.WirelessActions -> R.string.usb_menu_actions
     AppDestination.DnsProviders -> R.string.dns_menu_providers
     AppDestination.DnsAutomation -> R.string.dns_menu_automation
     AppDestination.DnsWifiTarget -> R.string.automation_wifi
@@ -63,7 +63,7 @@ private val AppDestination.title: Int get() = when (this) {
     AppDestination.WifiRules -> R.string.setting_wifi_network_rules_title
     AppDestination.WifiRule -> R.string.wifi_rule_title
     AppDestination.DnsRevert -> R.string.usb_menu_revert
-    AppDestination.UsbRevert -> R.string.usb_menu_revert
+    AppDestination.UsbRevert, AppDestination.WirelessRevert -> R.string.usb_menu_revert
     AppDestination.PrivilegedAccess -> R.string.privileged_access_title
     AppDestination.TileSettings -> R.string.app_name
 }

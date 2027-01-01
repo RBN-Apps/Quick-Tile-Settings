@@ -1,70 +1,66 @@
 package com.rbn.qtsettings.services
 
-import android.database.ContentObserver
-import android.os.Handler
-import android.os.Looper
-import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import android.widget.Toast
 import com.rbn.qtsettings.QuickTileSettingsApplication
 import com.rbn.qtsettings.R
-import com.rbn.qtsettings.app.AppStores
-import com.rbn.qtsettings.feature.usb.domain.UsbActionResult
-import com.rbn.qtsettings.utils.Constants
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
 class WirelessDebuggingTileService : TileService() {
-    private val container get() = (application as QuickTileSettingsApplication).container
-    private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-        override fun onChange(selfChange: Boolean) = render()
-    }
+    private val actions get() = (application as QuickTileSettingsApplication).container.wirelessActions
+    private var listening: Job? = null
 
     override fun onStartListening() {
         super.onStartListening()
-        // Android can turn debugging back off after a network change or a declined prompt.
-        for (key in listOf(Constants.ADB_WIFI_ENABLED, Constants.DEVELOPMENT_SETTINGS_ENABLED)) {
-            contentResolver.registerContentObserver(Settings.Global.getUriFor(key), false, observer)
+        actions.refresh()
+        listening = CoroutineScope(Dispatchers.Main.immediate).launch {
+            combine(actions.system, actions.settings.state, actions.accessState, actions.remainingSeconds) { _, _, _, _ -> Unit }
+                .collect { render() }
         }
-        render()
     }
 
     override fun onStopListening() {
-        contentResolver.unregisterContentObserver(observer)
+        listening?.cancel()
+        listening = null
         super.onStopListening()
+    }
+
+    override fun onDestroy() {
+        listening?.cancel()
+        super.onDestroy()
     }
 
     override fun onClick() {
         super.onClick()
-        if (isLocked && AppStores.getInstance(applicationContext).usb.read().wirelessRequireUnlock) {
-            unlockAndRun { toggle() }
-        } else toggle()
-    }
-
-    private fun toggle() {
-        val message = when (container.usbAutoRevert.toggleWireless()) {
-            UsbActionResult.Success -> null
-            UsbActionResult.PermissionMissing -> R.string.toast_permission_not_granted_adb
-            UsbActionResult.DeveloperOptionsDisabled -> R.string.toast_developer_options_disabled
-            else -> R.string.toast_error_saving_settings
-        }
-        if (message != null) Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-        render()
+        if (actions.settings.read().requireUnlock && isLocked) unlockAndRun { actions.request() }
+        else actions.request()
     }
 
     private fun render() {
         val tile = qsTile ?: return
-        val state = container.usbActions.read()
+        val state = actions.system.value
+        val config = actions.settings.state.value
+        val configured = actions.accessState.value.method != null
+        val available = configured && (state.developerOptions || config.alsoHideDevOptions || config.allowWithoutDevOptions)
+        val remaining = actions.remainingSeconds.value
         tile.label = getString(R.string.tile_label_wireless_debugging)
         tile.state = when {
-            state.wireless -> Tile.STATE_ACTIVE
-            !state.developerOptions -> Tile.STATE_UNAVAILABLE
-            else -> Tile.STATE_INACTIVE
+            state.wireless && configured -> Tile.STATE_ACTIVE
+            available -> Tile.STATE_INACTIVE
+            else -> Tile.STATE_UNAVAILABLE
         }
-        tile.subtitle = getString(when {
-            state.wireless -> R.string.on_state
-            !state.developerOptions -> R.string.developer_options_disabled_status
-            else -> R.string.off_state
-        })
+        tile.subtitle = when {
+            remaining != null -> getString(R.string.tile_subtitle_reverting_in_seconds,
+                getString(if (actions.revertToEnabled) R.string.on_state else R.string.off_state), remaining)
+            !configured -> getString(R.string.wireless_privileged_access)
+            state.wireless -> getString(R.string.on_state)
+            !available -> getString(R.string.developer_options_disabled_status)
+            else -> getString(R.string.off_state)
+        }
         tile.updateTile()
     }
 }

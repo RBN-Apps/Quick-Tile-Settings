@@ -1,6 +1,7 @@
 package com.rbn.qtsettings.data
 
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
+import com.rbn.qtsettings.feature.wireless.WirelessSettings
 import com.rbn.qtsettings.utils.Constants.BACKGROUND_DETECTION
 import com.rbn.qtsettings.utils.Constants.DNS_MODE_AUTO
 import com.rbn.qtsettings.utils.Constants.DNS_MODE_OFF
@@ -11,7 +12,8 @@ import com.rbn.qtsettings.utils.WifiNetworkRuleUtils
 internal data class ValidatedSettingsBackup(
     val dns: DnsSettingsBackup,
     val usb: UsbSettingsBackup,
-    val shortcuts: ShortcutSettingsBackup
+    val shortcuts: ShortcutSettingsBackup,
+    val wireless: WirelessSettings?
 )
 
 internal class SettingsBackupValidator(
@@ -33,7 +35,7 @@ internal class SettingsBackupValidator(
         val restoredSortMode = DnsListSortMode.fromPersistedValue(dns.sortMode)
         val effectiveRestoredHostnames = DnsHostnamePolicy.sort(restoredHostnames, restoredSortMode)
         val availableHostnames = restoredHostnames.map { it.hostname }.toSet()
-        val availableShortcutIds = ShortcutCatalog.getAvailableShortcutIds(restoredHostnames)
+        val availableShortcutIds = ShortcutCatalog.getAvailableShortcutIds(restoredHostnames, wirelessSupported = true)
         val favoriteShortcutIds = normalizeFavoriteShortcutIds(
             favoriteShortcutIds = shortcuts.favoriteShortcutIds,
             enabledShortcutIds = shortcuts.enabledShortcutIds,
@@ -85,7 +87,11 @@ internal class SettingsBackupValidator(
                 enabledShortcutIds = enabledShortcutIds,
                 favoriteShortcutIds = favoriteShortcutIds.intersect(enabledShortcutIds),
                 allowPinnedShortcutsWhenDisabled = shortcuts.allowPinnedShortcutsWhenDisabled
-            )
+            ),
+            wireless = backup.wireless?.let {
+                it.copy(allowWithoutDevOptions = it.allowWithoutDevOptions && !it.alsoHideDevOptions,
+                    autoRevertDelaySeconds = normalizeDelaySeconds(it.autoRevertDelaySeconds))
+            }
         )
     }
 
@@ -96,7 +102,7 @@ internal class SettingsBackupValidator(
         restoredHostnames: List<DnsHostnameEntry>
     ): Set<String> {
         val migratedIds = normalizeShortcutIdSet(shortcutIds)
-        return ShortcutCatalog.getOrderedShortcutIds(restoredHostnames, favoriteShortcutIds)
+        return ShortcutCatalog.getOrderedShortcutIds(restoredHostnames, favoriteShortcutIds, wirelessSupported = true)
             .filter { it in migratedIds && it in availableShortcutIds }
             .take(shortcutMaxCount)
             .toSet()
@@ -110,7 +116,7 @@ internal class SettingsBackupValidator(
     ): Set<String> {
         val migratedFavorites = normalizeShortcutIdSet(favoriteShortcutIds)
         val migratedEnabled = normalizeShortcutIdSet(enabledShortcutIds)
-        return ShortcutCatalog.getOrderedShortcutIds(restoredHostnames)
+        return ShortcutCatalog.getOrderedShortcutIds(restoredHostnames, wirelessSupported = true)
             .filter { it in migratedFavorites && it in migratedEnabled && it in availableShortcutIds }
             .take(ShortcutCatalog.MAX_FAVORITE_SHORTCUTS)
             .toSet()

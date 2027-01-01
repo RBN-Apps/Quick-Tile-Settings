@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.collectLatest
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.Adb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.booleanResource
 import com.rbn.qtsettings.R
@@ -52,6 +53,7 @@ import com.rbn.qtsettings.feature.shortcuts.presentation.ShortcutSettingsRoot
 import com.rbn.qtsettings.feature.usb.presentation.UsbSettingsRoot
 import com.rbn.qtsettings.feature.usb.presentation.WirelessSettingsRoot
 import com.rbn.qtsettings.feature.usb.presentation.UsbSettingsViewModel
+import com.rbn.qtsettings.feature.wireless.WirelessActions
 import com.rbn.qtsettings.feature.permissions.presentation.PermissionSettingsRoot
 import com.rbn.qtsettings.feature.permissions.presentation.AdbInstructionsRoot
 import com.rbn.qtsettings.feature.permissions.presentation.AppPermissionViewModel
@@ -65,7 +67,8 @@ private class PrivilegedTile(@param:StringRes val title: Int, val icon: ImageVec
 
 private val AppArea.privilegedTile: PrivilegedTile? get() = when (this) {
     AppArea.WifiScan -> PrivilegedTile(R.string.wifi_scan_title, Icons.Default.Wifi, OnboardingTile.WifiScan)
-    AppArea.Dns, AppArea.Usb, AppArea.Wireless -> null
+    AppArea.Wireless -> PrivilegedTile(R.string.tile_label_wireless_debugging, Icons.Default.Adb, OnboardingTile.Wireless)
+    AppArea.Dns, AppArea.Usb -> null
 }
 
 /** Binds feature owners to the app shell and Navigation 3 destinations. */
@@ -74,6 +77,7 @@ fun AppRoot(
     viewModel: AppPermissionViewModel,
     settingsViewModel: AppSettingsViewModel,
     usbViewModel: UsbSettingsViewModel,
+    wirelessActions: WirelessActions,
     dnsViewModel: DnsSettingsViewModel,
     automationViewModel: AutomationViewModel,
     shortcutViewModelFactory: ViewModelProvider.Factory,
@@ -111,9 +115,11 @@ fun AppRoot(
         }
     }
     val wifiScanSupported = booleanResource(R.bool.wifi_scan_tile_supported)
+    val wirelessSupported = booleanResource(R.bool.wireless_debugging_tile_supported)
     // Every tile that runs through Root/Shizuku; the shared access page lists what its choice affects.
     val privilegedTiles = AppArea.entries.filter {
-        it.privilegedTile != null && (it != AppArea.WifiScan || wifiScanSupported)
+        it.privilegedTile != null && (it != AppArea.WifiScan || wifiScanSupported) &&
+            (it != AppArea.Wireless || wirelessSupported)
     }
     LaunchedEffect(initialized, hasPermission, helpShown, externalArea) {
         if (externalArea == null && navigation.area !in privilegedTiles && initialized && !hasPermission && !helpShown) showPermissionHelp()
@@ -164,8 +170,12 @@ fun AppRoot(
                         onOpenRuleTarget = navigation::openWifiRuleTarget,
                         onCloseRuleEditor = navigation::closeWifiRule, onBack = navigation::back)
                 }
-            } else if (route == AppRoute.Wireless) {
-                WirelessSettingsRoot(usbViewModel, showPermissionHelp, onOpenAdbSettings)
+            } else if (route == AppRoute.Wireless || route == AppRoute.WirelessTile ||
+                route == AppRoute.WirelessActions || route == AppRoute.WirelessRevert) {
+                WirelessSettingsRoot(wirelessActions, route, onOpen = { destination ->
+                    if (destination == AppDestination.ShortcutSettings) navigation.openAreaShortcuts()
+                    else navigation.open(destination)
+                }, onOpenAccess = navigation::openPrivilegedAccess, onOpenDeveloperOptions = onOpenAdbSettings)
             } else if (route == AppRoute.WifiScan) {
                 val scanThrottle: ScanThrottleViewModel = viewModel(factory = scanThrottleViewModelFactory)
                 ScanThrottleRoot(scanThrottle, onOpenAccess = navigation::openPrivilegedAccess,
@@ -195,7 +205,7 @@ fun AppRoot(
                     initialSection = if (!route.focusOrigin) null else when (route.origin) {
                         AppArea.Dns -> ShortcutSection.Dns
                         AppArea.Usb -> ShortcutSection.Usb
-                        AppArea.Wireless -> null
+                        AppArea.Wireless -> ShortcutSection.Wireless
                         AppArea.WifiScan -> ShortcutSection.WifiScan
                     })
             } else if (route == AppRoute.ShortcutHelp) {

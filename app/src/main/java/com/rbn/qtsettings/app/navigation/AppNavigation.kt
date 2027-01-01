@@ -75,8 +75,11 @@ class AppNavigation internal constructor(
             AppDestination.Permissions -> AppRoute.Permissions
             AppDestination.AdbInstructions -> AppRoute.AdbInstructions
             AppDestination.UsbTile -> if (area == AppArea.Usb) AppRoute.UsbTile else return
+            AppDestination.WirelessTile -> if (area == AppArea.Wireless) AppRoute.WirelessTile else return
             AppDestination.UsbActions -> if (area == AppArea.Usb) AppRoute.UsbActions else return
+            AppDestination.WirelessActions -> if (area == AppArea.Wireless) AppRoute.WirelessActions else return
             AppDestination.UsbRevert -> if (area == AppArea.Usb) AppRoute.UsbRevert else return
+            AppDestination.WirelessRevert -> if (area == AppArea.Wireless) AppRoute.WirelessRevert else return
             AppDestination.PrivilegedAccess -> AppRoute.PrivilegedAccess()
         }
         val targetStack = if (route is AppRoute.Shortcuts || route is AppRoute.Settings ||

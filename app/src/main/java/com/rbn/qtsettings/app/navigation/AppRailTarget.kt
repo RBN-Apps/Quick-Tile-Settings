@@ -51,6 +51,7 @@ enum class AppRailTarget(
             AppDestination.DnsProviders, AppDestination.DnsAutomation, AppDestination.DnsWifiTarget,
             AppDestination.DnsMobileTarget, AppDestination.WifiRules, AppDestination.WifiRule, AppDestination.DnsRevert -> Dns
             AppDestination.UsbTile, AppDestination.UsbActions, AppDestination.UsbRevert -> Usb
+            AppDestination.WirelessTile, AppDestination.WirelessActions, AppDestination.WirelessRevert -> Wireless
             AppDestination.TileSettings -> when (area) {
                 AppArea.Dns -> Dns
                 AppArea.Usb -> Usb

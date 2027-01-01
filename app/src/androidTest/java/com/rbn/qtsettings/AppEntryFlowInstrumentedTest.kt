@@ -2,6 +2,7 @@ package com.rbn.qtsettings
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.rbn.qtsettings.app.navigation.AppArea
@@ -30,11 +31,34 @@ class AppEntryFlowInstrumentedTest : AppFlowTestFixture() {
 
     @Test
     @androidx.test.filters.SdkSuppress(minSdkVersion = 30)
-    fun wirelessAreaShowsDeveloperOptionsAndUnlockSetting() {
+    fun wirelessAreaExposesTheDebuggingMenusAndShortcuts() {
         composeTestRule.selectNavigationArea(context, AppArea.Wireless)
         composeTestRule.assertNavigationAreaSelected(context, AppArea.Wireless)
         composeTestRule.safeScrollToAndAssert(context.getString(R.string.button_open_developer_options))
         composeTestRule.safeScrollToAndAssert(context.getString(R.string.setting_require_unlock))
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.wireless_privileged_access))
+
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.usb_menu_tile))
+        composeTestRule.onNodeWithText(context.getString(R.string.usb_menu_tile)).performClick()
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.shortcut_wireless_on))
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.shortcut_wireless_off))
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.navigate_back_desc)).performClick()
+
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.usb_menu_actions))
+        composeTestRule.onNodeWithText(context.getString(R.string.usb_menu_actions)).performClick()
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.setting_allow_without_dev_options))
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.wireless_also_toggle_usb))
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.navigate_back_desc)).performClick()
+
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.usb_menu_revert))
+        composeTestRule.onNodeWithText(context.getString(R.string.usb_menu_revert)).performClick()
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.setting_enable_auto_revert))
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.setting_auto_revert_delay))
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.navigate_back_desc)).performClick()
+
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.shortcut_settings_title))
+        composeTestRule.onNodeWithText(context.getString(R.string.shortcut_settings_title)).performClick()
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.shortcut_wireless_on))
     }
 
     @Test
