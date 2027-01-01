@@ -25,6 +25,7 @@ import com.rbn.qtsettings.utils.Constants.DNS_MODE_OFF
 import com.rbn.qtsettings.platform.permissions.PermissionUtils
 import com.rbn.qtsettings.platform.shortcuts.SystemQuickActionResult
 import com.rbn.qtsettings.platform.shortcuts.SystemQuickActions
+import com.rbn.qtsettings.platform.shortcuts.WirelessQuickActions
 import com.rbn.qtsettings.platform.tiles.TileAvailability
 
 class QuickActionDialogActivity : ComponentActivity() {
@@ -37,22 +38,22 @@ class QuickActionDialogActivity : ComponentActivity() {
         setShowWhenLocked(true)
 
         val requestedTile = resolveTileType()
-        if (requestedTile == TileType.WIRELESS && !TileAvailability.wireless(this)) {
-            finish()
-            return
-        }
-        if (requestedTile == TileType.WIFI_SCAN) {
-            // The tile service is disabled on Android 10; a stale request has nothing to offer.
-            if (!wifiScanSupported) {
-                Toast.makeText(this, R.string.shortcut_wifi_scan_unsupported, Toast.LENGTH_LONG).show()
+        if (requestedTile == TileType.WIFI_SCAN || requestedTile == TileType.WIRELESS) {
+            val unsupported = when {
+                requestedTile == TileType.WIFI_SCAN && !wifiScanSupported -> R.string.shortcut_wifi_scan_unsupported
+                requestedTile == TileType.WIRELESS && !TileAvailability.wireless(this) -> R.string.shortcut_wireless_unsupported
+                else -> null
+            }
+            if (unsupported != null) {
+                Toast.makeText(this, unsupported, Toast.LENGTH_LONG).show()
                 finish()
                 return
             }
             if (container.privilegedAccess.state.value.method == null) {
-                openApp(TileType.WIFI_SCAN, setup = true)
+                openApp(requestedTile, setup = true)
                 return
             }
-        } else if (requestedTile != TileType.WIRELESS && !PermissionUtils.hasWriteSecureSettingsPermission(this)) {
+        } else if (!PermissionUtils.hasWriteSecureSettingsPermission(this)) {
             Toast.makeText(this, R.string.toast_permission_not_granted_adb, Toast.LENGTH_LONG)
                 .show()
             openApp(resolveTileType())
@@ -159,13 +160,9 @@ class QuickActionDialogActivity : ComponentActivity() {
     private fun executeQuickAction(action: QuickAction) {
         val kind = action.kind
         if (kind is QuickActionKind.WirelessDebugging) {
-            if (container.privilegedAccess.state.value.method == null) {
-                openApp(TileType.WIRELESS, setup = true)
-            } else {
-                lifecycleScope.launch {
-                    try { container.wirelessActions.apply(kind.enable) }
-                    finally { finish() }
-                }
+            lifecycleScope.launch {
+                try { WirelessQuickActions.apply(this@QuickActionDialogActivity, container.wirelessActions, kind.enable) }
+                finally { finish() }
             }
             return
         }

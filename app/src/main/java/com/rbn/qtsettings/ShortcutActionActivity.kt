@@ -15,6 +15,7 @@ import com.rbn.qtsettings.platform.permissions.PermissionUtils
 import com.rbn.qtsettings.platform.shortcuts.ScanThrottleQuickActions
 import com.rbn.qtsettings.platform.shortcuts.SystemQuickActionResult
 import com.rbn.qtsettings.platform.shortcuts.SystemQuickActions
+import com.rbn.qtsettings.platform.shortcuts.WirelessQuickActions
 import com.rbn.qtsettings.platform.tiles.TileAvailability
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_ADGUARD
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_AUTO
@@ -106,8 +107,10 @@ class ShortcutActionActivity : ComponentActivity() {
     private fun run(request: ShortcutRequest, customEntry: DnsHostnameEntry?) {
         if (request.tile == ShortcutTile.Wireless) {
             lifecycleScope.launch {
-                try { container.wirelessActions.apply(request.action == ACTION_WIRELESS_ON) }
-                finally { finish() }
+                try {
+                    WirelessQuickActions.apply(this@ShortcutActionActivity, container.wirelessActions,
+                        enabled = request.action == ACTION_WIRELESS_ON)
+                } finally { finish() }
             }
             return
         }

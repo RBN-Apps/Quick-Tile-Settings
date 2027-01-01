@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/app-icon-rounded.svg" alt="" width="96" />
   <h1>QuickTile Settings</h1>
-  <p>Private DNS, USB debugging and Wi-Fi scan throttling, one tile away.</p>
+  <p>Private DNS, USB debugging, wireless debugging and Wi-Fi scan throttling, one tile away.</p>
   <p>Choose your DNS provider, switch settings for each network, and keep your most-used actions close.</p>
 
   <a href="https://github.com/RBN-Apps/Quick-Tile-Settings/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/RBN-Apps/Quick-Tile-Settings?style=flat-square" /></a>
@@ -29,7 +29,7 @@
 
 ## Make the tiles yours
 
-QuickTile Settings adds tiles for Private DNS, USB debugging and Wi-Fi scan throttling to Android's Quick Settings panel. Tap to move through the states you choose. Open the app to manage providers, set up automation or change a setting directly.
+QuickTile Settings adds tiles for Private DNS, USB debugging, wireless debugging and Wi-Fi scan throttling to Android's Quick Settings panel. Tap to move through the states you choose. Open the app to manage providers, set up automation or change a setting directly.
 
 | Private DNS | USB debugging |
 | --- | --- |
@@ -40,11 +40,17 @@ QuickTile Settings adds tiles for Private DNS, USB debugging and Wi-Fi scan thro
 
 Each tile can require device unlock before changing a setting.
 
+## Switch wireless debugging independently
+
+On Android 11 and later, the **Wireless Debugging** tile uses Root or a running, authorized Shizuku service. Choose which states to cycle through, link USB debugging or Developer Options, or set a timer to restore the previous settings. When Android reports a connection port, the app shows the address and port.
+
+To switch wireless debugging only alongside USB debugging, enable **Also toggle Wireless Debugging** on the USB tile page. This uses the USB tile's one-time `WRITE_SECURE_SETTINGS` grant.
+
 ## Lift Wi-Fi scan limits
 
 On Android 11 and later, the **Wi-Fi scan throttling** tile turns Android's limit on how often apps may scan for Wi-Fi networks off and on again, for example for Wi-Fi analyzer apps. Wi-Fi itself stays on. An active tile means throttling is enabled. The tile reads the live state before switching and only reports a change Android has confirmed.
 
-Unlike the other tiles, it needs Root or a running, authorized Shizuku service every time it switches. A one-time `WRITE_SECURE_SETTINGS` grant is not enough, and the device's Wi-Fi service must support the setting.
+Like the Wireless Debugging tile, it needs Root or a running, authorized Shizuku service every time it switches. A one-time `WRITE_SECURE_SETTINGS` grant is not enough, and the device's Wi-Fi service must support the setting.
 
 ## Let DNS follow your network
 
@@ -54,7 +60,7 @@ You can also turn Private DNS off while a VPN is connected and restore it after 
 
 ## Keep your actions within reach
 
-Enable shortcut actions for your launcher and compatible automation apps, or pin them to your home screen. DNS, USB and Wi-Fi scan actions share the available shortcut slots and four favorites. The app shows the action limit reported by your device. Use Android app shortcuts in automation tools. Direct action intents from other apps are blocked for all tiles.
+Enable shortcut actions for your launcher and compatible automation apps, or pin them to your home screen. All tiles share the available shortcut slots and four favorites. The app shows the action limit reported by your device. Use Android app shortcuts in automation tools. Direct action intents from other apps are blocked for all tiles.
 
 The navigation menu takes you to each tile, Shortcut Actions, Settings, permission setup and About. Light and dark themes follow your system, with dynamic colors on Android 12 and later.
 
@@ -108,9 +114,9 @@ Background detection uses a foreground service. On Android 13 and later, notific
 
 Wi-Fi network identification needs location access and enabled location services. The app explains the additional access needed for background Wi-Fi rules. These permissions are separate from the permission used to change system settings.
 
-### Wi-Fi scan throttling setup
+### Wireless debugging and Wi-Fi scan throttling setup
 
-You can skip the first-run DNS and USB permission step if you only want Wi-Fi scan throttling. On Android 11 or later, open **Wi-Fi scan throttling → Root or Shizuku access**. The same setup is available from **Permission Setup**. Choosing a method checks access right away.
+You can skip the first-run DNS and USB permission step if you only want wireless debugging or Wi-Fi scan throttling. On Android 11 or later, open **Wireless Debugging** or **Wi-Fi scan throttling**, then choose **Root or Shizuku access**. The same setup is available from **Permission Setup**. Choosing a method checks access right away.
 
 On Android 13 or later, you can add the tile during onboarding or after setting up access from the tile page. On Android 11 and 12, edit the Quick Settings panel to add it.
 

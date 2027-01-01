@@ -38,43 +38,37 @@ class UsbActionsTest {
         }
     }
 
-    @Test fun wirelessTile_onlyWritesWireless() {
+    @Test fun wirelessGeneration_tracksSuccessfulLinkedWritesAcrossActions() {
         val gateway = FakeGateway()
         val actions = UsbActions(gateway)
-        assertEquals(UsbActionResult.Success, actions.toggleWireless())
-        assertTrue(gateway.snapshot.wireless)
-        assertEquals(UsbActionResult.Success, actions.toggleWireless())
-        assertFalse(gateway.snapshot.wireless)
-        assertEquals(listOf(UsbSetting.Wireless to true, UsbSetting.Wireless to false), gateway.writes)
-    }
-
-    @Test fun wirelessTile_reportsMissingAccessAndRejectedWrites() {
-        val gateway = FakeGateway().apply { permission = false }
-        val actions = UsbActions(gateway)
-        assertEquals(UsbActionResult.PermissionMissing, actions.toggleWireless())
-        gateway.permission = true
-        gateway.snapshot = UsbSystemState(false, false, false)
-        assertEquals(UsbActionResult.DeveloperOptionsDisabled, actions.toggleWireless())
-        assertTrue(gateway.writes.isEmpty())
-        gateway.snapshot = UsbSystemState(false, true, false)
-        gateway.failWrites = setOf(1)
-        assertEquals(UsbActionResult.Failed, actions.toggleWireless())
+        val shortcutActions = UsbActions(gateway)
+        val before = actions.wirelessGeneration()
+        assertEquals(UsbActionResult.Success, actions.set(false, false, false))
+        assertEquals(before, actions.wirelessGeneration())
+        assertEquals(UsbActionResult.Success, shortcutActions.set(false, false, true))
+        assertEquals(UsbSetting.Wireless to false, gateway.writes.last())
+        assertEquals(before + 1, actions.wirelessGeneration())
     }
 
     @Test fun wirelessTap_preservesUsbCountdownAndOverridesWirelessRestore() {
         val gateway = FakeGateway().apply { snapshot = UsbSystemState(true, true, false) }
         val revert = UsbAutoRevert(UsbActions(gateway), revertScope)
         revert.schedule(UsbSystemState(false, true, false), gateway.epoch)
-        assertEquals(UsbActionResult.Success, revert.toggleWireless())
+        gateway.snapshot = gateway.snapshot.copy(wireless = true)
+        revert.preserveWirelessChoice()
+        assertTrue(revert.isCurrent())
         assertEquals(UsbActionResult.Success, revert.finish(UsbSettings(alsoDisableWirelessDebugging = true)))
         assertEquals(UsbSystemState(false, true, true), gateway.snapshot)
     }
 
     @Test fun failedWirelessWrite_rollsBackAllCompanions_withoutInvalidatingPendingRevert() {
         val gateway = FakeGateway().apply { snapshot = UsbSystemState(false, false, false); failWrites = setOf(3) }
-        assertEquals(UsbActionResult.Failed, UsbActions(gateway).set(true, true, true))
+        val actions = UsbActions(gateway)
+        val before = actions.wirelessGeneration()
+        assertEquals(UsbActionResult.Failed, actions.set(true, true, true))
         assertEquals(UsbSystemState(false, false, false), gateway.snapshot)
         assertEquals(0L, gateway.epoch)
+        assertEquals(before, actions.wirelessGeneration())
     }
 
     @Test fun exceptionDuringWrite_rollsBack() {

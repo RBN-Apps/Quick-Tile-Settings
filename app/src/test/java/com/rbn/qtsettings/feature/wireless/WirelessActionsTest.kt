@@ -18,6 +18,9 @@ import com.rbn.qtsettings.feature.usb.domain.UsbAutoRevert
 import com.rbn.qtsettings.feature.usb.domain.UsbSettings
 import com.rbn.qtsettings.platform.wireless.WirelessDebuggingOperation
 import com.rbn.qtsettings.platform.wireless.wirelessEndpoint
+import com.rbn.qtsettings.platform.wireless.runWirelessSettings
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import java.net.InetAddress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,28 +49,33 @@ class WirelessActionsTest {
     private val messages = mutableListOf<Pair<Int, String?>>()
     private var portReads = 0
     private var portResult: PrivilegedResult = PrivilegedResult.Success(38451)
+    private var settingsFailure: PrivilegedFailure? = null
+    private var settingsCalls = 0
+    private var afterCall: () -> Unit = {}
     private val runner = object : PrivilegedRunner {
         override suspend fun run(method: PrivilegedMethod, operation: String, argument: Int): PrivilegedResult {
             if (operation == WirelessDebuggingOperation.PORT) {
                 portReads++
                 return portResult
             }
-            val state = gateway.snapshot
-            if (argument != WirelessDebuggingOperation.READ) {
-                val mask = argument shr WirelessDebuggingOperation.MASK_SHIFT
-                fun value(bit: Int, before: Boolean) = if (bit and mask == 0) before else bit and argument != 0
+            settingsCalls++
+            settingsFailure?.let { return PrivilegedResult.Failure(it) }
+            val result = runWirelessSettings(argument, {
+                val state = gateway.snapshot
+                (if (state.wireless) WirelessDebuggingOperation.WIRELESS else 0) or
+                    (if (state.usb) WirelessDebuggingOperation.USB else 0) or
+                    (if (state.developerOptions) WirelessDebuggingOperation.DEVELOPER else 0)
+            }) { desired, mask ->
+                val state = gateway.snapshot
+                fun value(bit: Int, before: Boolean) = if (bit and mask == 0) before else bit and desired != 0
                 gateway.snapshot = state.copy(
                     wireless = value(WirelessDebuggingOperation.WIRELESS, state.wireless),
                     usb = value(WirelessDebuggingOperation.USB, state.usb),
                     developerOptions = value(WirelessDebuggingOperation.DEVELOPER, state.developerOptions)
                 )
             }
-            val after = gateway.snapshot
-            return PrivilegedResult.Success(
-                (if (after.wireless) WirelessDebuggingOperation.WIRELESS else 0) or
-                    (if (after.usb) WirelessDebuggingOperation.USB else 0) or
-                    (if (after.developerOptions) WirelessDebuggingOperation.DEVELOPER else 0)
-            )
+            afterCall()
+            return PrivilegedResult.Success(result)
         }
     }
     private val access = PrivilegedAccessManager(object : PrivilegedAccessSettings {
@@ -80,9 +88,9 @@ class WirelessActionsTest {
     @After fun tearDown() = scope.cancel()
 
     @Test fun enablingNotifiesWithTheDynamicConnectPortOnce() = runBlocking {
-        actions.apply(true)
-        actions.apply(true)
-        actions.apply(false)
+        actions.set(true)
+        actions.set(true)
+        actions.set(false)
 
         assertFalse(gateway.snapshot.wireless)
         assertEquals(1, portReads)
@@ -91,7 +99,7 @@ class WirelessActionsTest {
 
     @Test fun timingOutWhileReadingThePortDoesNotAnnounceAnything() = runBlocking {
         portResult = PrivilegedResult.Failure(PrivilegedFailure.TimedOut)
-        actions.apply(true)
+        actions.set(true)
         assertTrue(gateway.snapshot.wireless)
         assertEquals(1, portReads)
         assertTrue(messages.isEmpty())
@@ -100,13 +108,103 @@ class WirelessActionsTest {
     @Test fun linkedSettingsAndRevertUseTheWirelessPreferences() = runBlocking {
         gateway.snapshot = gateway.snapshot.copy(developerOptions = false)
         store.update { it.copy(alsoToggleUsb = true, alsoHideDevOptions = true, enableAutoRevert = true) }
-        actions.apply(null)
+        actions.toggle()
         assertTrue(gateway.snapshot.wireless && gateway.snapshot.usb && gateway.snapshot.developerOptions)
         assertEquals(5, actions.remainingSeconds.value)
         assertFalse(actions.revertToEnabled)
-        actions.apply(false)
+        actions.set(false)
         assertFalse(gateway.snapshot.wireless || gateway.snapshot.usb || gateway.snapshot.developerOptions)
         assertEquals(null, actions.remainingSeconds.value)
+    }
+
+    @Test fun repeatEnableOnlyTapKeepsTheOriginalRestoration() = runBlocking {
+        val initial = gateway.snapshot.copy(developerOptions = false)
+        gateway.snapshot = initial
+        store.update { it.copy(toggleDisable = false, alsoToggleUsb = true, alsoHideDevOptions = true,
+            enableAutoRevert = true, autoRevertDelaySeconds = 1) }
+        actions.toggle()
+        actions.toggle()
+        assertEquals(1, actions.remainingSeconds.value)
+        withTimeout(3000) { actions.remainingSeconds.first { it == null } }
+        withTimeout(3000) { actions.system.first { it == initial } }
+        assertEquals(initial, gateway.snapshot)
+    }
+
+    @Test fun explicitSameValueProtectsWirelessFromAnOlderUsbTimer() = runBlocking {
+        val initial = gateway.snapshot
+        usb.set(true, false, true)
+        usbRevert.schedule(initial, usb.generation())
+        assertEquals(WirelessSetResult.Success, actions.set(true))
+        usbRevert.finish(UsbSettings(alsoDisableWirelessDebugging = true))
+        assertEquals(initial.copy(wireless = true), gateway.snapshot)
+    }
+
+    @Test fun laterLinkedUsbChoiceWinsEvenWhenWirelessWasAlreadyEnabled() = runBlocking {
+        store.update { it.copy(enableAutoRevert = true, autoRevertDelaySeconds = 1) }
+        actions.toggle()
+        usb.set(true, false, true)
+        withTimeout(3000) { actions.remainingSeconds.first { it == null } }
+        assertTrue(gateway.snapshot.wireless)
+    }
+
+    @Test fun setupIsRequiredBeforeAShortcutCanWrite() = runBlocking {
+        val unconfigured = PrivilegedAccessManager(object : PrivilegedAccessSettings {
+            override var method: PrivilegedMethod? = null
+        }, runner)
+        val shortcut = WirelessActions(store, unconfigured, runner, usb, usbRevert, scope, { null }, { _, _ -> })
+        assertEquals(WirelessSetResult.Failure(PrivilegedFailure.SetupRequired), shortcut.set(true))
+        assertEquals(0, settingsCalls)
+    }
+
+    @Test fun changingTheAccessMethodInvalidatesTheLastConfirmedValue() = runBlocking {
+        actions.refresh()
+        assertTrue(actions.state.value.ready)
+        access.select(PrivilegedMethod.Root)
+        assertEquals(null, actions.state.value.enabled)
+        assertFalse(actions.state.value.ready)
+        settingsFailure = PrivilegedFailure.RootDenied
+        assertEquals(WirelessSetResult.Failure(PrivilegedFailure.RootDenied), actions.set(true))
+        assertEquals(PrivilegedFailure.RootDenied, access.state.value.failure)
+        settingsFailure = null
+        actions.refresh()
+        assertTrue(access.state.value.verified)
+        assertTrue(actions.state.value.ready)
+    }
+
+    @Test fun rootPeekIsLocalAndDoesNotVerifyRoot() = runBlocking {
+        access.select(PrivilegedMethod.Root)
+        actions.refresh()
+        assertEquals(0, settingsCalls)
+        assertEquals(false, actions.state.value.enabled)
+        assertFalse(access.state.value.verified)
+        actions.toggle()
+        assertEquals(1, settingsCalls)
+        assertTrue(access.state.value.verified)
+    }
+
+    @Test fun stoppedShizukuIsReportedAndRecoveryRefreshesTheValue() = runBlocking {
+        settingsFailure = PrivilegedFailure.ShizukuStopped
+        actions.refresh()
+        assertEquals(PrivilegedFailure.ShizukuStopped, actions.state.value.failure)
+        assertFalse(actions.state.value.ready)
+        settingsFailure = null
+        actions.refresh()
+        assertTrue(actions.state.value.ready)
+    }
+
+    @Test fun failedWriteVerificationDoesNotRevokeAccess() = runBlocking {
+        settingsFailure = PrivilegedFailure.VerificationFailed
+        actions.toggle()
+        assertEquals(PrivilegedFailure.VerificationFailed, actions.state.value.failure)
+        assertTrue(access.state.value.verified)
+    }
+
+    @Test fun previousMethodCannotVerifyANewSession() = runBlocking {
+        afterCall = { access.select(PrivilegedMethod.Root) }
+        actions.refresh()
+        assertEquals(PrivilegedMethod.Root, actions.state.value.method)
+        assertFalse(access.state.value.verified)
+        assertEquals(null, actions.state.value.enabled)
     }
 
     @Test fun wirelessLongPressHonorsItsOwnCycleChoices() {

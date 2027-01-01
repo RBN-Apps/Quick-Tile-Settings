@@ -3,6 +3,7 @@ package com.rbn.qtsettings.feature.settings.presentation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.automirrored.outlined.Shortcut
 import androidx.compose.material.icons.outlined.Timer
@@ -19,9 +20,10 @@ import com.rbn.qtsettings.core.designsystem.SettingsRowContent
 
 @Composable
 internal fun AboutFeatures(onShortcuts: () -> Unit, onSettings: () -> Unit) {
-    // Android 10 cannot run the Wi-Fi scan tile, so the feature list does not promise it.
     val wifiScanSupported = booleanResource(R.bool.wifi_scan_tile_supported)
-    SettingsGroup(items = listOf(0, 1, 2, 3, 4, 5, 6).filter { it != 2 || wifiScanSupported }, itemKey = { it },
+    val wirelessSupported = booleanResource(R.bool.wireless_debugging_tile_supported)
+    val features = listOfNotNull(0, 1, 7.takeIf { wirelessSupported }, 2.takeIf { wifiScanSupported }, 3, 4, 5, 6)
+    SettingsGroup(items = features, itemKey = { it },
         title = stringResource(R.string.about_features_title)) { item ->
         val (title, summary, icon) = when (item) {
             0 -> Triple(R.string.tab_title_dns, R.string.about_dns_details, Icons.Outlined.Dns)
@@ -30,9 +32,10 @@ internal fun AboutFeatures(onShortcuts: () -> Unit, onSettings: () -> Unit) {
             3 -> Triple(R.string.dns_menu_automation, R.string.about_automation_details, Icons.Outlined.Autorenew)
             4 -> Triple(R.string.about_safety_title, R.string.about_safety_details, Icons.Outlined.Timer)
             5 -> Triple(R.string.shortcut_settings_title, R.string.about_shortcuts_details, Icons.AutoMirrored.Outlined.Shortcut)
+            7 -> Triple(R.string.tile_label_wireless_debugging, R.string.about_wireless_details, Icons.Outlined.BugReport)
             else -> Triple(R.string.settings_backup_title, R.string.about_backup_details, Icons.Outlined.Backup)
         }
-        if (item >= 5) SettingsNavigationRow(stringResource(title), icon,
+        if (item == 5 || item == 6) SettingsNavigationRow(stringResource(title), icon,
             if (item == 5) onShortcuts else onSettings, summary = stringResource(summary))
         else SettingsRowContent(stringResource(title), stringResource(summary), icon, true, Modifier) {}
     }

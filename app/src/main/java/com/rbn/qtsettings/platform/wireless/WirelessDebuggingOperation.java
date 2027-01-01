@@ -16,7 +16,15 @@ public final class WirelessDebuggingOperation {
     public static final int USB = 2;
     public static final int DEVELOPER = 4;
     public static final int STATE_BITS = WIRELESS | USB | DEVELOPER;
-    public static final int MASK_SHIFT = 3;
+    private static final int STATE_WIDTH = 3;
+    private static final int ENABLE = 1 << 3;
+    private static final int DISABLE = 1 << 4;
+    private static final int RESTORE = 1 << 9;
+    private static final int ALLOW_WITHOUT_DEVELOPER = 1 << 10;
+
+    public static final int NEEDS_WRITE = -1;
+    public static final int NO_CYCLE_STATES = 1 << 6;
+    public static final int DEVELOPER_DISABLED = 1 << 7;
 
     private static final String WIRELESS_KEY = "adb_wifi_enabled";
     private static final String USB_KEY = "adb_enabled";
@@ -24,31 +32,88 @@ public final class WirelessDebuggingOperation {
 
     private WirelessDebuggingOperation() {}
 
+    public static int selection(int settings, boolean enable, boolean disable, boolean allowWithoutDeveloper) {
+        return settings | (enable ? ENABLE : 0) | (disable ? DISABLE : 0)
+                | (allowWithoutDeveloper ? ALLOW_WITHOUT_DEVELOPER : 0);
+    }
+
+    /** Restore only the selected values that still match the ones written by the tile. */
+    public static int restoration(int mask, int desired, int expected, boolean allowWithoutDeveloper) {
+        return RESTORE | (mask << STATE_WIDTH) | desired | (expected << (2 * STATE_WIDTH))
+                | (allowWithoutDeveloper ? ALLOW_WITHOUT_DEVELOPER : 0);
+    }
+
+    public static int before(int result) { return (result >> STATE_WIDTH) & STATE_BITS; }
+    public static int after(int result) { return result & STATE_BITS; }
+
+    /** Root can skip starting the helper when the public value proves no write is needed. */
+    public static int preview(int request, int before) {
+        int plan = plan(request, before);
+        if (plan == NO_CYCLE_STATES || plan == DEVELOPER_DISABLED) return pack(before, before) | plan;
+        return ((before ^ plan) & (plan >> STATE_WIDTH) & STATE_BITS) == 0
+                ? pack(before, before) : NEEDS_WRITE;
+    }
+
     public static int settings(int request) {
-        if (request < READ || request > ((STATE_BITS << MASK_SHIFT) | STATE_BITS)) {
-            return PrivilegedServer.FAILED;
-        }
+        return transact(request, new SettingsAccess() {
+            @Override public int read() throws IOException { return readSettings(); }
+            @Override public void write(int state, int changed) throws IOException { writeSettings(state, changed); }
+        });
+    }
+
+    interface SettingsAccess {
+        int read() throws IOException;
+        void write(int state, int changed) throws IOException;
+    }
+
+    static int transact(int request, SettingsAccess settings) {
+        if (request < READ || request >= (ALLOW_WITHOUT_DEVELOPER << 1)) return PrivilegedServer.FAILED;
         try {
-            int before = readSettings();
+            int before = settings.read();
             if (request == READ) return before;
-            int mask = request >> MASK_SHIFT;
-            int desired = request & STATE_BITS;
+            int plan = plan(request, before);
+            if (plan == NO_CYCLE_STATES || plan == DEVELOPER_DISABLED) return pack(before, before) | plan;
+            int mask = plan >> STATE_WIDTH;
+            int desired = plan & STATE_BITS;
             int changed = (before ^ desired) & mask;
-            if (changed == 0) return before;
+            if (changed == 0) return pack(before, before);
+            int after;
             try {
-                writeSettings(desired, changed);
-                int after = readSettings();
-                if ((after & mask) == (desired & mask)) return after;
+                settings.write(desired, changed);
+                after = settings.read();
             } catch (IOException ignored) {
                 // A failed later write must restore the earlier writes as well.
+                after = settings.read();
             }
-            int rollback = (readSettings() ^ before) & changed;
-            writeSettings(before, rollback);
+            if ((after & mask) == (desired & mask)) return pack(before, after);
+            int rollback = (after ^ before) & changed;
+            settings.write(before, rollback);
             return PrivilegedServer.NOT_APPLIED;
         } catch (IOException e) {
             return PrivilegedServer.FAILED;
         }
     }
+
+    private static int plan(int request, int before) {
+        boolean allow = (request & ALLOW_WITHOUT_DEVELOPER) != 0;
+        if ((request & RESTORE) != 0) {
+            int expected = (request >> (2 * STATE_WIDTH)) & STATE_BITS;
+            int mask = ((request >> STATE_WIDTH) & STATE_BITS) & ~(before ^ expected);
+            int desired = request & STATE_BITS;
+            if ((mask & WIRELESS) != 0 && (desired & WIRELESS) != 0 && (before & DEVELOPER) == 0
+                    && (mask & desired & DEVELOPER) == 0 && !allow) return 0;
+            return (mask << STATE_WIDTH) | desired;
+        }
+        boolean enable = (request & ENABLE) != 0;
+        boolean disable = (request & DISABLE) != 0;
+        if (!enable && !disable) return NO_CYCLE_STATES;
+        int mask = request & STATE_BITS;
+        boolean on = enable && (!disable || (before & WIRELESS) == 0);
+        if (on && (before & DEVELOPER) == 0 && (mask & DEVELOPER) == 0 && !allow) return DEVELOPER_DISABLED;
+        return (mask << STATE_WIDTH) | (on ? mask : 0);
+    }
+
+    private static int pack(int before, int after) { return (before << STATE_WIDTH) | after; }
 
     public static int port() {
         try {

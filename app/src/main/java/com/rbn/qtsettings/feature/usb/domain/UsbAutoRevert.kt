@@ -32,13 +32,7 @@ class UsbAutoRevert(private val actions: UsbActions, scope: CoroutineScope) {
         countdown.start(delaySeconds, ::isCurrent) { onFinished(finish(settings()), previous) }
     }
 
-    /** Keep the USB countdown, but respect a later tap on the wireless tile. */
-    fun toggleWireless(): UsbActionResult {
-        val result = actions.toggleWireless()
-        if (result == UsbActionResult.Success) preserveWirelessChoice()
-        return result
-    }
-
+    /** Keep the USB countdown and respect a later wireless selection. */
     fun preserveWirelessChoice() {
         pending = pending?.copy(restoreWireless = false)
     }

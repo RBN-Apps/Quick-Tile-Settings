@@ -11,6 +11,7 @@ import com.rbn.qtsettings.feature.shortcuts.ShortcutSettingsStoreTest.RecordingP
 import com.rbn.qtsettings.feature.shortcuts.data.ShortcutSettingsStore
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
 import com.rbn.qtsettings.feature.usb.data.UsbSettingsStore
+import com.rbn.qtsettings.feature.wireless.WirelessSettingsStore
 import com.rbn.qtsettings.platform.backup.AndroidBackupDocuments
 import java.io.File
 import org.junit.Assert.*
@@ -26,16 +27,17 @@ class SettingsBackupStoreTest {
     private val publisher = RecordingPublisher()
     private val dns = DnsSettingsStore(preferences)
     private val usb = UsbSettingsStore(preferences)
+    private val wireless = WirelessSettingsStore(preferences)
     private val automation = AutomationSettingsStore(preferences)
     private val shortcuts = ShortcutSettingsStore(preferences, dns.dnsHostnames, publisher)
     private val backup = SettingsBackupStore(preferences, dns, usb, automation, shortcuts)
 
     @Test fun debuggingUnlockPreferencesRestoreSeparatelyAndLegacyBackupsKeepTheirSharedValue() {
         usb.setRequireUnlock(true)
-        usb.setWirelessRequireUnlock(false)
+        wireless.update { it.copy(requireUnlock = false) }
         val json = backup.exportSettingsBackupJson()
         usb.setRequireUnlock(false)
-        usb.setWirelessRequireUnlock(true)
+        wireless.update { it.copy(requireUnlock = true) }
         backup.restoreSettingsBackupJson(json)
         assertTrue(usb.read().requireUnlock)
         assertFalse(usb.read().wirelessRequireUnlock)

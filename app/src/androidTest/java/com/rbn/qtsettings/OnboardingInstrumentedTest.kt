@@ -114,16 +114,20 @@ class OnboardingInstrumentedTest {
         assertEquals(listOf("show:Permission", "show:Tiles"), recorded)
     }
 
-    /** Android 10 cannot run the Wi-Fi scan tile, so the page only names the tiles it can. */
+    /** Onboarding explains the tiles available on this Android version. */
     @Test fun tilesPage_namesWhatEveryAvailableTileDoes() {
-        val wifiScan = TileAvailability.wifiScan(InstrumentationRegistry.getInstrumentation().targetContext)
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val wifiScan = TileAvailability.wifiScan(context)
+        val wireless = TileAvailability.wireless(context)
         show(OnboardingStep.Tiles)
         compose.onNodeWithText(text(R.string.onboarding_tiles_title)).assertIsDisplayed()
         listOfNotNull(R.string.onboarding_highlight_dns, R.string.onboarding_highlight_usb,
+            R.string.onboarding_highlight_wireless.takeIf { wireless },
             R.string.wifi_scan_onboarding.takeIf { wifiScan },
             R.string.onboarding_highlight_revert, R.string.onboarding_highlight_shortcuts)
             .forEach { compose.onNodeWithText(text(it)).performScrollTo().assertIsDisplayed() }
         if (!wifiScan) compose.onNodeWithText(text(R.string.wifi_scan_onboarding)).assertDoesNotExist()
+        if (!wireless) compose.onNodeWithText(text(R.string.onboarding_highlight_wireless)).assertDoesNotExist()
     }
 
     @Test fun permissionPage_reportsTheChosenMethodAndCanBeDeferred() {

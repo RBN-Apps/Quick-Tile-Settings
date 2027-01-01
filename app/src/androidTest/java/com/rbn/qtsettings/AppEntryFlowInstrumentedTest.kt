@@ -36,7 +36,7 @@ class AppEntryFlowInstrumentedTest : AppFlowTestFixture() {
         composeTestRule.assertNavigationAreaSelected(context, AppArea.Wireless)
         composeTestRule.safeScrollToAndAssert(context.getString(R.string.button_open_developer_options))
         composeTestRule.safeScrollToAndAssert(context.getString(R.string.setting_require_unlock))
-        composeTestRule.safeScrollToAndAssert(context.getString(R.string.wireless_privileged_access))
+        composeTestRule.safeScrollToAndAssert(context.getString(R.string.privileged_access_title))
 
         composeTestRule.safeScrollToAndAssert(context.getString(R.string.usb_menu_tile))
         composeTestRule.onNodeWithText(context.getString(R.string.usb_menu_tile)).performClick()

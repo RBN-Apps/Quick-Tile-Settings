@@ -84,10 +84,6 @@ class UsbSettingsStore(private val preferences: SharedPreferences) : UsbSettings
         preferences.edit { putInt(KEY_USB_AUTO_REVERT_DELAY_SECONDS, value) }
         refresh()
     }
-    override fun setWirelessRequireUnlock(value: Boolean) {
-        preferences.edit { putBoolean(KEY_WIRELESS_REQUIRE_UNLOCK, value) }
-        refresh()
-    }
     override fun setRequireUnlock(value: Boolean) {
         preferences.edit { putBoolean(KEY_USB_REQUIRE_UNLOCK, value) }
         refresh()

@@ -5,6 +5,7 @@ import com.rbn.qtsettings.feature.usb.data.UsbSettingsStore
 import com.rbn.qtsettings.feature.usb.domain.UsbActions
 import com.rbn.qtsettings.feature.usb.domain.UsbAutoRevert
 import com.rbn.qtsettings.feature.usb.presentation.*
+import com.rbn.qtsettings.feature.wireless.WirelessSettingsStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -35,7 +36,7 @@ class UsbSettingsViewModelTest {
         store.setRequireUnlock(false)
         assertTrue(UsbSettingsStore(prefs).read().wirelessRequireUnlock)
         store.setRequireUnlock(true)
-        store.setWirelessRequireUnlock(false)
+        WirelessSettingsStore(prefs).update { it.copy(requireUnlock = false) }
         assertTrue(store.read().requireUnlock)
         assertFalse(UsbSettingsStore(prefs).read().wirelessRequireUnlock)
         store.setToggleEnable(true)
@@ -43,23 +44,6 @@ class UsbSettingsViewModelTest {
         prefs.edit().clear().commit()
         store.refresh()
         assertEquals(com.rbn.qtsettings.feature.usb.domain.UsbSettings(), store.state.value)
-    }
-
-    @Test fun wirelessSwitchUpdatesOnlyWirelessAndReportsMissingPermission() = runBlocking {
-        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("wireless-vm-test", Context.MODE_PRIVATE)
-        val gateway = UsbActionsTest.FakeGateway()
-        val actions = UsbActions(gateway)
-        val vm = UsbSettingsViewModel(UsbSettingsStore(prefs), actions, UsbAutoRevert(actions, CoroutineScope(Dispatchers.Unconfined)))
-        val before = gateway.snapshot
-        vm.onAction(UsbSettingsAction.ToggleWireless)
-        assertEquals(before.copy(wireless = true), vm.state.value.system)
-        vm.onAction(UsbSettingsAction.ToggleWireless)
-        assertEquals(before, vm.state.value.system)
-        gateway.permission = false
-        vm.onAction(UsbSettingsAction.ToggleWireless)
-        assertEquals(com.rbn.qtsettings.R.string.toast_permission_not_granted_adb, vm.events.first())
-        assertFalse(vm.state.value.hasPermission)
-        assertEquals(before, gateway.snapshot)
     }
 
     @Test fun cycleFromOverview_advancesTheSameCycleAsTheTile() = runBlocking {

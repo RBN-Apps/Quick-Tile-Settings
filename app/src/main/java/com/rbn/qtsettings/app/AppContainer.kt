@@ -96,7 +96,7 @@ class AppContainer(context: Context) {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }.also { actions ->
             val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-                override fun onChange(selfChange: Boolean) = actions.refresh()
+                override fun onChange(selfChange: Boolean) = actions.onSystemChanged()
             }
             listOf(Constants.ADB_WIFI_ENABLED, Constants.DEVELOPMENT_SETTINGS_ENABLED, Constants.ADB_ENABLED).forEach {
                 context.contentResolver.registerContentObserver(Settings.Global.getUriFor(it), false, observer)

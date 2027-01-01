@@ -84,7 +84,6 @@ class UsbSettingsViewModel(
             is UsbSettingsAction.AlsoDisableWirelessDebugging -> store.setAlsoDisableWirelessDebugging(action.value)
             is UsbSettingsAction.EnableAutoRevert -> store.setEnableAutoRevert(action.value)
             is UsbSettingsAction.AutoRevertDelaySeconds -> store.setAutoRevertDelaySeconds(action.value)
-            is UsbSettingsAction.WirelessRequireUnlock -> store.setWirelessRequireUnlock(action.value)
             is UsbSettingsAction.RequireUnlock -> store.setRequireUnlock(action.value)
             is UsbSettingsAction.SetActive -> {
                 val settings = store.read()
@@ -99,10 +98,6 @@ class UsbSettingsViewModel(
                     UsbActionResult.Success -> if (action.enabled) R.string.shortcut_toast_usb_on else R.string.shortcut_toast_usb_off
                     else -> errorFor(result)
                 })
-            }
-            UsbSettingsAction.ToggleWireless -> {
-                val result = autoRevert.toggleWireless()
-                if (result != UsbActionResult.Success) messages.trySend(errorFor(result))
             }
             UsbSettingsAction.Cycle -> {
                 val settings = store.read()

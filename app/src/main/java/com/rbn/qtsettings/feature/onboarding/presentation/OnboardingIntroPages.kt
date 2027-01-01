@@ -77,9 +77,12 @@ internal fun OnboardingWelcomePage(
 @Composable
 internal fun OnboardingTilesPage(modifier: Modifier = Modifier) {
     val wifiScanSupported = booleanResource(R.bool.wifi_scan_tile_supported)
+    val wirelessSupported = booleanResource(R.bool.wireless_debugging_tile_supported)
     val highlights = listOfNotNull(
         Triple(Icons.Outlined.Dns, R.string.tab_title_dns, R.string.onboarding_highlight_dns),
         Triple(Icons.Outlined.Usb, R.string.tab_title_usb, R.string.onboarding_highlight_usb),
+        Triple(Icons.Outlined.BugReport, R.string.tile_label_wireless_debugging,
+            R.string.onboarding_highlight_wireless).takeIf { wirelessSupported },
         Triple(Icons.Outlined.Wifi, R.string.wifi_scan_title, R.string.wifi_scan_onboarding).takeIf { wifiScanSupported },
         Triple(Icons.AutoMirrored.Outlined.Rule, R.string.onboarding_highlight_revert_title, R.string.onboarding_highlight_revert),
         Triple(Icons.Outlined.AppShortcut, R.string.onboarding_highlight_shortcuts_title, R.string.onboarding_highlight_shortcuts)
