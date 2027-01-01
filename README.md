@@ -116,7 +116,7 @@ Wi-Fi network identification needs location access and enabled location services
 
 ### Wireless debugging and Wi-Fi scan throttling setup
 
-You can skip the first-run DNS and USB permission step if you only want wireless debugging or Wi-Fi scan throttling. On Android 11 or later, open **Wireless Debugging** or **Wi-Fi scan throttling**, then choose **Root or Shizuku access**. The same setup is available from **Permission Setup**. Choosing a method checks access right away.
+You can skip the first-run DNS and USB permission step if you only want wireless debugging or Wi-Fi scan throttling. On Android 11 or later, open **Permission Setup** and choose **Root or Shizuku access**. Choosing a method checks access right away.
 
 On Android 13 or later, you can add the tile during onboarding or after setting up access from the tile page. On Android 11 and 12, edit the Quick Settings panel to add it.
 

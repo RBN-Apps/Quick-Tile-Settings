@@ -34,9 +34,11 @@ class AppEntryFlowInstrumentedTest : AppFlowTestFixture() {
     fun wirelessAreaExposesTheDebuggingMenusAndShortcuts() {
         composeTestRule.selectNavigationArea(context, AppArea.Wireless)
         composeTestRule.assertNavigationAreaSelected(context, AppArea.Wireless)
-        composeTestRule.safeScrollToAndAssert(context.getString(R.string.button_open_developer_options))
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.status_current_state), substring = true)
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.button_open_developer_options)).assertDoesNotExist()
+        composeTestRule.onNodeWithText(context.getString(R.string.privileged_access_title)).assertDoesNotExist()
         composeTestRule.safeScrollToAndAssert(context.getString(R.string.setting_require_unlock))
-        composeTestRule.safeScrollToAndAssert(context.getString(R.string.privileged_access_title))
 
         composeTestRule.safeScrollToAndAssert(context.getString(R.string.usb_menu_tile))
         composeTestRule.onNodeWithText(context.getString(R.string.usb_menu_tile)).performClick()

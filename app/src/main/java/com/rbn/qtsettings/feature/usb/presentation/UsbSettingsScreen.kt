@@ -1,5 +1,6 @@
 package com.rbn.qtsettings.feature.usb.presentation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Usb
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -59,41 +61,64 @@ fun UsbSettingsScreen(
                 onClick = { onAction(UsbSettingsAction.Cycle) }
             )
         }
-        SettingsGroup(items = listOf(1, 2, 3, 4, 5), itemKey = { it }) { item ->
-            when (item) {
-                1 -> SettingsNavigationRow(
-                    stringResource(R.string.usb_menu_tile), Icons.Outlined.Usb, onTile,
-                    summary = stringResource(R.string.usb_menu_tile_summary)
-                )
+        DebuggingOverviewMenu(
+            tileIcon = Icons.Outlined.Usb,
+            actionsSummary = R.string.usb_menu_actions_summary,
+            revertSummary = R.string.usb_menu_revert_summary,
+            revertDelay = state.settings.autoRevertDelaySeconds.takeIf { state.settings.enableAutoRevert && it > 0 },
+            requireUnlock = state.settings.requireUnlock,
+            onTile = onTile,
+            onAdditionalActions = onAdditionalActions,
+            onRevert = onRevert,
+            onShortcuts = onShortcuts,
+            onRequireUnlock = { onAction(UsbSettingsAction.RequireUnlock(it)) }
+        )
+    }
+}
 
-                2 -> SettingsNavigationRow(
-                    stringResource(R.string.usb_menu_actions), Icons.Outlined.Settings, onAdditionalActions,
-                    summary = stringResource(R.string.usb_menu_actions_summary)
-                )
+@Composable
+internal fun DebuggingOverviewMenu(
+    tileIcon: ImageVector,
+    @StringRes actionsSummary: Int,
+    @StringRes revertSummary: Int,
+    revertDelay: Int?,
+    requireUnlock: Boolean,
+    onTile: () -> Unit,
+    onAdditionalActions: () -> Unit,
+    onRevert: () -> Unit,
+    onShortcuts: () -> Unit,
+    onRequireUnlock: (Boolean) -> Unit
+) {
+    SettingsGroup(items = listOf(1, 2, 3, 4, 5), itemKey = { it }) { item ->
+        when (item) {
+            1 -> SettingsNavigationRow(
+                stringResource(R.string.usb_menu_tile), tileIcon, onTile,
+                summary = stringResource(R.string.usb_menu_tile_summary)
+            )
 
-                3 -> SettingsNavigationRow(
-                    stringResource(R.string.usb_menu_revert), Icons.Outlined.Timer, onRevert,
-                    summary = stringResource(R.string.usb_menu_revert_summary),
-                    status = if (state.settings.enableAutoRevert && state.settings.autoRevertDelaySeconds > 0)
-                        pluralStringResource(
-                            R.plurals.usb_delay_seconds,
-                            state.settings.autoRevertDelaySeconds,
-                            state.settings.autoRevertDelaySeconds
-                        )
-                    else stringResource(R.string.off_state)
-                )
+            2 -> SettingsNavigationRow(
+                stringResource(R.string.usb_menu_actions), Icons.Outlined.Settings, onAdditionalActions,
+                summary = stringResource(actionsSummary)
+            )
 
-                4 -> SettingsNavigationRow(
-                    stringResource(R.string.shortcut_settings_title), Icons.AutoMirrored.Outlined.Shortcut,
-                    onShortcuts,
-                    summary = stringResource(R.string.shortcut_menu_summary)
-                )
-                5 -> SettingsSwitchRow(
-                    stringResource(R.string.setting_require_unlock), state.settings.requireUnlock,
-                    { onAction(UsbSettingsAction.RequireUnlock(it)) },
-                    summary = stringResource(R.string.setting_require_unlock_desc), icon = Icons.Outlined.Lock
-                )
-            }
+            3 -> SettingsNavigationRow(
+                stringResource(R.string.usb_menu_revert), Icons.Outlined.Timer, onRevert,
+                summary = stringResource(revertSummary),
+                status = if (revertDelay != null)
+                    pluralStringResource(R.plurals.usb_delay_seconds, revertDelay, revertDelay)
+                else stringResource(R.string.off_state)
+            )
+
+            4 -> SettingsNavigationRow(
+                stringResource(R.string.shortcut_settings_title), Icons.AutoMirrored.Outlined.Shortcut,
+                onShortcuts,
+                summary = stringResource(R.string.shortcut_menu_summary)
+            )
+
+            5 -> SettingsSwitchRow(
+                stringResource(R.string.setting_require_unlock), requireUnlock, onRequireUnlock,
+                summary = stringResource(R.string.setting_require_unlock_desc), icon = Icons.Outlined.Lock
+            )
         }
     }
 }

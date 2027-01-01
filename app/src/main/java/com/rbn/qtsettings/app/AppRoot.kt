@@ -175,8 +175,7 @@ fun AppRoot(
                 WirelessSettingsRoot(wirelessActions, route, onOpen = { destination ->
                     if (destination == AppDestination.ShortcutSettings) navigation.openAreaShortcuts()
                     else navigation.open(destination)
-                }, onOpenAccess = navigation::openPrivilegedAccess, onOpenDeveloperOptions = onOpenAdbSettings,
-                    onRequestShizukuPermission = onRequestShizukuPermission)
+                })
             } else if (route == AppRoute.WifiScan) {
                 val scanThrottle: ScanThrottleViewModel = viewModel(factory = scanThrottleViewModelFactory)
                 ScanThrottleRoot(scanThrottle, onOpenAccess = navigation::openPrivilegedAccess,

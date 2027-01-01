@@ -352,7 +352,8 @@
     <string name="wireless_also_toggle_usb">Also toggle USB debugging</string>
     <string name="wireless_also_toggle_usb_desc">Turn USB debugging on or off along with wireless debugging.</string>
     <string name="wireless_status_unknown">State unknown</string>
-    <string name="wireless_toggle_action">Toggle Wireless Debugging</string>
+    <string name="wireless_status_on">Wireless debugging is on</string>
+    <string name="wireless_status_off">Wireless debugging is off</string>
     <string name="shortcut_wireless_on">Wireless debug on</string>
     <string name="shortcut_wireless_on_long">Enable wireless debugging</string>
     <string name="shortcut_wireless_off">Wireless debug off</string>
@@ -457,7 +458,7 @@
     <string name="about_unknown">Unknown</string>
     <string name="about_dns_details">Use the tile to turn Private DNS off, set it to Auto or choose a provider such as AdGuard, Cloudflare or Quad9. You can add your own hostnames, choose which settings the tile switches between and apply a setting directly.</string>
     <string name="about_usb_details">Grant WRITE_SECURE_SETTINGS during setup to turn USB debugging on or off. The USB tile can also switch Developer Options and wireless debugging along with USB debugging.</string>
-    <string name="about_wireless_details">Use a separate tile to switch wireless debugging. Set up Root or Shizuku on the tile page and keep access available each time it switches. Requires Android 11 or newer.</string>
+    <string name="about_wireless_details">Use a separate tile to switch wireless debugging. Set up Root or Shizuku in Permission Setup and keep access available each time it switches. Requires Android 11 or newer.</string>
     <string name="about_automation_details">Choose DNS settings for Wi-Fi and mobile data, and decide what happens when a VPN connects. Wi-Fi rules can match a network name and, optionally, an access point address (BSSID). Background detection needs the relevant permissions and a running service. Notifications depend on your Android version.</string>
     <string name="about_safety_title">Temporary changes &amp; device unlock</string>
     <string name="about_safety_details">Restore the previous Private DNS, USB debugging or wireless debugging setting after a delay. You can also require device unlock before a tile changes its setting.</string>
@@ -542,7 +543,7 @@
     <string name="onboarding_highlight_shortcuts_title">Shortcuts</string>
     <string name="onboarding_highlight_shortcuts">Every action is an app shortcut too, for launchers and automation apps.</string>
     <string name="onboarding_permission_title">One permission first</string>
-    <string name="onboarding_permission_subtitle">Grant WRITE_SECURE_SETTINGS once for Private DNS and USB Debugging. Set up Root or Shizuku on the tile page for Wireless Debugging or Wi-Fi scan throttling.</string>
+    <string name="onboarding_permission_subtitle">Grant WRITE_SECURE_SETTINGS once for Private DNS and USB Debugging. Set up Root or Shizuku in Permission Setup for Wireless Debugging or Wi-Fi scan throttling.</string>
     <string name="onboarding_methods_title">Choose a setup method</string>
     <string name="onboarding_method_adb">Works on every device with a computer and a USB cable.</string>
     <string name="onboarding_method_shizuku_ready">Shizuku is running. Grant the permission in two taps.</string>
@@ -553,9 +554,9 @@
     <string name="onboarding_grant_root_subtitle">Your root manager runs the command and may ask you to confirm.</string>
     <string name="onboarding_adb_verify">The app checks the permission while you complete the steps on your computer. It continues automatically once permission is granted.</string>
     <string name="onboarding_done_title">Ready</string>
-    <string name="onboarding_done_subtitle">Private DNS and USB Debugging are ready. Set up Root or Shizuku on the tile page for Wireless Debugging or Wi-Fi scan throttling.</string>
+    <string name="onboarding_done_subtitle">Private DNS and USB Debugging are ready. Set up Root or Shizuku in Permission Setup for Wireless Debugging or Wi-Fi scan throttling.</string>
     <string name="onboarding_pending_title">Permission not granted yet</string>
-    <string name="onboarding_pending_subtitle">Private DNS and USB Debugging need WRITE_SECURE_SETTINGS. Set up Root or Shizuku on the tile page for Wireless Debugging or Wi-Fi scan throttling.</string>
+    <string name="onboarding_pending_subtitle">Private DNS and USB Debugging need WRITE_SECURE_SETTINGS. Set up Root or Shizuku in Permission Setup for Wireless Debugging or Wi-Fi scan throttling.</string>
     <string name="onboarding_pending_hint">You can continue setup under Help &amp; info.</string>
     <string name="onboarding_add_tile_title">Add the tiles</string>
     <string name="onboarding_add_tile_summary">Pull down the Quick Settings panel, open its edit mode and drag the tiles you want into the panel.</string>
