@@ -38,7 +38,7 @@ class DebuggingSettingsReaderTest {
 
         assertFalse(PermissionUtils.hasWriteSecureSettingsPermission(application))
         assertTrue(PermissionUtils.isDeveloperOptionsEnabled(application))
-        assertTrue(AndroidUsbSystemGateway(application).read().active)
+        assertTrue(AndroidUsbSystemGateway(application).read().usb)
         assertEquals(setOf(Constants.ADB_ENABLED, Constants.DEVELOPMENT_SETTINGS_ENABLED),
             provider.requestedKeys.toSet())
     }
@@ -49,7 +49,7 @@ class DebuggingSettingsReaderTest {
         provider.failure = UnsupportedOperationException()
 
         assertTrue(PermissionUtils.isDeveloperOptionsEnabled(application))
-        assertTrue(AndroidUsbSystemGateway(application).read().active)
+        assertTrue(AndroidUsbSystemGateway(application).read().usb)
         assertTrue(provider.requestedKeys.isEmpty())
     }
 

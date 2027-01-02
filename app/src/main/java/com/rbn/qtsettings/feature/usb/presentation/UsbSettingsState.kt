@@ -10,7 +10,7 @@ data class UsbSettingsState(
     val withoutDevOptionsUnsupported: Boolean = false,
     val showEnableDevOptionsSuggestion: Boolean = false
 ) {
-    val isUsbActive: Boolean get() = system.isActive(settings)
+    val isUsbActive: Boolean get() = system.usb
     val isConfigurationEnabled: Boolean
         get() = system.developerOptions || settings.alsoHideDevOptions || settings.allowWithoutDevOptions
 }
