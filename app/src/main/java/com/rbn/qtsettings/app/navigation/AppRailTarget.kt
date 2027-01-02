@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.rbn.qtsettings.R
+import com.rbn.qtsettings.core.designsystem.KeepScreenOnIcon
 
 /** Chrome metadata only; stable route identities remain in AppRoute. */
 enum class AppRailGroup(@param:StringRes val title: Int) {
@@ -28,6 +29,7 @@ enum class AppRailTarget(
     Dns(AppRailGroup.Tiles, R.string.tab_title_dns, R.string.navigation_dns_short, Icons.Default.Dns, AppArea.Dns),
     Usb(AppRailGroup.Tiles, R.string.tab_title_usb, R.string.navigation_usb_short, Icons.Default.Usb, AppArea.Usb),
     WifiScan(AppRailGroup.Tiles, R.string.wifi_scan_title, R.string.wifi_scan_short_title, Icons.Default.Wifi, AppArea.WifiScan),
+    KeepScreenOn(AppRailGroup.Tiles, R.string.keep_screen_on_title, R.string.keep_screen_on_title, KeepScreenOnIcon, AppArea.KeepScreenOn),
     Shortcuts(AppRailGroup.App, R.string.shortcut_settings_title, R.string.navigation_shortcuts_short,
         Icons.Default.AppShortcut, destination = AppDestination.ShortcutSettings),
     Settings(AppRailGroup.App, R.string.menu_settings, R.string.menu_settings,
@@ -48,10 +50,12 @@ enum class AppRailTarget(
             AppDestination.DnsProviders, AppDestination.DnsAutomation, AppDestination.DnsWifiTarget,
             AppDestination.DnsMobileTarget, AppDestination.WifiRules, AppDestination.WifiRule, AppDestination.DnsRevert -> Dns
             AppDestination.UsbTile, AppDestination.UsbActions, AppDestination.UsbRevert -> Usb
+            AppDestination.KeepScreenOnTimeouts, AppDestination.KeepScreenOnEnding -> KeepScreenOn
             AppDestination.TileSettings -> when (area) {
                 AppArea.Dns -> Dns
                 AppArea.Usb -> Usb
                 AppArea.WifiScan -> WifiScan
+                AppArea.KeepScreenOn -> KeepScreenOn
             }
         }
     }

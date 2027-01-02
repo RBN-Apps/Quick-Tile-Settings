@@ -5,6 +5,9 @@ import android.net.Uri
 import com.google.gson.JsonParser
 import com.rbn.qtsettings.feature.automation.data.AutomationSettingsStore
 import com.rbn.qtsettings.feature.dns.data.DnsSettingsStore
+import com.rbn.qtsettings.feature.keepscreenon.data.KeepScreenOnSettingsStore
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnSettings
 import com.rbn.qtsettings.feature.settings.data.AppSettingsStore
 import com.rbn.qtsettings.feature.settings.data.SettingsBackupStore
 import com.rbn.qtsettings.feature.shortcuts.ShortcutSettingsStoreTest.RecordingPublisher
@@ -27,8 +30,65 @@ class SettingsBackupStoreTest {
     private val dns = DnsSettingsStore(preferences)
     private val usb = UsbSettingsStore(preferences)
     private val automation = AutomationSettingsStore(preferences)
-    private val shortcuts = ShortcutSettingsStore(preferences, dns.dnsHostnames, publisher)
-    private val backup = SettingsBackupStore(preferences, dns, usb, automation, shortcuts)
+    private val keepScreenOn = KeepScreenOnSettingsStore(preferences)
+    private val shortcuts = ShortcutSettingsStore(preferences, dns.dnsHostnames, publisher) {
+        keepScreenOn.state.value.timeouts.map { it.duration }
+    }
+    private val backup = SettingsBackupStore(preferences, dns, usb, automation, shortcuts, keepScreenOn)
+    // Same wiring as AppStores: timeout shortcuts follow the kept timeouts.
+    init { keepScreenOn.onTimeoutsChanged = shortcuts::reconcileProviders }
+
+    @Test fun keepScreenOnTimeouts_travelWithTheBackup() {
+        val custom = KeepScreenOnSettings().withTimeout(45).withoutTimeout(KeepScreenOnDuration.Minutes(10))
+            .withInCycle(KeepScreenOnDuration.Unlimited, false).copy(turnOffOnLock = false, requireUnlock = true)
+        keepScreenOn.write(custom)
+        val json = backup.exportSettingsBackupJson()
+        val exported = JsonParser.parseString(json).asJsonObject.getAsJsonObject("keep_screen_on")
+        assertFalse(exported.get("turnOffOnLock").asBoolean)
+        assertTrue(exported.get("requireUnlock").asBoolean)
+        assertEquals("[" +
+            "{\"minutes\":5,\"inCycle\":true},{\"minutes\":30,\"inCycle\":true},{\"minutes\":45,\"inCycle\":true}," +
+            "{\"minutes\":60,\"inCycle\":true},{\"minutes\":0,\"inCycle\":false}]", exported.get("timeouts").toString())
+        keepScreenOn.write(KeepScreenOnSettings())
+        backup.restoreSettingsBackupJson(json)
+        assertEquals(custom, keepScreenOn.state.value)
+        assertEquals(custom, KeepScreenOnSettingsStore(preferences).read())
+    }
+
+    @Test fun manualOrderAndTimeoutShortcuts_travelWithTheBackup() {
+        val manual = KeepScreenOnSettings().withManualOrder(true).withTimeout(45)
+            .withOrder(listOf(KeepScreenOnDuration.Unlimited, KeepScreenOnDuration.Minutes(60), KeepScreenOnDuration.Minutes(5),
+                KeepScreenOnDuration.Minutes(10), KeepScreenOnDuration.Minutes(30), KeepScreenOnDuration.Minutes(45)))!!
+        keepScreenOn.write(manual)
+        val timeoutShortcut = ShortcutCatalog.getShortcutIdForKeepScreenOnTimeout(KeepScreenOnDuration.Minutes(45))
+        assertTrue(shortcuts.setShortcutExposureEnabled(timeoutShortcut, true))
+        val json = backup.exportSettingsBackupJson()
+
+        keepScreenOn.write(KeepScreenOnSettings())
+        assertFalse("The 45 min action leaves with its timeout", timeoutShortcut in shortcuts.state.value.enabledIds)
+        backup.restoreSettingsBackupJson(json)
+        assertEquals(manual, keepScreenOn.state.value)
+        assertTrue(timeoutShortcut in shortcuts.state.value.enabledIds)
+    }
+
+    @Test fun backupWithoutKeepScreenOn_keepsTheCurrentTimeouts_andBadEntriesAreDropped() {
+        val custom = KeepScreenOnSettings().withTimeout(2)
+        keepScreenOn.write(custom)
+        val json = JsonParser.parseString(backup.exportSettingsBackupJson()).asJsonObject
+        // A backup made before the Keep screen on tile existed.
+        json.remove("keep_screen_on")
+        backup.restoreSettingsBackupJson(json.toString())
+        assertEquals(custom, keepScreenOn.state.value)
+
+        json.add("keep_screen_on", JsonParser.parseString("{\"timeouts\":[{\"minutes\":-1},null,{\"minutes\":99999}," +
+            "{\"minutes\":15,\"inCycle\":false},{\"minutes\":15}]}"))
+        backup.restoreSettingsBackupJson(json.toString())
+        assertEquals(listOf(KeepScreenOnDuration.Minutes(15), KeepScreenOnDuration.Unlimited),
+            keepScreenOn.state.value.timeouts.map { it.duration })
+        assertFalse(keepScreenOn.state.value.timeouts.first().inCycle)
+        assertTrue(keepScreenOn.state.value.turnOffOnLock)
+        assertFalse(keepScreenOn.state.value.requireUnlock)
+    }
 
     @Test fun portableRestore_doesNotCompleteOrRestartTheLocalOnboarding() {
         val app = AppSettingsStore(preferences)

@@ -4,6 +4,8 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.rbn.qtsettings.data.DnsHostnameEntry
 import com.rbn.qtsettings.data.ShortcutSettingsBackup
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
+import com.rbn.qtsettings.feature.keepscreenon.domain.keepScreenOnDurationOf
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutConfiguration
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutPublisher
@@ -16,7 +18,9 @@ import kotlinx.coroutines.flow.asStateFlow
 class ShortcutSettingsStore(
     private val sharedPreferences: SharedPreferences,
     private val providers: StateFlow<List<DnsHostnameEntry>>,
-    private val publisher: ShortcutPublisher
+    private val publisher: ShortcutPublisher,
+    /** The kept Keep screen on timeouts in list order; each one is a shortcut action of its own. */
+    private val keepScreenOnTimeouts: () -> List<KeepScreenOnDuration> = { ShortcutCatalog.defaultKeepScreenOnTimeouts }
 ) : ShortcutSettings {
     private val wifiScanSupported = publisher.wifiScanSupported
     private val _state = MutableStateFlow(ShortcutConfiguration(wifiScanSupported = wifiScanSupported))
@@ -189,7 +193,8 @@ class ShortcutSettingsStore(
         val preferredOrder = ShortcutCatalog.getOrderedShortcutIds(
             hostnames = providers.value,
             favoriteShortcutIds = _favoriteShortcutIds.value,
-            wifiScanSupported = wifiScanSupported
+            wifiScanSupported = wifiScanSupported,
+            keepScreenOnTimeouts = keepScreenOnTimeouts()
         )
         return preferredOrder
             .filter { shortcutIds.contains(it) }
@@ -198,7 +203,8 @@ class ShortcutSettingsStore(
     }
 
     private fun normalizeFavoriteIds(shortcutIds: Set<String>): Set<String> {
-        val preferredOrder = ShortcutCatalog.getOrderedShortcutIds(providers.value, wifiScanSupported = wifiScanSupported)
+        val preferredOrder = ShortcutCatalog.getOrderedShortcutIds(providers.value,
+            wifiScanSupported = wifiScanSupported, keepScreenOnTimeouts = keepScreenOnTimeouts())
         val enabledIds = _enabledShortcutIds.value
         return preferredOrder
             .filter { shortcutIds.contains(it) && enabledIds.contains(it) }
@@ -210,6 +216,7 @@ class ShortcutSettingsStore(
         publishState()
         publisher.publish(
             dnsHostnames = providers.value,
+            keepScreenOnTimeouts = keepScreenOnTimeouts(),
             enabledShortcutIds = _enabledShortcutIds.value,
             favoriteShortcutIds = _favoriteShortcutIds.value
         )
@@ -234,8 +241,18 @@ class ShortcutSettingsStore(
         return entry.takeIf { canExecuteShortcutId(shortcutId) }
     }
 
+    /**
+     * The kept timeout a Keep screen on shortcut names by its minutes (0 for unlimited), if that shortcut
+     * may run. Null for a timeout the user has since removed.
+     */
+    fun resolveKeepScreenOnShortcutTimeout(minutes: Int): KeepScreenOnDuration? {
+        val duration = keepScreenOnDurationOf(minutes)?.takeIf { it in keepScreenOnTimeouts() } ?: return null
+        return duration.takeIf { canExecuteShortcutId(ShortcutCatalog.getShortcutIdForKeepScreenOnTimeout(it)) }
+    }
+
     /** Every gate (exposure, favorites, execution) only knows the actions this device can run. */
-    private fun availableShortcutIds() = ShortcutCatalog.getAvailableShortcutIds(providers.value, wifiScanSupported)
+    private fun availableShortcutIds() =
+        ShortcutCatalog.getAvailableShortcutIds(providers.value, wifiScanSupported, keepScreenOnTimeouts())
 
     private fun saveEnabledShortcutIdsInternal() {
         sharedPreferences.edit { putStringSet(KEY_ENABLED_SHORTCUT_IDS, _enabledShortcutIds.value) }

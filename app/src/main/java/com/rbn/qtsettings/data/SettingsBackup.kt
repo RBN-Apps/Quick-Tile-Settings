@@ -16,6 +16,9 @@ data class SettingsBackup(
     val usb: UsbSettingsBackup? = null,
     @field:SerializedName("shortcuts")
     val shortcuts: ShortcutSettingsBackup? = null,
+    /** Missing in backups made before the Keep screen on tile; restoring those keeps the current timeouts. */
+    @field:SerializedName("keep_screen_on")
+    val keepScreenOn: KeepScreenOnSettingsBackup? = null,
     @field:SerializedName("features")
     val features: Map<String, JsonObject> = emptyMap()
 ) {
@@ -89,4 +92,24 @@ data class ShortcutSettingsBackup(
     val favoriteShortcutIds: Set<String> = emptySet(),
     @field:SerializedName("allowPinnedShortcutsWhenDisabled")
     val allowPinnedShortcutsWhenDisabled: Boolean = false
+)
+
+data class KeepScreenOnSettingsBackup(
+    @field:SerializedName("timeouts")
+    val timeouts: List<KeepScreenOnTimeoutBackup?> = emptyList(),
+    @field:SerializedName("turnOffOnLock")
+    val turnOffOnLock: Boolean = true,
+    @field:SerializedName("requireUnlock")
+    val requireUnlock: Boolean = false,
+    /** False keeps the timeouts sorted by length; true keeps the listed order. */
+    @field:SerializedName("manualOrder")
+    val manualOrder: Boolean = false
+)
+
+/** `minutes` 0 stands for unlimited, as in the stored setting. */
+data class KeepScreenOnTimeoutBackup(
+    @field:SerializedName("minutes")
+    val minutes: Int = 0,
+    @field:SerializedName("inCycle")
+    val inCycle: Boolean = true
 )

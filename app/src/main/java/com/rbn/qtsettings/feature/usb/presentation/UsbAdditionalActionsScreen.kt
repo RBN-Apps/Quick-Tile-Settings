@@ -1,27 +1,16 @@
 package com.rbn.qtsettings.feature.usb.presentation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.rbn.qtsettings.R
 import com.rbn.qtsettings.core.designsystem.SettingsGroup
+import com.rbn.qtsettings.core.designsystem.SettingsPage
 import com.rbn.qtsettings.core.designsystem.SettingsSwitchRow
 import com.rbn.qtsettings.core.designsystem.SettingsWarningCard
-import com.rbn.qtsettings.core.designsystem.theme.AppSpacing
 
 @Composable
 fun UsbAdditionalActionsScreen(state: UsbSettingsState, onAction: (UsbSettingsAction) -> Unit) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.sectionGap)
-    ) {
-        UsbAdditionalActionsContent(state, onAction)
-    }
+    SettingsPage { UsbAdditionalActionsContent(state, onAction) }
 }
 
 @Composable

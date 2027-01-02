@@ -77,6 +77,8 @@ class AppNavigation internal constructor(
             AppDestination.UsbTile -> if (area == AppArea.Usb) AppRoute.UsbTile else return
             AppDestination.UsbActions -> if (area == AppArea.Usb) AppRoute.UsbActions else return
             AppDestination.UsbRevert -> if (area == AppArea.Usb) AppRoute.UsbRevert else return
+            AppDestination.KeepScreenOnTimeouts -> if (area == AppArea.KeepScreenOn) AppRoute.KeepScreenOnTimeouts else return
+            AppDestination.KeepScreenOnEnding -> if (area == AppArea.KeepScreenOn) AppRoute.KeepScreenOnEnding else return
             AppDestination.PrivilegedAccess -> AppRoute.PrivilegedAccess()
         }
         val targetStack = if (route is AppRoute.Shortcuts || route is AppRoute.Settings ||
@@ -149,6 +151,10 @@ fun rememberAppNavigation(initialArea: AppArea = AppArea.Dns): AppNavigation {
     val dns = rememberNavBackStack(AppNavigationSavedState, AppRoute.Dns)
     val usb = rememberNavBackStack(AppNavigationSavedState, AppRoute.Usb)
     val wifiScan = rememberNavBackStack(AppNavigationSavedState, AppRoute.WifiScan)
+    val keepScreenOn = rememberNavBackStack(AppNavigationSavedState, AppRoute.KeepScreenOn)
     val global = rememberNavBackStack(AppNavigationSavedState)
-    return remember { AppNavigation(selectedArea, mapOf(AppArea.Dns to dns, AppArea.Usb to usb, AppArea.WifiScan to wifiScan), global) }
+    return remember {
+        AppNavigation(selectedArea, mapOf(AppArea.Dns to dns, AppArea.Usb to usb, AppArea.WifiScan to wifiScan,
+            AppArea.KeepScreenOn to keepScreenOn), global)
+    }
 }

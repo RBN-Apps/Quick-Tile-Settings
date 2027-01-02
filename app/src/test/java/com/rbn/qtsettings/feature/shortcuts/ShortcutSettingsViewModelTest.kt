@@ -60,7 +60,7 @@ class ShortcutSettingsViewModelTest {
         val supported = ShortcutSettingsViewModel(FakeSettings(), MutableStateFlow(emptyList()), SavedStateHandle())
         val owners = ViewModelStore().apply { put("unsupported", unsupported); put("supported", supported) }
         try {
-            assertEquals(listOf(ShortcutSection.Dns, ShortcutSection.Usb), unsupported.state.value.sections)
+            assertEquals(listOf(ShortcutSection.Dns, ShortcutSection.Usb, ShortcutSection.KeepScreenOn), unsupported.state.value.sections)
             assertTrue(unsupported.state.value.wifiScanItems.isEmpty())
             assertEquals(ShortcutSection.entries, supported.state.value.sections)
             assertEquals(2, supported.state.value.wifiScanItems.size)

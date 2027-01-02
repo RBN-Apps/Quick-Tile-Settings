@@ -7,6 +7,9 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.rbn.qtsettings.data.DnsHostnameEntry
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnResult
+import com.rbn.qtsettings.feature.keepscreenon.presentation.label
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutExecutionPolicy
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutGate
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutRequest
@@ -22,12 +25,17 @@ import com.rbn.qtsettings.utils.Constants.ACTION_DNS_CLOUDFLARE
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_CUSTOM
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_QUAD9
+import com.rbn.qtsettings.utils.Constants.ACTION_KEEP_SCREEN_ON_NEXT
+import com.rbn.qtsettings.utils.Constants.ACTION_KEEP_SCREEN_ON_OFF
+import com.rbn.qtsettings.utils.Constants.ACTION_KEEP_SCREEN_ON_START
 import com.rbn.qtsettings.utils.Constants.ACTION_USB_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_USB_ON
 import com.rbn.qtsettings.utils.Constants.ACTION_WIFI_SCAN_THROTTLE_ON
 import com.rbn.qtsettings.utils.Constants.DNS_MODE_AUTO
 import com.rbn.qtsettings.utils.Constants.DNS_MODE_OFF
 import com.rbn.qtsettings.utils.Constants.EXTRA_DNS_ENTRY_ID
+import com.rbn.qtsettings.utils.Constants.EXTRA_FROM_TILE
+import com.rbn.qtsettings.utils.Constants.EXTRA_KEEP_SCREEN_ON_MINUTES
 import kotlinx.coroutines.launch
 
 /**
@@ -49,14 +57,26 @@ class ShortcutActionActivity : ComponentActivity() {
         val customEntry = if (request.action == ACTION_DNS_CUSTOM) {
             container.shortcutSettingsStore.resolveCustomDnsShortcutEntry(intent?.getStringExtra(EXTRA_DNS_ENTRY_ID))
         } else null
+        // A timeout shortcut names its timeout; one the user has since removed resolves to null.
+        val keepScreenOnTimeout = if (request.action == ACTION_KEEP_SCREEN_ON_START) {
+            container.shortcutSettingsStore.resolveKeepScreenOnShortcutTimeout(intent.getIntExtra(EXTRA_KEEP_SCREEN_ON_MINUTES, -1))
+        } else null
 
+        // The Keep screen on tile hands over its locked taps: they are not launcher shortcuts, so the
+        // shortcut exposure setting does not apply to them.
+        val fromTile = request.action == ACTION_KEEP_SCREEN_ON_NEXT && intent.getBooleanExtra(EXTRA_FROM_TILE, false)
         val keyguard = getSystemService(KeyguardManager::class.java)
         val gate = ShortcutExecutionPolicy.gate(
             supported = request.tile != ShortcutTile.WifiScan || TileAvailability.wifiScan(this),
-            // Wi-Fi scan throttling runs through Root or Shizuku, which it checks when it runs.
-            permitted = request.tile == ShortcutTile.WifiScan || PermissionUtils.hasWriteSecureSettingsPermission(this),
-            allowed = request.shortcutId?.let(container.shortcutSettingsStore::canExecuteShortcutId) ?: (customEntry != null),
-            requireUnlock = requiresUnlock(request.tile),
+            // Wi-Fi scan throttling runs through Root or Shizuku, which it checks when it runs;
+            // keeping the screen on needs no permission at all.
+            permitted = request.tile == ShortcutTile.WifiScan || request.tile == ShortcutTile.KeepScreenOn ||
+                PermissionUtils.hasWriteSecureSettingsPermission(this),
+            allowed = fromTile || request.shortcutId?.let(container.shortcutSettingsStore::canExecuteShortcutId)
+                ?: (customEntry != null || keepScreenOnTimeout != null),
+            // SystemUI unlocks before it starts this activity from a tile, since the activity is not
+            // shown over the keyguard. A second request right then would never call back.
+            requireUnlock = !fromTile && requiresUnlock(request.tile),
             locked = keyguard?.isKeyguardLocked == true
         )
         when (gate) {
@@ -74,8 +94,8 @@ class ShortcutActionActivity : ComponentActivity() {
                     else R.string.shortcut_toast_action_disabled, Toast.LENGTH_LONG)
                 finish()
             }
-            ShortcutGate.NeedsUnlock -> requestUnlock(checkNotNull(keyguard)) { run(request, customEntry) }
-            ShortcutGate.Run -> run(request, customEntry)
+            ShortcutGate.NeedsUnlock -> requestUnlock(checkNotNull(keyguard)) { run(request, customEntry, keepScreenOnTimeout) }
+            ShortcutGate.Run -> run(request, customEntry, keepScreenOnTimeout)
         }
     }
 
@@ -83,6 +103,7 @@ class ShortcutActionActivity : ComponentActivity() {
         ShortcutTile.Dns -> container.dnsSettingsStore.read().requireUnlock
         ShortcutTile.Usb -> container.usbSettingsStore.read().requireUnlock
         ShortcutTile.WifiScan -> container.scanThrottleActions.state.value.requireUnlock
+        ShortcutTile.KeepScreenOn -> container.stores.keepScreenOn.read().requireUnlock
     }
 
     /** Same prompt as the Quick Actions dialog; cancelling it runs nothing. */
@@ -96,7 +117,7 @@ class ShortcutActionActivity : ComponentActivity() {
         })
     }
 
-    private fun run(request: ShortcutRequest, customEntry: DnsHostnameEntry?) {
+    private fun run(request: ShortcutRequest, customEntry: DnsHostnameEntry?, keepScreenOnTimeout: KeepScreenOnDuration?) {
         if (request.tile == ShortcutTile.WifiScan) {
             // Root or Shizuku answers asynchronously; the transparent activity stays until it has.
             lifecycleScope.launch {
@@ -105,6 +126,11 @@ class ShortcutActionActivity : ComponentActivity() {
                         enabled = request.action == ACTION_WIFI_SCAN_THROTTLE_ON)
                 } finally { finish() }
             }
+            return
+        }
+        if (request.tile == ShortcutTile.KeepScreenOn) {
+            // This activity is in the foreground, so Android lets the keeper service start.
+            try { runKeepScreenOn(request.action, keepScreenOnTimeout) } finally { finish() }
             return
         }
         try {
@@ -122,6 +148,27 @@ class ShortcutActionActivity : ComponentActivity() {
             }
         } finally {
             finish()
+        }
+    }
+
+    private fun runKeepScreenOn(action: String, timeout: KeepScreenOnDuration?) {
+        val controller = container.keepScreenOn
+        val result = when (action) {
+            ACTION_KEEP_SCREEN_ON_NEXT -> controller.cycle()
+            ACTION_KEEP_SCREEN_ON_START -> controller.start(checkNotNull(timeout))
+            ACTION_KEEP_SCREEN_ON_OFF -> {
+                controller.stop()
+                KeepScreenOnResult.Stopped
+            }
+            else -> return
+        }
+        when (result) {
+            KeepScreenOnResult.Started -> controller.state.value.active?.let {
+                Toast.makeText(this, getString(R.string.keep_screen_on_toast_on, it.label(resources)), Toast.LENGTH_SHORT).show()
+            }
+            KeepScreenOnResult.Stopped -> toast(R.string.keep_screen_on_toast_off)
+            KeepScreenOnResult.NoTimeouts -> toast(R.string.keep_screen_on_no_timeouts, Toast.LENGTH_LONG)
+            KeepScreenOnResult.StartRefused -> toast(R.string.keep_screen_on_start_refused, Toast.LENGTH_LONG)
         }
     }
 

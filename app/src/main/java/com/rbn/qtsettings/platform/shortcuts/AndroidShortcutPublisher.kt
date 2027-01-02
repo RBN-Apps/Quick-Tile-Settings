@@ -10,6 +10,9 @@ import android.util.Log
 import com.rbn.qtsettings.R
 import com.rbn.qtsettings.ShortcutActionActivity
 import com.rbn.qtsettings.data.DnsHostnameEntry
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
+import com.rbn.qtsettings.feature.keepscreenon.domain.key
+import com.rbn.qtsettings.feature.keepscreenon.presentation.label
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutPublisher
 import com.rbn.qtsettings.platform.tiles.TileAvailability
@@ -19,11 +22,14 @@ import com.rbn.qtsettings.utils.Constants.ACTION_DNS_CLOUDFLARE
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_CUSTOM
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_DNS_QUAD9
+import com.rbn.qtsettings.utils.Constants.ACTION_KEEP_SCREEN_ON_OFF
+import com.rbn.qtsettings.utils.Constants.ACTION_KEEP_SCREEN_ON_START
 import com.rbn.qtsettings.utils.Constants.ACTION_USB_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_USB_ON
 import com.rbn.qtsettings.utils.Constants.ACTION_WIFI_SCAN_THROTTLE_OFF
 import com.rbn.qtsettings.utils.Constants.ACTION_WIFI_SCAN_THROTTLE_ON
 import com.rbn.qtsettings.utils.Constants.EXTRA_DNS_ENTRY_ID
+import com.rbn.qtsettings.utils.Constants.EXTRA_KEEP_SCREEN_ON_MINUTES
 
 class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
     private val context = context.applicationContext
@@ -91,6 +97,13 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
             iconRes = R.drawable.ic_shortcut_wifi_scan_off,
             shortLabelRes = R.string.shortcut_wifi_scan_off_short,
             longLabelRes = R.string.shortcut_wifi_scan_off_long
+        ),
+        BuiltInShortcutDefinition(
+            id = ShortcutCatalog.SHORTCUT_ID_KEEP_SCREEN_ON_OFF,
+            action = ACTION_KEEP_SCREEN_ON_OFF,
+            iconRes = R.drawable.ic_shortcut_keep_screen_on_stop,
+            shortLabelRes = R.string.shortcut_keep_screen_on_off_short,
+            longLabelRes = R.string.shortcut_keep_screen_on_off_long
         )
     )
 
@@ -104,12 +117,15 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
 
     override fun publish(
         dnsHostnames: List<DnsHostnameEntry>,
+        keepScreenOnTimeouts: List<KeepScreenOnDuration>,
         enabledShortcutIds: Set<String>,
         favoriteShortcutIds: Set<String>
     ) {
         val shortcutManager = context.getSystemService(ShortcutManager::class.java) ?: return
         if (!wifiScanSupported) disableUnsupportedPinnedShortcuts(shortcutManager)
-        val availableShortcutIds = ShortcutCatalog.getAvailableShortcutIds(dnsHostnames, wifiScanSupported)
+        disableRemovedKeepScreenOnShortcuts(shortcutManager, keepScreenOnTimeouts)
+        val availableShortcutIds =
+            ShortcutCatalog.getAvailableShortcutIds(dnsHostnames, wifiScanSupported, keepScreenOnTimeouts)
         val effectiveEnabledIds = enabledShortcutIds.intersect(availableShortcutIds)
         val effectiveFavoriteIds = favoriteShortcutIds.intersect(availableShortcutIds)
         val builtInShortcutsById = builtInShortcutDefinitions
@@ -120,15 +136,20 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
             .filter { !it.isPredefined }
             .filter { effectiveEnabledIds.contains(ShortcutCatalog.getShortcutIdForDnsEntry(it)) }
             .associateBy { ShortcutCatalog.getShortcutIdForDnsEntry(it) }
+        val keepScreenOnShortcutsById = keepScreenOnTimeouts
+            .associateBy(ShortcutCatalog::getShortcutIdForKeepScreenOnTimeout)
+            .filterKeys(effectiveEnabledIds::contains)
 
         val orderedEnabledShortcutIds = ShortcutCatalog.getOrderedShortcutIds(
             hostnames = dnsHostnames,
             favoriteShortcutIds = effectiveFavoriteIds,
-            wifiScanSupported = wifiScanSupported
+            wifiScanSupported = wifiScanSupported,
+            keepScreenOnTimeouts = keepScreenOnTimeouts
         )
             .filter { shortcutId ->
                 builtInShortcutsById.containsKey(shortcutId) ||
-                        customShortcutsById.containsKey(shortcutId)
+                        customShortcutsById.containsKey(shortcutId) ||
+                        keepScreenOnShortcutsById.containsKey(shortcutId)
             }
             .take(shortcutManager.maxShortcutCountPerActivity)
 
@@ -145,6 +166,8 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
                         })
                         .setRank(rank)
                         .build()
+                } else if (shortcutId in keepScreenOnShortcutsById) {
+                    keepScreenOnShortcut(shortcutId, keepScreenOnShortcutsById.getValue(shortcutId), rank)
                 } else {
                     val entry = customShortcutsById[shortcutId] ?: return@mapIndexedNotNull null
                     ShortcutInfo.Builder(context, shortcutId)
@@ -192,6 +215,47 @@ class AndroidShortcutPublisher(context: Context) : ShortcutPublisher {
                     fallbackError
                 )
             }
+        }
+    }
+
+    /** The same labels the tile's long-press dialog shows for these timeouts. */
+    private fun keepScreenOnShortcut(id: String, duration: KeepScreenOnDuration, rank: Int): ShortcutInfo {
+        val label = duration.label(context.resources)
+        return ShortcutInfo.Builder(context, id)
+            .setShortLabel(context.getString(R.string.shortcut_keep_screen_on_timeout_short, label))
+            .setLongLabel(
+                if (duration == KeepScreenOnDuration.Unlimited) context.getString(R.string.shortcut_keep_screen_on_unlimited_long)
+                else context.getString(R.string.keep_screen_on_quick_action_timed, label)
+            )
+            .setIcon(Icon.createWithResource(context, R.drawable.ic_shortcut_keep_screen_on_start))
+            .setIntent(Intent(context, ShortcutActionActivity::class.java).apply {
+                action = ACTION_KEEP_SCREEN_ON_START
+                putExtra(EXTRA_KEEP_SCREEN_ON_MINUTES, duration.key)
+            })
+            .setRank(rank)
+            .build()
+    }
+
+    /**
+     * A pinned shortcut for a timeout the user has since deleted would otherwise only answer with
+     * a toast. Greying it out says so up front; re-adding the timeout enables it again.
+     */
+    private fun disableRemovedKeepScreenOnShortcuts(shortcutManager: ShortcutManager, keepScreenOnTimeouts: List<KeepScreenOnDuration>) {
+        val keptIds = ShortcutCatalog.getKeepScreenOnShortcutIds(keepScreenOnTimeouts).toSet()
+        try {
+            val pinned = shortcutManager.pinnedShortcuts.map { it.id }
+            val removed = pinned.filter {
+                it.startsWith(ShortcutCatalog.KEEP_SCREEN_ON_TIMEOUT_SHORTCUT_PREFIX) && it !in keptIds
+            }
+            val restored = pinned.filter {
+                it.startsWith(ShortcutCatalog.KEEP_SCREEN_ON_TIMEOUT_SHORTCUT_PREFIX) && it in keptIds
+            }
+            if (removed.isNotEmpty()) {
+                shortcutManager.disableShortcuts(removed, context.getString(R.string.shortcut_keep_screen_on_timeout_removed))
+            }
+            if (restored.isNotEmpty()) shortcutManager.enableShortcuts(restored)
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "Unable to update pinned Keep screen on shortcuts while the user is locked.", e)
         }
     }
 

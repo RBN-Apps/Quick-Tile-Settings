@@ -1,29 +1,19 @@
 package com.rbn.qtsettings.feature.usb.presentation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Shortcut
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.HighlightOff
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Usb
+import androidx.compose.material.icons.outlined.ToggleOn
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.rbn.qtsettings.R
-import com.rbn.qtsettings.core.designsystem.SettingsGroup
-import com.rbn.qtsettings.core.designsystem.SettingsNavigationRow
-import com.rbn.qtsettings.core.designsystem.SettingsStatusRow
-import com.rbn.qtsettings.core.designsystem.SettingsSwitchRow
 import com.rbn.qtsettings.core.designsystem.SettingsWarningCard
+import com.rbn.qtsettings.core.designsystem.TileAddAction
+import com.rbn.qtsettings.core.designsystem.TileCategory
+import com.rbn.qtsettings.core.designsystem.TileOverviewPage
+import com.rbn.qtsettings.core.designsystem.TileStatus
+import com.rbn.qtsettings.core.designsystem.autoRevertStatus
 
 /** Overview callbacks describe feature destinations; the app owns the back stack. */
 @Composable
@@ -33,67 +23,48 @@ fun UsbSettingsScreen(
     onTile: () -> Unit = {},
     onAdditionalActions: () -> Unit = {},
     onRevert: () -> Unit = {},
-    onShortcuts: () -> Unit = {}
+    onShortcuts: () -> Unit = {},
+    addTile: TileAddAction? = null
 ) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        if (state.withoutDevOptionsUnsupported && !state.system.developerOptions) {
-            SettingsWarningCard(
-                title = stringResource(R.string.usb_without_dev_options_unsupported_title),
-                message = stringResource(R.string.usb_without_dev_options_unsupported_message),
-                actionLabel = stringResource(R.string.button_enable_developer_options),
-                onAction = { onAction(UsbSettingsAction.EnableDeveloperOptions) }
+    TileOverviewPage(
+        status = TileStatus(
+            title = stringResource(if (state.isUsbActive) R.string.usb_status_on else R.string.usb_status_off),
+            // The tile's own icons, so a state looks the same here and in Quick Settings.
+            icon = painterResource(if (state.isUsbActive) R.drawable.ic_usb_on else R.drawable.ic_usb_off),
+            detail = if (state.system.developerOptions) null else stringResource(R.string.usb_dev_options_off),
+            actionLabel = stringResource(R.string.status_cycle_action),
+            enabled = state.hasPermission,
+            onClick = { onAction(UsbSettingsAction.Cycle) }
+        ),
+        categories = listOf(
+            TileCategory(
+                stringResource(R.string.usb_menu_tile), Icons.Outlined.ToggleOn,
+                summary = stringResource(R.string.usb_menu_tile_summary), onClick = onTile
+            ),
+            TileCategory(
+                stringResource(R.string.usb_menu_actions), Icons.Outlined.Settings,
+                summary = stringResource(R.string.usb_menu_actions_summary), onClick = onAdditionalActions
+            ),
+            TileCategory(
+                stringResource(R.string.usb_menu_revert), Icons.Outlined.Timer,
+                summary = stringResource(R.string.usb_menu_revert_summary),
+                status = autoRevertStatus(state.settings.enableAutoRevert, state.settings.autoRevertDelaySeconds),
+                onClick = onRevert
             )
-        }
-        SettingsGroup(items = listOf(0), itemKey = { it }) {
-            SettingsStatusRow(
-                stringResource(if (state.isUsbActive) R.string.usb_status_on else R.string.usb_status_off),
-                if (state.isUsbActive) Icons.Outlined.CheckCircle else Icons.Outlined.HighlightOff,
-                summary = if (state.system.developerOptions) null
-                else stringResource(R.string.usb_dev_options_off),
-                stateLabel = stringResource(R.string.status_current_state),
-                actionLabel = stringResource(R.string.status_cycle_action),
-                enabled = state.hasPermission,
-                onClick = { onAction(UsbSettingsAction.Cycle) }
-            )
-        }
-        SettingsGroup(items = listOf(1, 2, 3, 4, 5), itemKey = { it }) { item ->
-            when (item) {
-                1 -> SettingsNavigationRow(
-                    stringResource(R.string.usb_menu_tile), Icons.Outlined.Usb, onTile,
-                    summary = stringResource(R.string.usb_menu_tile_summary)
-                )
-
-                2 -> SettingsNavigationRow(
-                    stringResource(R.string.usb_menu_actions), Icons.Outlined.Settings, onAdditionalActions,
-                    summary = stringResource(R.string.usb_menu_actions_summary)
-                )
-
-                3 -> SettingsNavigationRow(
-                    stringResource(R.string.usb_menu_revert), Icons.Outlined.Timer, onRevert,
-                    summary = stringResource(R.string.usb_menu_revert_summary),
-                    status = if (state.settings.enableAutoRevert && state.settings.autoRevertDelaySeconds > 0)
-                        pluralStringResource(
-                            R.plurals.usb_delay_seconds,
-                            state.settings.autoRevertDelaySeconds,
-                            state.settings.autoRevertDelaySeconds
-                        )
-                    else stringResource(R.string.off_state)
-                )
-
-                4 -> SettingsNavigationRow(
-                    stringResource(R.string.shortcut_settings_title), Icons.AutoMirrored.Outlined.Shortcut,
-                    onShortcuts,
-                    summary = stringResource(R.string.shortcut_menu_summary)
-                )
-                5 -> SettingsSwitchRow(
-                    stringResource(R.string.setting_require_unlock), state.settings.requireUnlock,
-                    { onAction(UsbSettingsAction.RequireUnlock(it)) },
-                    summary = stringResource(R.string.setting_require_unlock_desc), icon = Icons.Outlined.Lock
+        ),
+        requireUnlock = state.settings.requireUnlock,
+        onRequireUnlock = { onAction(UsbSettingsAction.RequireUnlock(it)) },
+        onShortcuts = onShortcuts,
+        addTile = addTile,
+        header = if (state.withoutDevOptionsUnsupported && !state.system.developerOptions) {
+            {
+                SettingsWarningCard(
+                    title = stringResource(R.string.usb_without_dev_options_unsupported_title),
+                    message = stringResource(R.string.usb_without_dev_options_unsupported_message),
+                    actionLabel = stringResource(R.string.button_enable_developer_options),
+                    onAction = { onAction(UsbSettingsAction.EnableDeveloperOptions) }
                 )
             }
-        }
-    }
+        } else null
+    )
 }

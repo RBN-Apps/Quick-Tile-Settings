@@ -148,7 +148,7 @@ class DnsFlowInstrumentedTest : AppFlowTestFixture() {
 
             composeTestRule.mainClock.autoAdvance = false
             adGuardHandle.performCustomAccessibilityActionWithLabel(
-                context.getString(R.string.dns_move_down)
+                context.getString(R.string.list_move_down)
             )
 
             var sawIntermediatePosition = false
@@ -224,7 +224,7 @@ class DnsFlowInstrumentedTest : AppFlowTestFixture() {
             )
 
             quad9Handle.performCustomAccessibilityActionWithLabel(
-                context.getString(R.string.dns_move_up)
+                context.getString(R.string.list_move_up)
             )
             composeTestRule.waitForIdle()
             assertEquals(

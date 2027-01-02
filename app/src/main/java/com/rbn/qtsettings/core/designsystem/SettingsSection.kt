@@ -16,6 +16,8 @@ import com.rbn.qtsettings.core.designsystem.theme.AppSpacing
 fun SettingsSection(
     modifier: Modifier = Modifier,
     title: String? = null,
+    /** What the section's settings do, in a sentence or two under the title. */
+    description: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AppSpacing.contentGap)) {
@@ -24,6 +26,13 @@ fun SettingsSection(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() }
+            )
+        }
+        if (description != null) {
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         content()

@@ -6,7 +6,11 @@ import com.rbn.qtsettings.R
 import com.rbn.qtsettings.feature.dns.domain.DnsProvider
 import com.rbn.qtsettings.feature.dns.domain.DnsSettings
 import com.rbn.qtsettings.feature.dns.presentation.dnsIconForHostname
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnSettings
+import com.rbn.qtsettings.feature.keepscreenon.presentation.label
 import com.rbn.qtsettings.feature.usb.domain.UsbSettings
+import com.rbn.qtsettings.services.KeepScreenOnTileService
 import com.rbn.qtsettings.services.PrivateDnsTileService
 import com.rbn.qtsettings.services.UsbDebuggingTileService
 import com.rbn.qtsettings.services.WifiScanThrottleTileService
@@ -15,6 +19,7 @@ internal enum class TileType {
     DNS,
     USB,
     WIFI_SCAN,
+    KEEP_SCREEN_ON,
     ALL
 }
 
@@ -31,6 +36,8 @@ internal sealed interface QuickActionKind {
     data class DnsHostname(val entry: DnsProvider) : QuickActionKind
     data class UsbDebugging(val enable: Boolean) : QuickActionKind
     data class ScanThrottle(val enable: Boolean) : QuickActionKind
+    /** Starts [duration] right away; null lets the screen turn off again. */
+    data class KeepScreenOn(val duration: KeepScreenOnDuration?) : QuickActionKind
 }
 
 internal object QuickActionResolver {
@@ -52,6 +59,10 @@ internal object QuickActionResolver {
                     componentNameText?.contains(WifiScanThrottleTileService::class.java.name) == true ->
                 TileType.WIFI_SCAN
 
+            componentName?.className == KeepScreenOnTileService::class.java.name ||
+                    componentNameText?.contains(KeepScreenOnTileService::class.java.name) == true ->
+                TileType.KEEP_SCREEN_ON
+
             else -> TileType.ALL
         }
     }
@@ -64,7 +75,8 @@ internal object QuickActionResolver {
         // The general list only offers Root/Shizuku actions once a method has been chosen.
         scanThrottleConfigured: Boolean = false,
         // Android 10 cannot run the Wi-Fi scan tile at all, whatever method is chosen.
-        wifiScanSupported: Boolean = true
+        wifiScanSupported: Boolean = true,
+        keepScreenOn: KeepScreenOnSettings = KeepScreenOnSettings()
     ): List<QuickAction> {
         val actions = mutableListOf<QuickAction>()
         if (tileType == TileType.DNS || tileType == TileType.ALL) {
@@ -76,8 +88,29 @@ internal object QuickActionResolver {
         if (wifiScanSupported && (tileType == TileType.WIFI_SCAN || (tileType == TileType.ALL && scanThrottleConfigured))) {
             actions += buildScanThrottleActions(context)
         }
+        if (tileType == TileType.KEEP_SCREEN_ON) {
+            actions += buildKeepScreenOnActions(context, keepScreenOn)
+        }
         return actions
     }
+
+    /** Every kept timeout, in or out of the tile cycle, then off: one tap instead of cycling there. */
+    private fun buildKeepScreenOnActions(context: Context, keepScreenOn: KeepScreenOnSettings) =
+        keepScreenOn.timeouts.map { timeout ->
+            val duration = timeout.duration
+            QuickAction(
+                label = duration.label(context.resources),
+                description = if (duration == KeepScreenOnDuration.Unlimited) context.getString(R.string.shortcut_keep_screen_on_unlimited_long)
+                    else context.getString(R.string.keep_screen_on_quick_action_timed, duration.label(context.resources)),
+                iconRes = R.drawable.ic_keep_screen_on_active,
+                kind = QuickActionKind.KeepScreenOn(duration)
+            )
+        } + QuickAction(
+            label = context.getString(R.string.shortcut_keep_screen_on_off_short),
+            description = context.getString(R.string.shortcut_keep_screen_on_off_long),
+            iconRes = R.drawable.ic_keep_screen_on_inactive,
+            kind = QuickActionKind.KeepScreenOn(null)
+        )
 
     /** The tile is a plain switch, so both states are always on offer. */
     private fun buildScanThrottleActions(context: Context) = listOf(true, false).map { enable ->

@@ -64,6 +64,8 @@ private val AppDestination.title: Int get() = when (this) {
     AppDestination.WifiRule -> R.string.wifi_rule_title
     AppDestination.DnsRevert -> R.string.usb_menu_revert
     AppDestination.UsbRevert -> R.string.usb_menu_revert
+    AppDestination.KeepScreenOnTimeouts -> R.string.keep_screen_on_menu_timeouts
+    AppDestination.KeepScreenOnEnding -> R.string.keep_screen_on_menu_ending
     AppDestination.PrivilegedAccess -> R.string.privileged_access_title
     AppDestination.TileSettings -> R.string.app_name
 }

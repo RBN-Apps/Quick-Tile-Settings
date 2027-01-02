@@ -8,6 +8,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.rbn.qtsettings.R
 import com.rbn.qtsettings.feature.onboarding.domain.OnboardingTile
+import com.rbn.qtsettings.services.KeepScreenOnTileService
 import com.rbn.qtsettings.services.PrivateDnsTileService
 import com.rbn.qtsettings.services.UsbDebuggingTileService
 import com.rbn.qtsettings.services.WifiScanThrottleTileService
@@ -30,16 +31,19 @@ class TilePanelRequests(private val activity: Activity) {
             OnboardingTile.Dns -> PrivateDnsTileService::class.java
             OnboardingTile.Usb -> UsbDebuggingTileService::class.java
             OnboardingTile.WifiScan -> WifiScanThrottleTileService::class.java
+            OnboardingTile.KeepScreenOn -> KeepScreenOnTileService::class.java
         }
         val label = activity.getString(when (tile) {
             OnboardingTile.Dns -> R.string.tile_label_private_dns
             OnboardingTile.Usb -> R.string.tile_label_usb_debugging
             OnboardingTile.WifiScan -> R.string.wifi_scan_title
+            OnboardingTile.KeepScreenOn -> R.string.keep_screen_on_title
         })
         val icon = when (tile) {
             OnboardingTile.Dns -> R.drawable.ic_dns_auto
             OnboardingTile.Usb -> R.drawable.ic_usb_off
             OnboardingTile.WifiScan -> R.drawable.ic_wifi_scan
+            OnboardingTile.KeepScreenOn -> R.drawable.ic_keep_screen_on_inactive
         }
         val manager = activity.getSystemService(StatusBarManager::class.java) ?: return onResult(false)
         try {

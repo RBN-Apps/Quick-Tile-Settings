@@ -1,5 +1,8 @@
 package com.rbn.qtsettings.data
 
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnSettings
+import com.rbn.qtsettings.feature.keepscreenon.domain.normalizeKeepScreenOnTimeouts
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
 import com.rbn.qtsettings.utils.Constants.BACKGROUND_DETECTION
 import com.rbn.qtsettings.utils.Constants.DNS_MODE_AUTO
@@ -11,11 +14,15 @@ import com.rbn.qtsettings.utils.WifiNetworkRuleUtils
 internal data class ValidatedSettingsBackup(
     val dns: DnsSettingsBackup,
     val usb: UsbSettingsBackup,
-    val shortcuts: ShortcutSettingsBackup
+    val shortcuts: ShortcutSettingsBackup,
+    /** Null for a backup made before the Keep screen on tile: the current settings stay as they are. */
+    val keepScreenOn: KeepScreenOnSettings? = null
 )
 
 internal class SettingsBackupValidator(
-    private val shortcutMaxCount: Int
+    private val shortcutMaxCount: Int,
+    /** Timeout shortcuts of a backup without Keep screen on settings are checked against these. */
+    private val currentKeepScreenOnTimeouts: List<KeepScreenOnDuration> = ShortcutCatalog.defaultKeepScreenOnTimeouts
 ) {
     private val validDnsModes = setOf(DNS_MODE_OFF, DNS_MODE_AUTO, DNS_MODE_ON)
     private val validDetectionModes = setOf(TILE_ONLY_DETECTION, BACKGROUND_DETECTION)
@@ -33,18 +40,32 @@ internal class SettingsBackupValidator(
         val restoredSortMode = DnsListSortMode.fromPersistedValue(dns.sortMode)
         val effectiveRestoredHostnames = DnsHostnamePolicy.sort(restoredHostnames, restoredSortMode)
         val availableHostnames = restoredHostnames.map { it.hostname }.toSet()
-        val availableShortcutIds = ShortcutCatalog.getAvailableShortcutIds(restoredHostnames)
+        // Unreadable timeouts are dropped one by one; unlimited always comes back.
+        val keepScreenOn = backup.keepScreenOn?.let { keepScreenOn ->
+            KeepScreenOnSettings(
+                timeouts = normalizeKeepScreenOnTimeouts(keepScreenOn.timeouts.filterNotNull().map { it.minutes to it.inCycle },
+                    keepScreenOn.manualOrder),
+                turnOffOnLock = keepScreenOn.turnOffOnLock,
+                requireUnlock = keepScreenOn.requireUnlock,
+                manualOrder = keepScreenOn.manualOrder
+            )
+        }
+        val keepScreenOnTimeouts = keepScreenOn?.timeouts?.map { it.duration } ?: currentKeepScreenOnTimeouts
+        val availableShortcutIds = ShortcutCatalog.getAvailableShortcutIds(restoredHostnames,
+            keepScreenOnTimeouts = keepScreenOnTimeouts)
         val favoriteShortcutIds = normalizeFavoriteShortcutIds(
             favoriteShortcutIds = shortcuts.favoriteShortcutIds,
             enabledShortcutIds = shortcuts.enabledShortcutIds,
             availableShortcutIds = availableShortcutIds,
-            restoredHostnames = effectiveRestoredHostnames
+            restoredHostnames = effectiveRestoredHostnames,
+            keepScreenOnTimeouts = keepScreenOnTimeouts
         )
         val enabledShortcutIds = normalizeEnabledShortcutIds(
             shortcutIds = shortcuts.enabledShortcutIds,
             favoriteShortcutIds = favoriteShortcutIds,
             availableShortcutIds = availableShortcutIds,
-            restoredHostnames = effectiveRestoredHostnames
+            restoredHostnames = effectiveRestoredHostnames,
+            keepScreenOnTimeouts = keepScreenOnTimeouts
         )
         val wifiState = normalizeDnsState(dns.dnsStateOnWifi, DNS_MODE_OFF)
         val mobileState = normalizeDnsState(dns.dnsStateOnMobile, DNS_MODE_AUTO)
@@ -85,7 +106,8 @@ internal class SettingsBackupValidator(
                 enabledShortcutIds = enabledShortcutIds,
                 favoriteShortcutIds = favoriteShortcutIds.intersect(enabledShortcutIds),
                 allowPinnedShortcutsWhenDisabled = shortcuts.allowPinnedShortcutsWhenDisabled
-            )
+            ),
+            keepScreenOn = keepScreenOn
         )
     }
 
@@ -93,10 +115,12 @@ internal class SettingsBackupValidator(
         shortcutIds: Set<String>?,
         favoriteShortcutIds: Set<String>,
         availableShortcutIds: Set<String>,
-        restoredHostnames: List<DnsHostnameEntry>
+        restoredHostnames: List<DnsHostnameEntry>,
+        keepScreenOnTimeouts: List<KeepScreenOnDuration>
     ): Set<String> {
         val migratedIds = normalizeShortcutIdSet(shortcutIds)
-        return ShortcutCatalog.getOrderedShortcutIds(restoredHostnames, favoriteShortcutIds)
+        return ShortcutCatalog.getOrderedShortcutIds(restoredHostnames, favoriteShortcutIds,
+            keepScreenOnTimeouts = keepScreenOnTimeouts)
             .filter { it in migratedIds && it in availableShortcutIds }
             .take(shortcutMaxCount)
             .toSet()
@@ -106,11 +130,12 @@ internal class SettingsBackupValidator(
         favoriteShortcutIds: Set<String>?,
         enabledShortcutIds: Set<String>?,
         availableShortcutIds: Set<String>,
-        restoredHostnames: List<DnsHostnameEntry>
+        restoredHostnames: List<DnsHostnameEntry>,
+        keepScreenOnTimeouts: List<KeepScreenOnDuration>
     ): Set<String> {
         val migratedFavorites = normalizeShortcutIdSet(favoriteShortcutIds)
         val migratedEnabled = normalizeShortcutIdSet(enabledShortcutIds)
-        return ShortcutCatalog.getOrderedShortcutIds(restoredHostnames)
+        return ShortcutCatalog.getOrderedShortcutIds(restoredHostnames, keepScreenOnTimeouts = keepScreenOnTimeouts)
             .filter { it in migratedFavorites && it in migratedEnabled && it in availableShortcutIds }
             .take(ShortcutCatalog.MAX_FAVORITE_SHORTCUTS)
             .toSet()

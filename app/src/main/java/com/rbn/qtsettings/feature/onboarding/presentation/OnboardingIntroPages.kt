@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rbn.qtsettings.R
 import com.rbn.qtsettings.core.designsystem.AppButton
+import com.rbn.qtsettings.core.designsystem.KeepScreenOnIcon
 import com.rbn.qtsettings.core.designsystem.SettingsGroup
 import com.rbn.qtsettings.core.designsystem.SettingsRowContent
 import com.rbn.qtsettings.core.designsystem.theme.AppShapes
@@ -80,6 +81,7 @@ internal fun OnboardingTilesPage(modifier: Modifier = Modifier) {
         Triple(Icons.Outlined.Dns, R.string.tab_title_dns, R.string.onboarding_highlight_dns),
         Triple(Icons.Outlined.Usb, R.string.tab_title_usb, R.string.onboarding_highlight_usb),
         Triple(Icons.Outlined.Wifi, R.string.wifi_scan_title, R.string.wifi_scan_onboarding).takeIf { wifiScanSupported },
+        Triple(KeepScreenOnIcon, R.string.keep_screen_on_title, R.string.keep_screen_on_onboarding),
         Triple(Icons.AutoMirrored.Outlined.Rule, R.string.onboarding_highlight_revert_title, R.string.onboarding_highlight_revert),
         Triple(Icons.Outlined.AppShortcut, R.string.onboarding_highlight_shortcuts_title, R.string.onboarding_highlight_shortcuts)
     )
@@ -140,12 +142,14 @@ private fun TileRow(tile: OnboardingTile, added: Boolean, onAdd: () -> Unit) {
             OnboardingTile.Dns -> R.string.tab_title_dns
             OnboardingTile.Usb -> R.string.tab_title_usb
             OnboardingTile.WifiScan -> R.string.wifi_scan_title
+            OnboardingTile.KeepScreenOn -> R.string.keep_screen_on_title
         }),
         summary = stringResource(if (added) R.string.onboarding_tile_added else R.string.onboarding_tile_add_summary),
         icon = when (tile) {
             OnboardingTile.Dns -> Icons.Outlined.Dns
             OnboardingTile.Usb -> Icons.Outlined.Usb
             OnboardingTile.WifiScan -> Icons.Outlined.Wifi
+            OnboardingTile.KeepScreenOn -> KeepScreenOnIcon
         },
         enabled = !added,
         modifier = Modifier.clickable(enabled = !added, role = Role.Button, onClick = onAdd)

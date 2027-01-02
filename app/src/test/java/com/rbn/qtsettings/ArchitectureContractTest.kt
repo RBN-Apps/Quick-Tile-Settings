@@ -38,4 +38,15 @@ class ArchitectureContractTest {
         val direct = Regex("(?<![A-Za-z])(AlertDialog|Dialog|ModalBottomSheet)\\(")
         assertNoViolations(files().filter { it.name != "AppDialog.kt" && direct.containsMatchIn(it.readText()) }.map { it.path })
     }
+
+    /**
+     * The tile pages are assembled from the shared pages and rows, so one tile cannot grow its own
+     * scrolling, status row, list menu or page margins and drift away from the other three.
+     */
+    @Test fun tilePagesAreBuiltFromTheSharedPageKit() {
+        val tilePage = Regex("/feature/(dns|usb|wifiscan|keepscreenon)/presentation/")
+        val ownLayout = Regex("\\b(verticalScroll|SettingsStatusRow|DropdownMenu)\\(|padding\\(horizontal = \\d+\\.dp, vertical = \\d+\\.dp\\)")
+        assertNoViolations(files().filter { tilePage.containsMatchIn(it.invariantSeparatorsPath) &&
+            !it.name.endsWith("Previews.kt") && ownLayout.containsMatchIn(it.readText()) }.map { it.path })
+    }
 }

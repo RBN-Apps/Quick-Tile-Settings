@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- The same phone with its display filled: the screen is kept on. -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M8.25,1.5h7.5a2.75,2.75 0 0 1 2.75,2.75v15.5a2.75,2.75 0 0 1 -2.75,2.75h-7.5a2.75,2.75 0 0 1 -2.75,-2.75v-15.5a2.75,2.75 0 0 1 2.75,-2.75zM8.25,3a1.25,1.25 0 0 0 -1.25,1.25v15.5a1.25,1.25 0 0 0 1.25,1.25h7.5a1.25,1.25 0 0 0 1.25,-1.25v-15.5a1.25,1.25 0 0 0 -1.25,-1.25zM8.5,4h7a0.5,0.5 0 0 1 0.5,0.5v15a0.5,0.5 0 0 1 -0.5,0.5h-7a0.5,0.5 0 0 1 -0.5,-0.5v-15a0.5,0.5 0 0 1 0.5,-0.5zM12,4.9a1,1 0 1 0 0,2a1,1 0 1 0 0,-2z" />
+</vector>

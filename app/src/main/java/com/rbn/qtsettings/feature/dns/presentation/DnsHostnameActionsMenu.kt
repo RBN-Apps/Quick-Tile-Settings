@@ -1,28 +1,16 @@
 package com.rbn.qtsettings.feature.dns.presentation
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.rbn.qtsettings.R
+import com.rbn.qtsettings.core.designsystem.SettingsEntryMenu
 import com.rbn.qtsettings.data.DnsHostnameEntry
 
 @Composable
@@ -35,94 +23,25 @@ internal fun DnsHostnameActionsMenu(
     onDeleteClicked: () -> Unit,
     canActivate: Boolean = true
 ) {
-    var actionsExpanded by remember(entry.id) { mutableStateOf(false) }
-    Box {
-        IconButton(
-            onClick = { actionsExpanded = true }
-        ) {
-            Icon(
-                Icons.Filled.MoreVert,
-                contentDescription = stringResource(
-                    R.string.dns_entry_actions,
-                    entry.name,
-                    entry.hostname
-                )
+    SettingsEntryMenu(stringResource(R.string.dns_entry_actions, entry.name, entry.hostname), key = entry.id) {
+        Item(
+            stringResource(if (isActive) R.string.dns_active else R.string.dns_set_active),
+            Icons.Outlined.CheckCircle, onSetActiveClicked,
+            enabled = canActivate && !isActive && entry.hostname.isNotBlank()
+        )
+        if (entry.isPredefined && entry.descriptionResId != null) {
+            Divider()
+            Item(stringResource(R.string.button_info_dns, entry.name), Icons.Outlined.Info, onInfoClicked)
+        } else if (!entry.isPredefined) {
+            Divider()
+            Item(
+                stringResource(R.string.button_edit), Icons.Filled.Edit, onEditClicked,
+                Modifier.testTag("dns_edit_button_${entry.hostname}_${entry.name}")
             )
-        }
-        DropdownMenu(
-            expanded = actionsExpanded,
-            onDismissRequest = { actionsExpanded = false }
-        ) {
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        if (isActive) {
-                            stringResource(R.string.dns_active)
-                        } else {
-                            stringResource(R.string.dns_set_active)
-                        }
-                    )
-                },
-                leadingIcon = {
-                    Icon(Icons.Outlined.CheckCircle, contentDescription = null)
-                },
-                enabled = canActivate && !isActive && entry.hostname.isNotBlank(),
-                onClick = {
-                    actionsExpanded = false
-                    onSetActiveClicked()
-                }
+            Item(
+                stringResource(R.string.button_delete), Icons.Filled.Delete, onDeleteClicked,
+                Modifier.testTag("dns_delete_button_${entry.hostname}_${entry.name}"), destructive = true
             )
-
-            if (entry.isPredefined && entry.descriptionResId != null) {
-                HorizontalDivider()
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.button_info_dns, entry.name)) },
-                    leadingIcon = {
-                        Icon(Icons.Outlined.Info, contentDescription = null)
-                    },
-                    onClick = {
-                        actionsExpanded = false
-                        onInfoClicked()
-                    }
-                )
-            } else if (!entry.isPredefined) {
-                HorizontalDivider()
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.button_edit)) },
-                    leadingIcon = {
-                        Icon(Icons.Filled.Edit, contentDescription = null)
-                    },
-                    onClick = {
-                        actionsExpanded = false
-                        onEditClicked()
-                    },
-                    modifier = Modifier.testTag(
-                        "dns_edit_button_${entry.hostname}_${entry.name}"
-                    )
-                )
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(R.string.button_delete),
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Filled.Delete,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                    },
-                    onClick = {
-                        actionsExpanded = false
-                        onDeleteClicked()
-                    },
-                    modifier = Modifier.testTag(
-                        "dns_delete_button_${entry.hostname}_${entry.name}"
-                    )
-                )
-            }
         }
     }
 }

@@ -115,11 +115,11 @@
 
     <string name="dns_select_hostnames_for_cycle">DNS-провайдеры</string>
     <string name="dns_sort_content_description">Выбрать сортировку списка DNS</string>
-    <string name="dns_sort_manual">Вручную</string>
+    <string name="list_sort_manual">Вручную</string>
     <string name="dns_sort_alphabetical">Алфавитный (A–Z)</string>
     <string name="dns_manual_reorder_hint">Зажмите и перетащите за ручку, чтобы изменить порядок DNS.</string>
-    <string name="dns_move_up">Выше</string>
-    <string name="dns_move_down">Ниже</string>
+    <string name="list_move_up">Выше</string>
+    <string name="list_move_down">Ниже</string>
     <string name="dns_reorder_entry">Изменить порядок %1$s (%2$s)</string>
     <string name="dns_entry_actions">Действия для %1$s (%2$s)</string>
     <string name="dns_set_active_mode">Сделать %1$s активным DNS</string>

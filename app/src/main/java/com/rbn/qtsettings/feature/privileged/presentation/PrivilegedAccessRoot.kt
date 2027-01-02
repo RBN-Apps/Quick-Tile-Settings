@@ -1,20 +1,16 @@
 package com.rbn.qtsettings.feature.privileged.presentation
 
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.rbn.qtsettings.core.designsystem.SettingsPageFrame
 import com.rbn.qtsettings.feature.privileged.domain.PrivilegedMethod
 import com.rbn.qtsettings.platform.privileged.ShizukuAccessObserver
 import com.rbn.qtsettings.platform.privileged.ShizukuApp
@@ -59,7 +55,7 @@ fun PrivilegedAccessRoot(
         )
     }
     val setup = completion?.invoke(tileAdded) { viewModel.onAction(PrivilegedAccessAction.TileAddResult(it)) }
-    Box(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    SettingsPageFrame {
         PrivilegedAccessScreen(state, actions, setup, usedBy)
     }
 }

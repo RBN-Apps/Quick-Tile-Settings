@@ -1,6 +1,8 @@
 package com.rbn.qtsettings.feature.shortcuts.domain
 
 import com.rbn.qtsettings.data.DnsHostnameEntry
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnSettings
 
 /** Stable IDs and ordering shared by persistence, launcher publishing and execution. */
 object ShortcutCatalog {
@@ -15,6 +17,8 @@ object ShortcutCatalog {
     const val SHORTCUT_ID_USB_OFF = "dyn_usb_off"
     const val SHORTCUT_ID_WIFI_SCAN_ON = "dyn_wifi_scan_on"
     const val SHORTCUT_ID_WIFI_SCAN_OFF = "dyn_wifi_scan_off"
+    const val SHORTCUT_ID_KEEP_SCREEN_ON_UNLIMITED = "dyn_keep_screen_on_unlimited"
+    const val SHORTCUT_ID_KEEP_SCREEN_ON_OFF = "dyn_keep_screen_on_off"
 
     private val legacyShortcutIdMap = mapOf(
         "dns_off" to SHORTCUT_ID_DNS_OFF,
@@ -28,6 +32,21 @@ object ShortcutCatalog {
 
     /** Wi-Fi scan actions exist only where the tile can run; Android 10 has no control for it. */
     val wifiScanShortcutIds = setOf(SHORTCUT_ID_WIFI_SCAN_ON, SHORTCUT_ID_WIFI_SCAN_OFF)
+
+    /** The timeouts a fresh install keeps; callers without the stored list fall back to these. */
+    val defaultKeepScreenOnTimeouts: List<KeepScreenOnDuration> = KeepScreenOnSettings.DEFAULT_TIMEOUTS.map { it.duration }
+
+    /**
+     * One action per kept timeout, in the user's list order, then off: the same choices the
+     * Keep screen on tile offers on a long press. Unlimited is always kept, so its ID is fixed.
+     */
+    fun getKeepScreenOnShortcutIds(timeouts: List<KeepScreenOnDuration>): List<String> =
+        timeouts.map(::getShortcutIdForKeepScreenOnTimeout) + SHORTCUT_ID_KEEP_SCREEN_ON_OFF
+
+    fun getShortcutIdForKeepScreenOnTimeout(duration: KeepScreenOnDuration): String = when (duration) {
+        KeepScreenOnDuration.Unlimited -> SHORTCUT_ID_KEEP_SCREEN_ON_UNLIMITED
+        is KeepScreenOnDuration.Minutes -> "$KEEP_SCREEN_ON_TIMEOUT_SHORTCUT_PREFIX${duration.value}"
+    }
 
     private val builtInShortcutIds = setOf(SHORTCUT_ID_DNS_OFF, SHORTCUT_ID_DNS_AUTO,
         SHORTCUT_ID_DNS_ADGUARD, SHORTCUT_ID_DNS_CLOUDFLARE, SHORTCUT_ID_DNS_QUAD9,
@@ -45,10 +64,14 @@ object ShortcutCatalog {
         return createCustomDnsShortcutId(entry.id)
     }
 
-    fun getAvailableShortcutIds(hostnames: List<DnsHostnameEntry>, wifiScanSupported: Boolean = true): Set<String> {
+    fun getAvailableShortcutIds(
+        hostnames: List<DnsHostnameEntry>,
+        wifiScanSupported: Boolean = true,
+        keepScreenOnTimeouts: List<KeepScreenOnDuration> = defaultKeepScreenOnTimeouts
+    ): Set<String> {
         val availableDnsIds = hostnames.map { getShortcutIdForDnsEntry(it) }
         val builtIns = if (wifiScanSupported) builtInShortcutIds else builtInShortcutIds - wifiScanShortcutIds
-        return builtIns + availableDnsIds
+        return builtIns + availableDnsIds + getKeepScreenOnShortcutIds(keepScreenOnTimeouts)
     }
 
     fun migrateLegacyShortcutIds(shortcutIds: Set<String>): Set<String> {
@@ -59,7 +82,8 @@ object ShortcutCatalog {
     fun getOrderedShortcutIds(
         hostnames: List<DnsHostnameEntry>,
         favoriteShortcutIds: Set<String> = emptySet(),
-        wifiScanSupported: Boolean = true
+        wifiScanSupported: Boolean = true,
+        keepScreenOnTimeouts: List<KeepScreenOnDuration> = defaultKeepScreenOnTimeouts
     ): List<String> {
         val predefinedDnsIds = listOf(
             SHORTCUT_ID_DNS_ADGUARD,
@@ -77,7 +101,7 @@ object ShortcutCatalog {
             ) + orderedDnsIds + missingPredefinedDnsIds + listOf(
                 SHORTCUT_ID_USB_ON,
                 SHORTCUT_ID_USB_OFF
-            ) + wifiScanIds
+            ) + wifiScanIds + getKeepScreenOnShortcutIds(keepScreenOnTimeouts)
         ).distinct()
         if (favoriteShortcutIds.isEmpty()) {
             return canonicalOrder
@@ -90,4 +114,5 @@ object ShortcutCatalog {
 
     private fun createCustomDnsShortcutId(entryId: String) = "$CUSTOM_DNS_SHORTCUT_PREFIX$entryId"
     const val CUSTOM_DNS_SHORTCUT_PREFIX = "dns_custom_"
+    const val KEEP_SCREEN_ON_TIMEOUT_SHORTCUT_PREFIX = "keep_screen_on_timeout_"
 }

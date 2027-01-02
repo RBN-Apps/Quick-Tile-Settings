@@ -209,12 +209,12 @@ class OnboardingInstrumentedTest {
             hasText(text(R.string.onboarding_tile_added)))
             .performScrollTo().assertIsDisplayed().assertIsNotEnabled()
         // Available tiles share a summary; identify each row by its title as well.
-        listOfNotNull(R.string.tab_title_usb, R.string.wifi_scan_title.takeIf { wifiScan }).forEach { title ->
+        listOfNotNull(R.string.tab_title_usb, R.string.wifi_scan_title.takeIf { wifiScan }, R.string.keep_screen_on_title).forEach { title ->
             compose.onNode(hasText(text(title)) and
                 hasText(text(R.string.onboarding_tile_add_summary)))
                 .performScrollTo().assertIsDisplayed().performClick()
         }
-        assertEquals(listOfNotNull("addTile:Usb", "addTile:WifiScan".takeIf { wifiScan }), recorded)
+        assertEquals(listOfNotNull("addTile:Usb", "addTile:WifiScan".takeIf { wifiScan }, "addTile:KeepScreenOn"), recorded)
         if (!wifiScan) compose.onNodeWithText(text(R.string.wifi_scan_title)).assertDoesNotExist()
     }
 

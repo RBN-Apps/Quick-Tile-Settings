@@ -10,6 +10,9 @@ object AppSpacing {
     val rowHorizontal = 16.dp
     val rowVertical = 16.dp
     val sectionGap = 16.dp
+    // The margins of a settings page to the screen edge.
+    val pageHorizontal = 16.dp
+    val pageVertical = 8.dp
     val iconSize = 24.dp
     val badgeSize = 16.dp
     // Keeps a one-line row from hugging its card; taller content grows past it on its own.
