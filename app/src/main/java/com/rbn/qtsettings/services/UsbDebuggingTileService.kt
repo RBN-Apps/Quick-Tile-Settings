@@ -13,6 +13,7 @@ import com.rbn.qtsettings.feature.usb.domain.UsbActionResult
 import com.rbn.qtsettings.feature.usb.domain.UsbActions
 import com.rbn.qtsettings.feature.usb.domain.UsbAutoRevert
 import com.rbn.qtsettings.feature.usb.domain.UsbSystemState
+import com.rbn.qtsettings.platform.tiles.collapseQuickSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -60,6 +61,7 @@ class UsbDebuggingTileService : TileService() {
         super.onClick()
         cancelTimer(R.string.toast_revert_cancelled)
         if (!actions.hasPermission()) {
+            collapseQuickSettings()
             show(R.string.toast_permission_not_granted_adb)
             return
         }
@@ -94,6 +96,7 @@ class UsbDebuggingTileService : TileService() {
             showError(result)
         }
         updateTile()
+        collapseQuickSettings()
     }
 
     private fun showError(result: UsbActionResult) {

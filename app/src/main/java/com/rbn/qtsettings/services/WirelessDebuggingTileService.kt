@@ -1,10 +1,7 @@
 package com.rbn.qtsettings.services
 
-import android.annotation.SuppressLint
-import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Intent
-import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
@@ -19,6 +16,8 @@ import com.rbn.qtsettings.feature.privileged.presentation.message
 import com.rbn.qtsettings.feature.wireless.WirelessActions
 import com.rbn.qtsettings.platform.privileged.ShizukuAccessObserver
 import com.rbn.qtsettings.platform.privileged.ShizukuApp
+import com.rbn.qtsettings.platform.tiles.collapseQuickSettings
+import com.rbn.qtsettings.platform.tiles.launchAndCollapse
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -75,21 +74,22 @@ class WirelessDebuggingTileService : TileService() {
         else click()
     }
 
-    private fun toggle() {
+    private fun toggle() = runTileAction { actions.toggle() }
+
+    private fun recheck() = runTileAction { actions.refresh() }
+
+    private fun runTileAction(action: suspend () -> Unit) {
         scope.launch {
-            actions.toggle()
+            action()
+            collapseQuickSettings()
             actions.state.value.failure?.let(::toast)
         }
     }
 
-    private fun recheck() {
-        scope.launch {
-            actions.refresh()
-            actions.state.value.failure?.let(::toast)
-        }
+    private fun explainUnsupported() {
+        collapseQuickSettings()
+        toast(PrivilegedFailure.Unsupported)
     }
-
-    private fun explainUnsupported() = toast(PrivilegedFailure.Unsupported)
 
     private fun toast(failure: PrivilegedFailure) {
         Toast.makeText(this, failure.message(), Toast.LENGTH_LONG).show()
@@ -128,25 +128,14 @@ class WirelessDebuggingTileService : TileService() {
 
     private fun openShizuku() {
         val launch = ShizukuApp.launchIntent(this)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (launch == null) openSetup() else collapseTo(launch)
+        if (launch == null) openSetup() else launchAndCollapse(launch)
     }
 
     private fun openSetup() {
-        collapseTo(Intent(this, MainActivity::class.java)
+        launchAndCollapse(Intent(this, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, javaClass))
             .putExtra(EXTRA_OPEN_ACCESS_SETUP, true))
-    }
-
-    @SuppressLint("StartActivityAndCollapseDeprecated") // Intent overload is required below API 34.
-    private fun collapseTo(intent: Intent) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-        } else {
-            @Suppress("DEPRECATION")
-            startActivityAndCollapse(intent)
-        }
     }
 
     override fun onDestroy() {

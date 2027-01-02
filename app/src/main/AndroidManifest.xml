@@ -80,6 +80,13 @@
             android:taskAffinity=""
             android:theme="@style/Theme.QuickTileSettings.Transparent" />
 
+        <activity
+            android:name=".platform.tiles.CloseQuickSettingsActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <receiver
             android:name=".receivers.BootCompletedReceiver"
             android:enabled="true"
