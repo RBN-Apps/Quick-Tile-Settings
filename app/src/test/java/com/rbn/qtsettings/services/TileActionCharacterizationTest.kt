@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Looper
 import android.provider.Settings
 import android.service.quicksettings.TileService
+import com.rbn.qtsettings.R
 import com.rbn.qtsettings.app.AppStores
 import com.rbn.qtsettings.utils.Constants.ADB_ENABLED
 import com.rbn.qtsettings.utils.Constants.ADB_WIFI_ENABLED
@@ -19,6 +20,7 @@ import com.rbn.qtsettings.platform.shortcuts.SystemQuickActionResult
 import com.rbn.qtsettings.platform.shortcuts.SystemQuickActions
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,6 +33,7 @@ import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.annotation.LooperMode
 import org.robolectric.shadows.ShadowTileService
+import org.robolectric.shadows.ShadowToast
 import java.time.Duration
 
 /** Exercises real tile entry points and timers without changing production seams. */
@@ -115,6 +118,56 @@ class TileActionCharacterizationTest {
         assertEquals(0, globalInt(DEVELOPMENT_SETTINGS_ENABLED))
         assertEquals(0, globalInt(ADB_ENABLED))
         assertEquals(0, globalInt(ADB_WIFI_ENABLED))
+    }
+
+    @Test
+    fun usbTile_withoutCompanions_turnsOffExternallyEnabledAdb_withoutArmingRevert() = withUsbTile { tile ->
+        enableUsbAutoRevert()
+        Settings.Global.putInt(application.contentResolver, DEVELOPMENT_SETTINGS_ENABLED, 0)
+        Settings.Global.putInt(application.contentResolver, ADB_ENABLED, 1)
+        tile.onClick()
+        assertEquals(0, globalInt(ADB_ENABLED))
+        assertEquals(0, globalInt(DEVELOPMENT_SETTINGS_ENABLED))
+        assertNull(ShadowToast.getLatestToast())
+        advancePastRevert()
+        assertEquals(0, globalInt(ADB_ENABLED))
+        assertNull(ShadowToast.getLatestToast())
+    }
+
+    @Test
+    fun usbAutoRevert_turnsOffEvenIfDeveloperOptionsWereDisabledMeanwhile() {
+        enableUsbAutoRevert()
+        val controller = Robolectric.buildService(UsbDebuggingTileService::class.java).create()
+        try {
+            // Listening, so the tile's own Developer Options handling runs as well.
+            controller.get().onStartListening()
+            controller.get().onClick()
+            assertEquals(1, globalInt(ADB_ENABLED))
+            Settings.Global.putInt(application.contentResolver, DEVELOPMENT_SETTINGS_ENABLED, 0)
+            application.contentResolver.notifyChange(Settings.Global.getUriFor(DEVELOPMENT_SETTINGS_ENABLED), null)
+            advancePastRevert()
+            assertEquals(0, globalInt(ADB_ENABLED))
+            assertEquals(0, globalInt(DEVELOPMENT_SETTINGS_ENABLED))
+            assertEquals(
+                "A finished revert must not be announced as cancelled",
+                application.getString(R.string.usb_state_reverted_to, application.getString(R.string.off_state)),
+                ShadowToast.getTextOfLatestToast()
+            )
+            controller.get().onStopListening()
+        } finally {
+            controller.destroy()
+        }
+    }
+
+    // Covered here because an instrumented test would drop its own ADB transport.
+    @Test
+    fun directUsbAction_withDeveloperOptionsOff_onlyTurnsOff() {
+        Settings.Global.putInt(application.contentResolver, DEVELOPMENT_SETTINGS_ENABLED, 0)
+        assertEquals(SystemQuickActionResult.DEVELOPER_OPTIONS_DISABLED, setUsbDirectly(true))
+        assertEquals(0, globalInt(ADB_ENABLED))
+        Settings.Global.putInt(application.contentResolver, ADB_ENABLED, 1)
+        assertEquals(SystemQuickActionResult.SUCCESS, setUsbDirectly(false))
+        assertEquals(0, globalInt(ADB_ENABLED))
     }
 
     @Test

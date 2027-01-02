@@ -40,8 +40,10 @@ class RevertCountdown(private val scope: CoroutineScope) {
             try {
                 onFinish()
             } finally {
-                mutableRemainingSeconds.value = null
+                // Collectors run inside the null emission and may call cancel(); by then this
+                // countdown is over and must not count as pending.
                 job = null
+                mutableRemainingSeconds.value = null
             }
         }
     }

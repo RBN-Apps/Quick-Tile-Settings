@@ -13,6 +13,10 @@ data class UsbSettingsState(
     val isUsbActive: Boolean get() = system.usb
     val isConfigurationEnabled: Boolean
         get() = system.developerOptions || settings.alsoHideDevOptions || settings.allowWithoutDevOptions
+
+    /** ADB that is already on can be turned off even while the configuration is locked. */
+    fun canActivate(enabled: Boolean): Boolean =
+        hasPermission && (isConfigurationEnabled || (system.usb && !enabled))
 }
 
 sealed interface UsbSettingsAction {
