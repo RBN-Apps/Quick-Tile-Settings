@@ -7,6 +7,8 @@ import com.rbn.qtsettings.data.*
 import com.rbn.qtsettings.feature.settings.domain.SettingsBackupAccess
 import com.rbn.qtsettings.feature.dns.data.DnsSettingsStore
 import com.rbn.qtsettings.feature.automation.data.AutomationSettingsStore
+import com.rbn.qtsettings.feature.keepscreenon.data.KeepScreenOnSettingsStore
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
 import com.rbn.qtsettings.feature.shortcuts.data.ShortcutSettingsStore
 import com.rbn.qtsettings.feature.usb.data.UsbSettingsStore
 import com.rbn.qtsettings.feature.usb.domain.UsbSettings
@@ -18,7 +20,8 @@ class SettingsBackupStore(
     private val dnsStore: DnsSettingsStore,
     private val usbStore: UsbSettingsStore,
     private val automationStore: AutomationSettingsStore,
-    private val shortcutStore: ShortcutSettingsStore
+    private val shortcutStore: ShortcutSettingsStore,
+    private val keepScreenOnStore: KeepScreenOnSettingsStore
 ) : SettingsBackupAccess {
     private val gson = Gson()
 
@@ -62,7 +65,17 @@ class SettingsBackupStore(
                     enabledShortcutIds = shortcutStore.enabledShortcutIds.value,
                     favoriteShortcutIds = shortcutStore.favoriteShortcutIds.value,
                     allowPinnedShortcutsWhenDisabled = shortcutStore.allowPinnedShortcutsWhenDisabled.value
-                )
+                ),
+                keepScreenOn = keepScreenOnStore.state.value.let { keepScreenOn ->
+                    KeepScreenOnSettingsBackup(
+                        timeouts = keepScreenOn.timeouts.map {
+                            KeepScreenOnTimeoutBackup((it.duration as? KeepScreenOnDuration.Minutes)?.value ?: 0, it.inCycle)
+                        },
+                        turnOffOnLock = keepScreenOn.turnOffOnLock,
+                        requireUnlock = keepScreenOn.requireUnlock,
+                        manualOrder = keepScreenOn.manualOrder
+                    )
+                }
             )
         )
     }
@@ -78,7 +91,8 @@ class SettingsBackupStore(
             throw IllegalArgumentException("Unsupported backup version: ${backup.schemaVersion}")
         }
 
-        val validatedBackup = SettingsBackupValidator(shortcutStore.shortcutMaxCount.value).validate(backup)
+        val validatedBackup = SettingsBackupValidator(shortcutStore.shortcutMaxCount.value,
+            keepScreenOnStore.state.value.timeouts.map { it.duration }).validate(backup)
         val dns = validatedBackup.dns
         val usb = validatedBackup.usb
         val shortcuts = validatedBackup.shortcuts
@@ -87,6 +101,7 @@ class SettingsBackupStore(
             dnsStore.writeTo(this, dns)
             automationStore.writeTo(this, dns)
             shortcutStore.writeTo(this, shortcuts)
+            validatedBackup.keepScreenOn?.let { keepScreenOnStore.writeTo(this, it) }
 
             usbStore.writeTo(this, UsbSettings(
                 toggleEnable = usb.toggleEnable,
@@ -103,6 +118,7 @@ class SettingsBackupStore(
         usbStore.refresh()
         dnsStore.refresh()
         automationStore.refresh()
+        keepScreenOnStore.refresh()
 
         shortcutStore.restore(shortcuts)
     }

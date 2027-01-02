@@ -15,6 +15,7 @@ fun Intent.resolveTileArea(wifiScanSupported: Boolean): AppArea? {
         text.contains("PrivateDnsTileService") -> AppArea.Dns
         text.contains("UsbDebuggingTileService") -> AppArea.Usb
         text.contains("WifiScanThrottleTileService") -> AppArea.WifiScan.takeIf { wifiScanSupported }
+        text.contains("KeepScreenOnTileService") -> AppArea.KeepScreenOn
         else -> null
     }
 }

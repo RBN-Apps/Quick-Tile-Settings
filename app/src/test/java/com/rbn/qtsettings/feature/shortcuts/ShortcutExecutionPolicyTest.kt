@@ -22,6 +22,16 @@ class ShortcutExecutionPolicyTest {
             ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF), ShortcutRequest.from(Constants.ACTION_WIFI_SCAN_THROTTLE_OFF))
     }
 
+    /** A timeout's ID depends on the minutes its intent names, so START resolves it later, like custom DNS. */
+    @Test fun keepScreenOnActionsMapToTheirTileAndShortcutIds() {
+        assertEquals(ShortcutRequest(Constants.ACTION_KEEP_SCREEN_ON_START, ShortcutTile.KeepScreenOn, null),
+            ShortcutRequest.from(Constants.ACTION_KEEP_SCREEN_ON_START))
+        assertEquals(ShortcutRequest(Constants.ACTION_KEEP_SCREEN_ON_NEXT, ShortcutTile.KeepScreenOn, null),
+            ShortcutRequest.from(Constants.ACTION_KEEP_SCREEN_ON_NEXT))
+        assertEquals(ShortcutRequest(Constants.ACTION_KEEP_SCREEN_ON_OFF, ShortcutTile.KeepScreenOn,
+            ShortcutCatalog.SHORTCUT_ID_KEEP_SCREEN_ON_OFF), ShortcutRequest.from(Constants.ACTION_KEEP_SCREEN_ON_OFF))
+    }
+
     @Test fun everyPublishedActionIsRecognised_andOthersAreIgnored() {
         listOf(Constants.ACTION_DNS_OFF, Constants.ACTION_DNS_AUTO, Constants.ACTION_DNS_ADGUARD,
             Constants.ACTION_DNS_CLOUDFLARE, Constants.ACTION_DNS_QUAD9, Constants.ACTION_DNS_CUSTOM)

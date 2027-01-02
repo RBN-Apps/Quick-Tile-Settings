@@ -3,6 +3,7 @@ package com.rbn.qtsettings.feature.shortcuts.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -49,8 +50,9 @@ internal fun ShortcutSettingsScreen(
         }
         sections.forEach { section ->
             item(key = section.name) {
-                // The last, short section can align with the top of the viewport too.
-                Box(if (section == sections.last()) Modifier.fillParentMaxHeight() else Modifier) {
+                Box {
+                    // The last section can align with the top of the viewport too, however short it is.
+                    if (section == sections.last()) Spacer(Modifier.fillParentMaxHeight())
                     ShortcutSectionHighlight(entrySection == section) { highlight ->
                         ShortcutGroup(
                             modifier = highlight,
@@ -58,11 +60,13 @@ internal fun ShortcutSettingsScreen(
                                 ShortcutSection.Dns -> R.string.setting_title_private_dns
                                 ShortcutSection.Usb -> R.string.setting_title_usb_debugging
                                 ShortcutSection.WifiScan -> R.string.setting_title_wifi_scan
+                                ShortcutSection.KeepScreenOn -> R.string.setting_title_keep_screen_on
                             }),
                             items = when (section) {
                                 ShortcutSection.Dns -> state.dnsItems
                                 ShortcutSection.Usb -> state.usbItems
                                 ShortcutSection.WifiScan -> state.wifiScanItems
+                                ShortcutSection.KeepScreenOn -> state.keepScreenOnItems
                             },
                             enabledShortcutIds = state.configuration.enabledIds,
                             favoriteShortcutIds = state.configuration.favoriteIds,

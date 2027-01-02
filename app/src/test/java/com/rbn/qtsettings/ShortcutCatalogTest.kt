@@ -1,6 +1,7 @@
 package com.rbn.qtsettings
 
 import com.rbn.qtsettings.data.DnsHostnameEntry
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -139,7 +140,7 @@ class ShortcutCatalogTest {
     // === getAvailableShortcutIds ===
 
     @Test
-    fun getAvailableShortcutIds_emptyHostnames_containsAllNineBuiltIns() {
+    fun getAvailableShortcutIds_emptyHostnames_containsBuiltInsAndDefaultKeepScreenOnTimeouts() {
         val result = ShortcutCatalog.getAvailableShortcutIds(emptyList())
         val expected = setOf(
             ShortcutCatalog.SHORTCUT_ID_DNS_OFF,
@@ -150,7 +151,13 @@ class ShortcutCatalogTest {
             ShortcutCatalog.SHORTCUT_ID_USB_ON,
             ShortcutCatalog.SHORTCUT_ID_USB_OFF,
             ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON,
-            ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF
+            ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF,
+            "keep_screen_on_timeout_5",
+            "keep_screen_on_timeout_10",
+            "keep_screen_on_timeout_30",
+            "keep_screen_on_timeout_60",
+            ShortcutCatalog.SHORTCUT_ID_KEEP_SCREEN_ON_UNLIMITED,
+            ShortcutCatalog.SHORTCUT_ID_KEEP_SCREEN_ON_OFF
         )
         assertEquals(expected, result)
     }
@@ -173,7 +180,7 @@ class ShortcutCatalogTest {
             )
         )
         val result = ShortcutCatalog.getAvailableShortcutIds(predefined)
-        assertEquals("Predefined entries must not grow the ID set beyond 9", 9, result.size)
+        assertEquals("Predefined entries must not grow the ID set beyond 15", 15, result.size)
     }
 
     @Test
@@ -189,7 +196,7 @@ class ShortcutCatalogTest {
         )
         val result = ShortcutCatalog.getAvailableShortcutIds(custom)
 
-        assertEquals("Expected 10 IDs (9 built-in + 1 custom)", 10, result.size)
+        assertEquals("Expected 16 IDs (15 built-in + 1 custom)", 16, result.size)
         assertTrue(
             "Custom ID 'dns_custom_$uuid' must be present",
             result.contains("dns_custom_$uuid")
@@ -208,7 +215,7 @@ class ShortcutCatalogTest {
         }
         val result = ShortcutCatalog.getAvailableShortcutIds(customs)
 
-        assertEquals("Expected 12 IDs (9 built-in + 3 custom)", 12, result.size)
+        assertEquals("Expected 18 IDs (15 built-in + 3 custom)", 18, result.size)
         customs.forEach { entry ->
             assertTrue(
                 "Custom ID for '${entry.name}' must be present",
@@ -222,7 +229,7 @@ class ShortcutCatalogTest {
         val supported = ShortcutCatalog.getAvailableShortcutIds(emptyList())
         val unsupported = ShortcutCatalog.getAvailableShortcutIds(emptyList(), wifiScanSupported = false)
         assertEquals(supported - ShortcutCatalog.wifiScanShortcutIds, unsupported)
-        assertEquals(7, unsupported.size)
+        assertEquals(13, unsupported.size)
     }
 
     @Test
@@ -231,6 +238,19 @@ class ShortcutCatalogTest {
         val unsupported = ShortcutCatalog.getOrderedShortcutIds(emptyList(),
             favoriteShortcutIds = setOf(ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON), wifiScanSupported = false)
         assertEquals(supported.filterNot { it in ShortcutCatalog.wifiScanShortcutIds }, unsupported)
+    }
+
+    @Test
+    fun keepScreenOnShortcutIds_followTheKeptTimeoutsInListOrder_thenOff() {
+        val timeouts = listOf(KeepScreenOnDuration.Minutes(90), KeepScreenOnDuration.Unlimited, KeepScreenOnDuration.Minutes(2))
+        val expected = listOf("keep_screen_on_timeout_90", ShortcutCatalog.SHORTCUT_ID_KEEP_SCREEN_ON_UNLIMITED,
+            "keep_screen_on_timeout_2", ShortcutCatalog.SHORTCUT_ID_KEEP_SCREEN_ON_OFF)
+
+        assertEquals(expected, ShortcutCatalog.getOrderedShortcutIds(emptyList(), keepScreenOnTimeouts = timeouts).takeLast(4))
+        val available = ShortcutCatalog.getAvailableShortcutIds(emptyList(), keepScreenOnTimeouts = timeouts)
+        assertTrue(available.containsAll(expected))
+        // A removed timeout is no longer an action anywhere.
+        assertFalse("keep_screen_on_timeout_5" in available)
     }
 
     // === getOrderedShortcutIds ===
@@ -247,7 +267,13 @@ class ShortcutCatalogTest {
             ShortcutCatalog.SHORTCUT_ID_USB_ON,
             ShortcutCatalog.SHORTCUT_ID_USB_OFF,
             ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON,
-            ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF
+            ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF,
+            "keep_screen_on_timeout_5",
+            "keep_screen_on_timeout_10",
+            "keep_screen_on_timeout_30",
+            "keep_screen_on_timeout_60",
+            ShortcutCatalog.SHORTCUT_ID_KEEP_SCREEN_ON_UNLIMITED,
+            ShortcutCatalog.SHORTCUT_ID_KEEP_SCREEN_ON_OFF
         )
         assertEquals(expectedOrder, result)
     }
@@ -271,7 +297,7 @@ class ShortcutCatalogTest {
             dnsAutoIndex < customIndex
         )
         assertTrue("Custom entry must preserve its effective DNS position", customIndex < adGuardIndex)
-        assertEquals("Total entries: 9 built-in + 1 custom", 10, result.size)
+        assertEquals("Total entries: 15 built-in + 1 custom", 16, result.size)
     }
 
     @Test
@@ -353,7 +379,7 @@ class ShortcutCatalogTest {
             1,
             result.count { it == ShortcutCatalog.SHORTCUT_ID_DNS_ADGUARD }
         )
-        assertEquals("Total must still be 9", 9, result.size)
+        assertEquals("Total must still be 15", 15, result.size)
     }
 
     @Test

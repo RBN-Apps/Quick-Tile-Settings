@@ -33,6 +33,8 @@ import com.rbn.qtsettings.feature.privileged.presentation.PrivilegedSetupComplet
 import com.rbn.qtsettings.feature.privileged.presentation.PrivilegedTileUse
 import com.rbn.qtsettings.feature.wifiscan.presentation.ScanThrottleRoot
 import com.rbn.qtsettings.feature.wifiscan.presentation.ScanThrottleViewModel
+import com.rbn.qtsettings.feature.keepscreenon.presentation.KeepScreenOnRoot
+import com.rbn.qtsettings.feature.keepscreenon.presentation.KeepScreenOnViewModel
 import com.rbn.qtsettings.app.navigation.AppDestination
 import com.rbn.qtsettings.app.navigation.AppArea
 import com.rbn.qtsettings.app.navigation.AppNavigationContent
@@ -64,7 +66,7 @@ private class PrivilegedTile(@param:StringRes val title: Int, val icon: ImageVec
 
 private val AppArea.privilegedTile: PrivilegedTile? get() = when (this) {
     AppArea.WifiScan -> PrivilegedTile(R.string.wifi_scan_title, Icons.Default.Wifi, OnboardingTile.WifiScan)
-    AppArea.Dns, AppArea.Usb -> null
+    AppArea.Dns, AppArea.Usb, AppArea.KeepScreenOn -> null
 }
 
 /** Binds feature owners to the app shell and Navigation 3 destinations. */
@@ -77,6 +79,7 @@ fun AppRoot(
     automationViewModel: AutomationViewModel,
     shortcutViewModelFactory: ViewModelProvider.Factory,
     scanThrottleViewModelFactory: ViewModelProvider.Factory,
+    keepScreenOnViewModelFactory: ViewModelProvider.Factory,
     privilegedAccessViewModelFactory: ViewModelProvider.Factory,
     externalArea: AppArea?,
     externalAccessSetup: Boolean,
@@ -115,7 +118,8 @@ fun AppRoot(
         it.privilegedTile != null && (it != AppArea.WifiScan || wifiScanSupported)
     }
     LaunchedEffect(initialized, hasPermission, helpShown, externalArea) {
-        if (externalArea == null && navigation.area !in privilegedTiles && initialized && !hasPermission && !helpShown) showPermissionHelp()
+        // Keep screen on needs no permission, and privileged tiles have their own setup page.
+        if (externalArea == null && navigation.area != AppArea.KeepScreenOn && navigation.area !in privilegedTiles && initialized && !hasPermission && !helpShown) showPermissionHelp()
     }
     val snackbar = remember { SnackbarHostState() }
     AppStatusEffects(settingsViewModel, automationViewModel, snackbar)
@@ -149,7 +153,7 @@ fun AppRoot(
                 UsbSettingsRoot(usbViewModel, showPermissionHelp, route, { destination ->
                     if (destination == AppDestination.ShortcutSettings) navigation.openAreaShortcuts()
                     else navigation.open(destination)
-                })
+                }, onAddTile = onAddTile?.let { add -> { onResult -> add(OnboardingTile.Usb, onResult) } })
             } else if (route == AppRoute.Dns || route == AppRoute.DnsProviders ||
                 route == AppRoute.DnsAutomation || route == AppRoute.DnsRevert ||
                 route == AppRoute.DnsWifiTarget || route == AppRoute.DnsMobileTarget ||
@@ -157,7 +161,8 @@ fun AppRoot(
                 DnsSettingsRoot(dnsViewModel, showPermissionHelp, route, { destination ->
                     if (destination == AppDestination.ShortcutSettings) navigation.openAreaShortcuts()
                     else navigation.open(destination)
-                }) { automationRoute, providers ->
+                }, onAddTile = onAddTile?.let { add -> { onResult -> add(OnboardingTile.Dns, onResult) } }
+                ) { automationRoute, providers ->
                     AutomationRoot(automationViewModel, ruleEditor, providers, automationRoute,
                         onOpen = navigation::open, onEditRule = navigation::openWifiRule,
                         onOpenRuleTarget = navigation::openWifiRuleTarget,
@@ -167,7 +172,14 @@ fun AppRoot(
                 val scanThrottle: ScanThrottleViewModel = viewModel(factory = scanThrottleViewModelFactory)
                 ScanThrottleRoot(scanThrottle, onOpenAccess = navigation::openPrivilegedAccess,
                     onOpenShortcuts = navigation::openAreaShortcuts,
-                    onRequestShizukuPermission = onRequestShizukuPermission)
+                    onRequestShizukuPermission = onRequestShizukuPermission,
+                    onAddTile = onAddTile?.let { add -> { onResult -> add(OnboardingTile.WifiScan, onResult) } })
+            } else if (route == AppRoute.KeepScreenOn || route == AppRoute.KeepScreenOnTimeouts || route == AppRoute.KeepScreenOnEnding) {
+                val keepScreenOn: KeepScreenOnViewModel = viewModel(factory = keepScreenOnViewModelFactory)
+                KeepScreenOnRoot(keepScreenOn, route, { destination ->
+                    if (destination == AppDestination.ShortcutSettings) navigation.openAreaShortcuts()
+                    else navigation.open(destination)
+                }, onAddTile = onAddTile?.let { add -> { onResult -> add(OnboardingTile.KeepScreenOn, onResult) } })
             } else if (route is AppRoute.PrivilegedAccess) {
                 val access: PrivilegedAccessViewModel = viewModel(factory = privilegedAccessViewModelFactory)
                 val origin = route.origin?.takeIf { it in privilegedTiles }
@@ -193,6 +205,7 @@ fun AppRoot(
                         AppArea.Dns -> ShortcutSection.Dns
                         AppArea.Usb -> ShortcutSection.Usb
                         AppArea.WifiScan -> ShortcutSection.WifiScan
+                        AppArea.KeepScreenOn -> ShortcutSection.KeepScreenOn
                     })
             } else if (route == AppRoute.ShortcutHelp) {
                 ShortcutHelpRoot(shortcutViewModelFactory, showPermissionHelp, Modifier.fillMaxSize())

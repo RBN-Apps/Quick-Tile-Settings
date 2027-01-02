@@ -34,7 +34,16 @@ object Constants {
     const val ACTION_USB_OFF = "com.rbn.qtsettings.action.USB_OFF"
     const val ACTION_WIFI_SCAN_THROTTLE_ON = "com.rbn.qtsettings.action.WIFI_SCAN_THROTTLE_ON"
     const val ACTION_WIFI_SCAN_THROTTLE_OFF = "com.rbn.qtsettings.action.WIFI_SCAN_THROTTLE_OFF"
+    /** Only the Keep screen on tile sends this, for a locked tap; it is not a launcher shortcut. */
+    const val ACTION_KEEP_SCREEN_ON_NEXT = "com.rbn.qtsettings.action.KEEP_SCREEN_ON_NEXT"
+    /** Starts the timeout named by [EXTRA_KEEP_SCREEN_ON_MINUTES]. */
+    const val ACTION_KEEP_SCREEN_ON_START = "com.rbn.qtsettings.action.KEEP_SCREEN_ON_START"
+    const val ACTION_KEEP_SCREEN_ON_OFF = "com.rbn.qtsettings.action.KEEP_SCREEN_ON_OFF"
 
     // Shortcut intent extras
     const val EXTRA_DNS_ENTRY_ID = "extra_dns_entry_id"
+    /** Minutes of a Keep screen on timeout, `0` for unlimited. */
+    const val EXTRA_KEEP_SCREEN_ON_MINUTES = "extra_keep_screen_on_minutes"
+    /** A tile tap that needs the unlock first; only this app can reach the unexported target. */
+    const val EXTRA_FROM_TILE = "extra_from_tile"
 }

@@ -12,7 +12,11 @@ import androidx.compose.runtime.remember
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.rbn.qtsettings.core.designsystem.theme.QuickTileSettingsTheme
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnResult
+import com.rbn.qtsettings.feature.keepscreenon.presentation.label
 import com.rbn.qtsettings.feature.shortcuts.presentation.*
+import com.rbn.qtsettings.services.KeepScreenOnTileService
 import com.rbn.qtsettings.services.PrivateDnsTileService
 import com.rbn.qtsettings.services.UsbDebuggingTileService
 import com.rbn.qtsettings.services.WifiScanThrottleTileService
@@ -35,25 +39,29 @@ class QuickActionDialogActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setShowWhenLocked(true)
 
-        // Wi-Fi scan throttling needs a chosen Root/Shizuku method, not WRITE_SECURE_SETTINGS.
-        if (resolveTileType() == TileType.WIFI_SCAN) {
-            // The tile service is disabled on Android 10; a stale request has nothing to offer.
-            if (!wifiScanSupported) {
-                Toast.makeText(this, R.string.shortcut_wifi_scan_unsupported, Toast.LENGTH_LONG).show()
-                finish()
+        when (resolveTileType()) {
+            // Keeping the screen on needs no permission at all.
+            TileType.KEEP_SCREEN_ON -> Unit
+            // Wi-Fi scan throttling needs a chosen Root/Shizuku method, not WRITE_SECURE_SETTINGS.
+            TileType.WIFI_SCAN -> {
+                // The tile service is disabled on Android 10; a stale request has nothing to offer.
+                if (!wifiScanSupported) {
+                    Toast.makeText(this, R.string.shortcut_wifi_scan_unsupported, Toast.LENGTH_LONG).show()
+                    finish()
+                    return
+                }
+                if (container.privilegedAccess.state.value.method == null) {
+                    openApp(TileType.WIFI_SCAN, setup = true)
+                    return
+                }
+            }
+            else -> if (!PermissionUtils.hasWriteSecureSettingsPermission(this)) {
+                Toast.makeText(this, R.string.toast_permission_not_granted_adb, Toast.LENGTH_LONG)
+                    .show()
+                openApp(resolveTileType())
                 return
             }
-            if (container.privilegedAccess.state.value.method == null) {
-                openApp(TileType.WIFI_SCAN, setup = true)
-                return
-            }
-        } else if (!PermissionUtils.hasWriteSecureSettingsPermission(this)) {
-            Toast.makeText(this, R.string.toast_permission_not_granted_adb, Toast.LENGTH_LONG)
-                .show()
-            openApp(resolveTileType())
-            return
         }
-
 
         setContent {
             QuickTileSettingsTheme {
@@ -99,6 +107,9 @@ class QuickActionDialogActivity : ComponentActivity() {
                 flattenedComponent.contains(WifiScanThrottleTileService::class.java.name) ->
                     ComponentName(this@QuickActionDialogActivity, WifiScanThrottleTileService::class.java)
 
+                flattenedComponent.contains(KeepScreenOnTileService::class.java.name) ->
+                    ComponentName(this@QuickActionDialogActivity, KeepScreenOnTileService::class.java)
+
                 else -> null
             }
     }
@@ -106,7 +117,7 @@ class QuickActionDialogActivity : ComponentActivity() {
     private fun buildQuickActions(tileType: TileType): List<QuickAction> {
         return QuickActionResolver.buildQuickActions(this, container.dnsSettingsStore.read(), container.usbSettingsStore.read(),
             tileType, scanThrottleConfigured = container.privilegedAccess.state.value.method != null,
-            wifiScanSupported = wifiScanSupported)
+            wifiScanSupported = wifiScanSupported, keepScreenOn = container.stores.keepScreenOn.read())
     }
 
     private fun runQuickAction(action: QuickAction) {
@@ -117,6 +128,7 @@ class QuickActionDialogActivity : ComponentActivity() {
 
             is QuickActionKind.UsbDebugging -> container.usbSettingsStore.read().requireUnlock
             is QuickActionKind.ScanThrottle -> container.scanThrottleActions.state.value.requireUnlock
+            is QuickActionKind.KeepScreenOn -> container.stores.keepScreenOn.read().requireUnlock
         }
 
         val keyguardManager = getSystemService(KeyguardManager::class.java)
@@ -151,6 +163,11 @@ class QuickActionDialogActivity : ComponentActivity() {
                 try { ScanThrottleQuickActions.apply(this@QuickActionDialogActivity, container.scanThrottleActions, kind.enable) }
                 finally { finish() }
             }
+            return
+        }
+        if (kind is QuickActionKind.KeepScreenOn) {
+            // The dialog is in the foreground, so Android lets the keeper service start.
+            try { runKeepScreenOn(kind.duration) } finally { finish() }
             return
         }
         try {
@@ -236,13 +253,26 @@ class QuickActionDialogActivity : ComponentActivity() {
                     }
                 }
 
-                is QuickActionKind.ScanThrottle -> Unit // Handled asynchronously above.
+                is QuickActionKind.ScanThrottle, is QuickActionKind.KeepScreenOn -> Unit // Handled above.
             }
         } catch (_: Exception) {
             Toast.makeText(this, R.string.toast_error_saving_settings, Toast.LENGTH_SHORT).show()
         } finally {
             finish()
         }
+    }
+
+    private fun runKeepScreenOn(duration: KeepScreenOnDuration?) {
+        val controller = container.keepScreenOn
+        if (duration == null) {
+            controller.stop()
+            Toast.makeText(this, R.string.keep_screen_on_toast_off, Toast.LENGTH_SHORT).show()
+        } else if (controller.start(duration) == KeepScreenOnResult.Started) {
+            Toast.makeText(this, getString(R.string.keep_screen_on_toast_on, duration.label(resources)), Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, R.string.keep_screen_on_start_refused, Toast.LENGTH_LONG).show()
+        }
+        requestTileRefresh(KeepScreenOnTileService::class.java)
     }
 
     private fun handleDnsActionResult(
@@ -283,6 +313,7 @@ class QuickActionDialogActivity : ComponentActivity() {
             TileType.DNS -> PrivateDnsTileService::class.java.name
             TileType.USB -> UsbDebuggingTileService::class.java.name
             TileType.WIFI_SCAN -> WifiScanThrottleTileService::class.java.name.takeIf { wifiScanSupported }
+            TileType.KEEP_SCREEN_ON -> KeepScreenOnTileService::class.java.name
             TileType.ALL -> null
         }
 

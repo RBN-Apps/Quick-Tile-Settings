@@ -2,6 +2,7 @@ package com.rbn.qtsettings.feature.shortcuts.presentation
 
 import com.rbn.qtsettings.R
 import com.rbn.qtsettings.data.DnsHostnameEntry
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
 
 internal fun buildPrivateDnsShortcutItems(dnsHostnames: List<DnsHostnameEntry>): List<ShortcutUiItem> {
@@ -84,6 +85,22 @@ internal fun buildScanThrottleShortcutItems() = listOf(
             iconRes = R.drawable.ic_wifi_scan_off
         )
     )
+
+/** Every kept timeout in list order, then off: the choices of the tile's long-press dialog. */
+internal fun buildKeepScreenOnShortcutItems(timeouts: List<KeepScreenOnDuration>) = timeouts.map { duration ->
+    ShortcutUiItem(
+        id = ShortcutCatalog.getShortcutIdForKeepScreenOnTimeout(duration),
+        title = ShortcutText.KeepScreenOnLabel(duration),
+        subtitle = if (duration == KeepScreenOnDuration.Unlimited) ShortcutText.Resource(R.string.shortcut_keep_screen_on_unlimited_long)
+            else ShortcutText.KeepScreenOnTimed(duration),
+        iconRes = R.drawable.ic_keep_screen_on_active
+    )
+} + ShortcutUiItem(
+    id = ShortcutCatalog.SHORTCUT_ID_KEEP_SCREEN_ON_OFF,
+    title = ShortcutText.Resource(R.string.shortcut_keep_screen_on_off_short),
+    subtitle = ShortcutText.Resource(R.string.shortcut_keep_screen_on_off_long),
+    iconRes = R.drawable.ic_keep_screen_on_inactive
+)
 
 internal fun buildUsbShortcutItems() = listOf(
         ShortcutUiItem(

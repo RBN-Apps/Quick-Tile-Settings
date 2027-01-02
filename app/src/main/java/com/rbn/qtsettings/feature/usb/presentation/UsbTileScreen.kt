@@ -1,42 +1,28 @@
 package com.rbn.qtsettings.feature.usb.presentation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import com.rbn.qtsettings.R
 import com.rbn.qtsettings.core.designsystem.SettingsCycleEntryRow
+import com.rbn.qtsettings.core.designsystem.SettingsErrorText
 import com.rbn.qtsettings.core.designsystem.SettingsGroup
+import com.rbn.qtsettings.core.designsystem.SettingsPage
 import com.rbn.qtsettings.core.designsystem.SettingsSection
-import com.rbn.qtsettings.core.designsystem.theme.AppSpacing
 
 @Composable
 fun UsbTileScreen(state: UsbSettingsState, onAction: (UsbSettingsAction) -> Unit) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.sectionGap)
-    ) {
-        UsbTileContent(state, onAction)
-    }
+    SettingsPage { UsbTileContent(state, onAction) }
 }
 
 @Composable
 internal fun UsbTileContent(state: UsbSettingsState, onAction: (UsbSettingsAction) -> Unit) {
     val configurationEnabled = state.isConfigurationEnabled
-    SettingsSection(title = stringResource(R.string.usb_tile_cycle_title)) {
-        Text(
-            stringResource(R.string.usb_tile_cycle_explanation),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    SettingsSection(
+        title = stringResource(R.string.usb_tile_cycle_title),
+        description = stringResource(R.string.usb_tile_cycle_explanation)
+    ) {
         SettingsGroup(items = listOf(true, false), itemKey = { it }) { enabledState ->
             val label = stringResource(if (enabledState) R.string.usb_state_on else R.string.usb_state_off)
             SettingsCycleEntryRow(
@@ -56,17 +42,9 @@ internal fun UsbTileContent(state: UsbSettingsState, onAction: (UsbSettingsActio
             )
         }
         if (!configurationEnabled) {
-            Text(
-                stringResource(R.string.warning_developer_options_disabled_config),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error
-            )
+            SettingsErrorText(stringResource(R.string.warning_developer_options_disabled_config))
         } else if (!state.settings.toggleEnable && !state.settings.toggleDisable) {
-            Text(
-                stringResource(R.string.warning_at_least_one_usb_option),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error
-            )
+            SettingsErrorText(stringResource(R.string.warning_at_least_one_usb_option))
         }
     }
 }

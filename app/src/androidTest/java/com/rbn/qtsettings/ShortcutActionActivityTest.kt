@@ -9,6 +9,9 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.rbn.qtsettings.app.AppStores
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnSettings
+import com.rbn.qtsettings.feature.keepscreenon.domain.keepScreenOnDurationOf
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
 import com.rbn.qtsettings.utils.Constants
 import com.rbn.qtsettings.platform.permissions.PermissionUtils
@@ -18,6 +21,7 @@ import java.io.InputStreamReader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Test
@@ -115,6 +119,12 @@ class ShortcutActionActivityTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             prefsManager.shortcuts.setShortcutExposureEnabled(shortcutId, enabled)
         }
+    }
+
+    /** The launcher shows a limited number of shortcuts, so expose exactly the ones a test needs. */
+    private fun exposeOnly(vararg ids: String) = InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        prefsManager.shortcuts.state.value.enabledIds.forEach { prefsManager.shortcuts.setShortcutExposureEnabled(it, false) }
+        ids.forEach { assertTrue(it, prefsManager.shortcuts.setShortcutExposureEnabled(it, true)) }
     }
 
     private fun setAllowPinnedShortcutsWhenDisabled(enabled: Boolean) {
@@ -339,7 +349,8 @@ class ShortcutActionActivityTest {
         val customEntry = prefsManager.dns.dnsHostnames.value.first {
             !it.isPredefined && it.hostname == customHostname
         }
-        setShortcutEnabled(ShortcutCatalog.getShortcutIdForDnsEntry(customEntry), true)
+        // setUp fills the launcher's limit with the built-in actions, so a new entry needs its own slot.
+        exposeOnly(ShortcutCatalog.getShortcutIdForDnsEntry(customEntry))
 
         launchWithAction(Constants.ACTION_DNS_CUSTOM) {
             putExtra(Constants.EXTRA_DNS_ENTRY_ID, customEntry.id)
@@ -519,6 +530,82 @@ class ShortcutActionActivityTest {
             getGlobalString(Constants.PRIVATE_DNS_MODE)
         )
         Log.i(TAG, "Unknown action leaves system settings unchanged")
+    }
+
+    // === Keep screen on actions ===
+
+    private val keepScreenOn get() = (context.applicationContext as QuickTileSettingsApplication).container.keepScreenOn
+
+    private fun stopKeepScreenOn() = InstrumentationRegistry.getInstrumentation().runOnMainSync { keepScreenOn.stop() }
+
+    private fun useDefaultKeepScreenOnSettings() = InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        prefsManager.keepScreenOn.write(KeepScreenOnSettings())
+    }
+
+    private fun timeoutShortcut(minutes: Int) =
+        ShortcutCatalog.getShortcutIdForKeepScreenOnTimeout(checkNotNull(keepScreenOnDurationOf(minutes)))
+
+    private fun startTimeout(minutes: Int) =
+        launchWithAction(Constants.ACTION_KEEP_SCREEN_ON_START) { putExtra(Constants.EXTRA_KEEP_SCREEN_ON_MINUTES, minutes) }
+
+    /** Needs no permission; the transparent activity is in the foreground, so the keeper may start. */
+    @Test
+    fun shortcutActionActivity_keep_screen_onActions_matchTheTilesLongPressChoices() {
+        useDefaultKeepScreenOnSettings()
+        stopKeepScreenOn()
+        exposeOnly(timeoutShortcut(0), timeoutShortcut(10), ShortcutCatalog.SHORTCUT_ID_KEEP_SCREEN_ON_OFF)
+        try {
+            startTimeout(0).use { }
+            assertEquals(KeepScreenOnDuration.Unlimited, keepScreenOn.state.value.active)
+            startTimeout(10).use { }
+            assertEquals(KeepScreenOnDuration.Minutes(10), keepScreenOn.state.value.active)
+            launchWithAction(Constants.ACTION_KEEP_SCREEN_ON_OFF).use { }
+            assertFalse(keepScreenOn.state.value.isActive)
+            // The tile's own step is not a launcher shortcut; without the tile's mark it is refused.
+            launchWithAction(Constants.ACTION_KEEP_SCREEN_ON_NEXT).use { }
+            assertFalse(keepScreenOn.state.value.isActive)
+        } finally {
+            stopKeepScreenOn()
+        }
+    }
+
+    @Test
+    fun shortcutActionActivity_hiddenOrRemovedKeepScreenOnTimeout_isRefused() {
+        useDefaultKeepScreenOnSettings()
+        stopKeepScreenOn()
+        exposeOnly(timeoutShortcut(30))
+        try {
+            startTimeout(10).use { }
+            assertFalse("A hidden timeout shortcut must not run", keepScreenOn.state.value.isActive)
+
+            // A pinned shortcut may run while hidden, but not once its timeout is gone.
+            setAllowPinnedShortcutsWhenDisabled(true)
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                prefsManager.keepScreenOn.write(KeepScreenOnSettings().withoutTimeout(KeepScreenOnDuration.Minutes(30)))
+            }
+            assertFalse(timeoutShortcut(30) in prefsManager.shortcuts.state.value.enabledIds)
+            startTimeout(30).use { }
+            assertFalse("A removed timeout must not run", keepScreenOn.state.value.isActive)
+            startTimeout(10).use { }
+            assertEquals(KeepScreenOnDuration.Minutes(10), keepScreenOn.state.value.active)
+        } finally {
+            stopKeepScreenOn()
+            useDefaultKeepScreenOnSettings()
+        }
+    }
+
+    /** A locked tap on the tile is not a launcher shortcut, so hiding the shortcuts does not block it. */
+    @Test
+    fun shortcutActionActivity_keep_screen_onTapFromTile_ignoresShortcutExposure() {
+        useDefaultKeepScreenOnSettings()
+        stopKeepScreenOn()
+        exposeOnly()
+        try {
+            launchWithAction(Constants.ACTION_KEEP_SCREEN_ON_NEXT) { putExtra(Constants.EXTRA_FROM_TILE, true) }.use { }
+            assertEquals(KeepScreenOnDuration.Minutes(5), keepScreenOn.state.value.active)
+        } finally {
+            stopKeepScreenOn()
+        }
     }
 
     // === Untrusted callers and unsupported devices ===

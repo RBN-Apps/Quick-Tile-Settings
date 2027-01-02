@@ -98,6 +98,7 @@ class MainActivity : ComponentActivity() {
                     automationViewModel = automationViewModel,
                     shortcutViewModelFactory = (application as QuickTileSettingsApplication).container.shortcutViewModelFactory,
                     scanThrottleViewModelFactory = (application as QuickTileSettingsApplication).container.scanThrottleViewModelFactory,
+                    keepScreenOnViewModelFactory = (application as QuickTileSettingsApplication).container.keepScreenOnViewModelFactory,
                     privilegedAccessViewModelFactory = (application as QuickTileSettingsApplication).container.privilegedAccessViewModelFactory,
                     externalArea = externalArea,
                     externalAccessSetup = externalAccessSetup,

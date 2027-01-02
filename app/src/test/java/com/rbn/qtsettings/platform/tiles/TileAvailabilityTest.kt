@@ -34,7 +34,7 @@ class TileAvailabilityTest {
         val info = context.packageManager.getActivityInfo(ComponentName(context, ShortcutActionActivity::class.java), 0)
         assertFalse(info.exported)
         listOf(Constants.ACTION_WIFI_SCAN_THROTTLE_ON, Constants.ACTION_WIFI_SCAN_THROTTLE_OFF,
-            Constants.ACTION_USB_ON, Constants.ACTION_DNS_OFF).forEach { action ->
+            Constants.ACTION_USB_ON, Constants.ACTION_DNS_OFF, Constants.ACTION_KEEP_SCREEN_ON_START).forEach { action ->
             val matches = context.packageManager.queryIntentActivities(Intent(action), PackageManager.MATCH_ALL)
             assertTrue("$action must not resolve to an activity", matches.isEmpty())
         }

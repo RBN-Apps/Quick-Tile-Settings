@@ -123,11 +123,11 @@
 
     <string name="dns_select_hostnames_for_cycle">Poskytovatelé DNS</string>
     <string name="dns_sort_content_description">Zvolit třídění DNS seznamu</string>
-    <string name="dns_sort_manual">Ručně</string>
+    <string name="list_sort_manual">Ručně</string>
     <string name="dns_sort_alphabetical">Abecední (A–Z)</string>
     <string name="dns_manual_reorder_hint">Podržte úchyt a přetažením změňte pořadí DNS.</string>
-    <string name="dns_move_up">Nahoru</string>
-    <string name="dns_move_down">Dolů</string>
+    <string name="list_move_up">Nahoru</string>
+    <string name="list_move_down">Dolů</string>
     <string name="dns_reorder_entry">Přemístit %1$s (%2$s)</string>
     <string name="dns_entry_actions">Akce pro %1$s (%2$s)</string>
     <string name="dns_set_active_mode">Nastavit %1$s jako aktivní DNS</string>
@@ -505,7 +505,7 @@
     <string name="onboarding_next">Další</string>
     <string name="onboarding_later">Nastavit později</string>
     <string name="onboarding_finish">Dokončit nastavení</string>
-    <string name="onboarding_welcome_subtitle">Přepínejte privátní DNS, ladění USB a omezení skenování Wi-Fi z rychlého nastavení.</string>
+    <string name="onboarding_welcome_subtitle">Přepínejte privátní DNS, ladění USB a omezení skenování Wi-Fi nebo nechte obrazovku zapnutou přímo z rychlého nastavení.</string>
     <string name="onboarding_tiles_title">Co dělají dlaždice</string>
     <string name="onboarding_tiles_subtitle">Zvolte, co se stane po klepnutí na jednotlivé dlaždice.</string>
     <string name="onboarding_highlight_dns">Jedinou dlaždicí přepínejte mezi vypnuto, automatikou a vlastními poskytovateli DNS.</string>
@@ -531,7 +531,7 @@
     <string name="onboarding_pending_subtitle">Privátní DNS a ladění USB vyžadují oprávnění WRITE_SECURE_SETTINGS. Omezení skenování Wi-Fi nikoli; nastavuje se přes Root nebo Shizuku na vlastní stránce.</string>
     <string name="onboarding_pending_hint">V nastavení můžete pokračovat v sekci Nápověda a info.</string>
     <string name="onboarding_add_tile_title">Přidejte dlaždice</string>
-    <string name="onboarding_add_tile_summary">Stáhněte panel rychlého nastavení, otevřete režim úprav a přetáhněte do něj Privátní DNS, Ladění USB nebo Omezení skenování Wi-Fi.</string>
+    <string name="onboarding_add_tile_summary">Stáhněte panel rychlého nastavení, otevřete režim úprav a přetáhněte do něj Privátní DNS, Ladění USB, Omezení skenování Wi-Fi nebo Keep screen on.</string>
     <string name="onboarding_replay_title">Zobrazit úvod znovu</string>
     <string name="onboarding_replay_summary">Znovu zobrazí úvod a nastavení oprávnění.</string>
     <string name="onboarding_tile_add_summary">Přidat do panelu rychlého nastavení</string>

@@ -2,12 +2,16 @@ package com.rbn.qtsettings.app
 
 import android.content.Context
 import android.net.wifi.WifiManager
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.rbn.qtsettings.feature.automation.domain.VpnAutomation
 import com.rbn.qtsettings.feature.automation.presentation.AutomationViewModel
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnController
+import com.rbn.qtsettings.feature.keepscreenon.presentation.KeepScreenOnViewModel
+import com.rbn.qtsettings.platform.keepscreenon.AndroidScreenOnKeeper
 import com.rbn.qtsettings.feature.dns.domain.DnsActions
 import com.rbn.qtsettings.feature.dns.domain.DnsAutoRevert
 import com.rbn.qtsettings.feature.dns.presentation.DnsSettingsViewModel
@@ -75,6 +79,18 @@ class AppContainer(context: Context) {
             return ScanThrottleViewModel(scanThrottleActions) as T
         }
     }
+    // One screen-on session per process, shared by the tile, the app page and the notification.
+    val keepScreenOn by lazy {
+        KeepScreenOnController(stores.keepScreenOn, AndroidScreenOnKeeper(applicationContext), revertScope,
+            SystemClock::elapsedRealtime)
+    }
+    val keepScreenOnViewModelFactory = object : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            require(modelClass == KeepScreenOnViewModel::class.java)
+            @Suppress("UNCHECKED_CAST")
+            return KeepScreenOnViewModel(stores.keepScreenOn, keepScreenOn) as T
+        }
+    }
     val usbSettingsStore get() = stores.usb
     val usbActions by lazy { UsbActions(AndroidUsbSystemGateway(applicationContext)) }
     val usbAutoRevert by lazy { UsbAutoRevert(usbActions, revertScope) }
@@ -111,7 +127,8 @@ class AppContainer(context: Context) {
             require(modelClass == ShortcutSettingsViewModel::class.java)
             @Suppress("UNCHECKED_CAST")
             return ShortcutSettingsViewModel(
-                shortcutSettingsStore, dnsSettingsStore.dnsHostnames, extras.createSavedStateHandle()
+                shortcutSettingsStore, dnsSettingsStore.dnsHostnames, extras.createSavedStateHandle(),
+                stores.keepScreenOn.state
             ) as T
         }
     }

@@ -5,6 +5,9 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import com.rbn.qtsettings.R
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnSettings
 import com.rbn.qtsettings.app.AppStores
 import com.rbn.qtsettings.feature.shortcuts.presentation.QuickActionKind
 import com.rbn.qtsettings.feature.shortcuts.presentation.QuickActionResolver
@@ -12,6 +15,7 @@ import com.rbn.qtsettings.feature.shortcuts.presentation.TileType
 import com.rbn.qtsettings.services.PrivateDnsTileService
 import com.rbn.qtsettings.services.UsbDebuggingTileService
 import com.rbn.qtsettings.services.WifiScanThrottleTileService
+import com.rbn.qtsettings.services.KeepScreenOnTileService
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -151,6 +155,35 @@ class QuickActionResolverTest {
 
         assertEquals(TileType.WIFI_SCAN, QuickActionResolver.resolveTileType(componentName, null))
         assertEquals(TileType.WIFI_SCAN, QuickActionResolver.resolveTileType(null, componentName.flattenToString()))
+    }
+
+    @Test
+    fun resolveTileType_keep_screen_onComponent() {
+        val componentName = ComponentName(context, KeepScreenOnTileService::class.java)
+
+        assertEquals(TileType.KEEP_SCREEN_ON, QuickActionResolver.resolveTileType(componentName, null))
+        assertEquals(TileType.KEEP_SCREEN_ON, QuickActionResolver.resolveTileType(null, componentName.flattenToString()))
+    }
+
+    @Test
+    fun buildQuickActions_keep_screen_onTile_offersEveryKeptTimeoutThenOff() {
+        // Timeouts outside the tile cycle are still kept, so they stay one tap away here.
+        val keepScreenOn = KeepScreenOnSettings().withTimeout(15).withInCycle(KeepScreenOnDuration.Minutes(5), false)
+        val actions = QuickActionResolver.buildQuickActions(context, prefsManager.dns.read(), prefsManager.usb.read(),
+            TileType.KEEP_SCREEN_ON, keepScreenOn = keepScreenOn)
+
+        assertEquals(keepScreenOn.timeouts.map { QuickActionKind.KeepScreenOn(it.duration) } + QuickActionKind.KeepScreenOn(null),
+            actions.map { it.kind })
+        assertEquals(context.getString(R.string.keep_screen_on_duration_minutes, 15), actions[2].label)
+        assertEquals(context.getString(R.string.keep_screen_on_unlimited), actions[actions.lastIndex - 1].label)
+    }
+
+    @Test
+    fun buildQuickActions_allFallback_leavesKeepScreenOnToItsOwnTile() {
+        val actions = QuickActionResolver.buildQuickActions(context, prefsManager.dns.read(), prefsManager.usb.read(),
+            TileType.ALL, scanThrottleConfigured = true)
+
+        assertTrue(actions.none { it.kind is QuickActionKind.KeepScreenOn })
     }
 
     @Test

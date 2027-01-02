@@ -30,6 +30,9 @@ sealed interface AppRoute : NavKey {
     @Serializable @SerialName("dns") data object Dns : AppRoute
     @Serializable @SerialName("usb") data object Usb : AppRoute
     @Serializable @SerialName("wifi_scan") data object WifiScan : AppRoute
+    @Serializable @SerialName("keep_screen_on") data object KeepScreenOn : AppRoute
+    @Serializable @SerialName("keep_screen_on_timeouts") data object KeepScreenOnTimeouts : AppRoute
+    @Serializable @SerialName("keep_screen_on_ending") data object KeepScreenOnEnding : AppRoute
     /**
      * The one Root/Shizuku page shared by every privileged tile. [origin] names the tile area that
      * sent the user here, so success leads back to it; null when opened from the permission page.
@@ -60,6 +63,9 @@ internal val AppNavigationSavedState = SavedStateConfiguration {
             subclass(AppRoute.Dns.serializer())
             subclass(AppRoute.Usb.serializer())
             subclass(AppRoute.WifiScan.serializer())
+            subclass(AppRoute.KeepScreenOn.serializer())
+            subclass(AppRoute.KeepScreenOnTimeouts.serializer())
+            subclass(AppRoute.KeepScreenOnEnding.serializer())
             subclass(AppRoute.PrivilegedAccess.serializer())
             subclass(AppRoute.Shortcuts.serializer())
             subclass(AppRoute.ShortcutHelp.serializer())
@@ -73,7 +79,7 @@ internal val AppNavigationSavedState = SavedStateConfiguration {
 }
 
 internal val AppRoute.destination: AppDestination get() = when (this) {
-    AppRoute.Dns, AppRoute.Usb, AppRoute.WifiScan -> AppDestination.TileSettings
+    AppRoute.Dns, AppRoute.Usb, AppRoute.WifiScan, AppRoute.KeepScreenOn -> AppDestination.TileSettings
     is AppRoute.Shortcuts -> AppDestination.ShortcutSettings
     AppRoute.ShortcutHelp -> AppDestination.ShortcutHelp
     is AppRoute.Settings -> AppDestination.AppSettings
@@ -91,6 +97,8 @@ internal val AppRoute.destination: AppDestination get() = when (this) {
     AppRoute.UsbTile -> AppDestination.UsbTile
     AppRoute.UsbActions -> AppDestination.UsbActions
     AppRoute.UsbRevert -> AppDestination.UsbRevert
+    AppRoute.KeepScreenOnTimeouts -> AppDestination.KeepScreenOnTimeouts
+    AppRoute.KeepScreenOnEnding -> AppDestination.KeepScreenOnEnding
     is AppRoute.PrivilegedAccess -> AppDestination.PrivilegedAccess
 }
 

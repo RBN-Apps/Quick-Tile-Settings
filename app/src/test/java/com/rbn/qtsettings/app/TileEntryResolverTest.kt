@@ -13,7 +13,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class TileEntryResolverTest {
     @Test fun componentAndStringFormsResolveEveryTileArea() {
-        for ((service, area) in listOf("PrivateDnsTileService" to AppArea.Dns, "UsbDebuggingTileService" to AppArea.Usb, "WifiScanThrottleTileService" to AppArea.WifiScan)) {
+        for ((service, area) in listOf("PrivateDnsTileService" to AppArea.Dns, "UsbDebuggingTileService" to AppArea.Usb, "WifiScanThrottleTileService" to AppArea.WifiScan, "KeepScreenOnTileService" to AppArea.KeepScreenOn)) {
             val component = ComponentName("com.rbn.qtsettings", "com.rbn.qtsettings.services.$service")
             assertEquals(area, Intent().putExtra(Intent.EXTRA_COMPONENT_NAME, component).resolveTileArea(wifiScanSupported = true))
             assertEquals(area, Intent().putExtra(Intent.EXTRA_COMPONENT_NAME, component.flattenToString()).resolveTileArea(wifiScanSupported = true))

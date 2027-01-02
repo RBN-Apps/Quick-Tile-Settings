@@ -3,11 +3,11 @@ package com.rbn.qtsettings.feature.shortcuts.domain
 import com.rbn.qtsettings.utils.Constants
 
 /** The tile whose settings (permission, unlock requirement) govern a launcher shortcut. */
-enum class ShortcutTile { Dns, Usb, WifiScan }
+enum class ShortcutTile { Dns, Usb, WifiScan, KeepScreenOn }
 
 /**
- * What a launcher shortcut intent asks for. [shortcutId] is null for custom DNS entries, whose ID
- * depends on the entry the intent names.
+ * What a launcher shortcut intent asks for. [shortcutId] is null for custom DNS entries and Keep screen on
+ * timeouts, whose ID depends on the entry the intent names, and for the Keep screen on tile's locked tap.
  */
 data class ShortcutRequest(val action: String, val tile: ShortcutTile, val shortcutId: String?) {
     companion object {
@@ -25,6 +25,10 @@ data class ShortcutRequest(val action: String, val tile: ShortcutTile, val short
                 ShortcutRequest(action, ShortcutTile.WifiScan, ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_ON)
             Constants.ACTION_WIFI_SCAN_THROTTLE_OFF ->
                 ShortcutRequest(action, ShortcutTile.WifiScan, ShortcutCatalog.SHORTCUT_ID_WIFI_SCAN_OFF)
+            Constants.ACTION_KEEP_SCREEN_ON_NEXT, Constants.ACTION_KEEP_SCREEN_ON_START ->
+                ShortcutRequest(action, ShortcutTile.KeepScreenOn, null)
+            Constants.ACTION_KEEP_SCREEN_ON_OFF ->
+                ShortcutRequest(action, ShortcutTile.KeepScreenOn, ShortcutCatalog.SHORTCUT_ID_KEEP_SCREEN_ON_OFF)
             else -> null
         }
     }

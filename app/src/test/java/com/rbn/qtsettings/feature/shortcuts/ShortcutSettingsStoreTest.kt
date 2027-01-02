@@ -2,6 +2,7 @@ package com.rbn.qtsettings.feature.shortcuts
 
 import android.content.Context
 import com.rbn.qtsettings.data.DnsHostnameEntry
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
 import com.rbn.qtsettings.data.ShortcutSettingsBackup
 import com.rbn.qtsettings.feature.shortcuts.data.ShortcutSettingsStore
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
@@ -61,6 +62,26 @@ class ShortcutSettingsStoreTest {
         assertNull(store.resolveCustomDnsShortcutEntry(custom.id))
     }
 
+    @Test fun removedKeepScreenOnTimeout_leavesPublishingAndExecution() {
+        var timeouts = listOf(KeepScreenOnDuration.Minutes(15), KeepScreenOnDuration.Unlimited)
+        val keepScreenOnStore = ShortcutSettingsStore(prefs, providers, publisher) { timeouts }
+        val fifteen = ShortcutCatalog.getShortcutIdForKeepScreenOnTimeout(KeepScreenOnDuration.Minutes(15))
+        assertTrue(keepScreenOnStore.setShortcutExposureEnabled(fifteen, true))
+        assertEquals(timeouts, publisher.keepScreenOnTimeouts)
+        assertEquals(KeepScreenOnDuration.Minutes(15), keepScreenOnStore.resolveKeepScreenOnShortcutTimeout(15))
+        // Unlimited is kept but not exposed, and pinned shortcuts are not allowed yet.
+        assertNull(keepScreenOnStore.resolveKeepScreenOnShortcutTimeout(0))
+
+        timeouts = listOf(KeepScreenOnDuration.Unlimited)
+        keepScreenOnStore.reconcileProviders()
+        assertFalse(fifteen in keepScreenOnStore.state.value.enabledIds)
+        assertEquals(timeouts, publisher.keepScreenOnTimeouts)
+        keepScreenOnStore.setAllowPinnedShortcutsWhenDisabled(true)
+        assertNull("A pinned shortcut must not start a removed timeout", keepScreenOnStore.resolveKeepScreenOnShortcutTimeout(15))
+        assertEquals(KeepScreenOnDuration.Unlimited, keepScreenOnStore.resolveKeepScreenOnShortcutTimeout(0))
+        assertNull(keepScreenOnStore.resolveKeepScreenOnShortcutTimeout(-1))
+    }
+
     @Test fun restartAndRestore_keepStableIdsPinnedPolicyAndFavoriteOrder() {
         val backup = ShortcutSettingsBackup(setOf("dns_off", "dns_custom_custom"), setOf("dns_custom_custom"), true)
         prefs.edit().also { store.writeTo(it, backup) }.commit()
@@ -106,8 +127,11 @@ class ShortcutSettingsStoreTest {
         var entries = emptyList<DnsHostnameEntry>()
         val history = mutableListOf<Pair<Set<String>, Set<String>>>()
         override fun maxCount() = 2
-        override fun publish(dnsHostnames: List<DnsHostnameEntry>, enabledShortcutIds: Set<String>, favoriteShortcutIds: Set<String>) {
+        var keepScreenOnTimeouts = emptyList<KeepScreenOnDuration>()
+        override fun publish(dnsHostnames: List<DnsHostnameEntry>, keepScreenOnTimeouts: List<KeepScreenOnDuration>,
+            enabledShortcutIds: Set<String>, favoriteShortcutIds: Set<String>) {
             entries = dnsHostnames
+            this.keepScreenOnTimeouts = keepScreenOnTimeouts
             history += enabledShortcutIds to favoriteShortcutIds
         }
     }

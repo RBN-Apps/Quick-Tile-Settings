@@ -123,11 +123,11 @@
 
     <string name="dns_select_hostnames_for_cycle">DNS sağlayıcıları</string>
     <string name="dns_sort_content_description">DNS listesi sıralamasını seç</string>
-    <string name="dns_sort_manual">Elle</string>
+    <string name="list_sort_manual">Elle</string>
     <string name="dns_sort_alphabetical">Alfabetik (A–Z)</string>
     <string name="dns_manual_reorder_hint">DNS sırasını değiştirmek için tutamacı basılı tutup sürükleyin.</string>
-    <string name="dns_move_up">Yukarı taşı</string>
-    <string name="dns_move_down">Aşağı taşı</string>
+    <string name="list_move_up">Yukarı taşı</string>
+    <string name="list_move_down">Aşağı taşı</string>
     <string name="dns_reorder_entry">Yeniden sırala: %1$s (%2$s)</string>
     <string name="dns_entry_actions">%1$s için eylemler (%2$s)</string>
     <string name="dns_set_active_mode">Etkin DNS olarak ayarla: %1$s</string>
@@ -501,7 +501,7 @@
     <string name="onboarding_next">İleri</string>
     <string name="onboarding_later">Bunu sonra kur</string>
     <string name="onboarding_finish">Kurulumu bitir</string>
-    <string name="onboarding_welcome_subtitle">Özel DNS’i, USB hata ayıklamayı ve Wi-Fi tarama kısıtlamasını Hızlı Ayarlar’dan değiştirin.</string>
+    <string name="onboarding_welcome_subtitle">Hızlı Ayarlar’dan Özel DNS’i, USB hata ayıklamayı ve Wi-Fi tarama kısıtlamasını değiştirin veya ekranı açık tutun.</string>
     <string name="onboarding_tiles_title">Kutucuklar ne yapar?</string>
     <string name="onboarding_tiles_subtitle">Her kutucuğa dokunduğunuzda ne olacağını seçin.</string>
     <string name="onboarding_highlight_dns">Tek bir kutucukla Kapalı, Otomatik ve kendi DNS sağlayıcılarınız arasında geçiş yapın.</string>
@@ -527,7 +527,7 @@
     <string name="onboarding_pending_subtitle">Özel DNS ve USB hata ayıklama için WRITE_SECURE_SETTINGS izni gerekir. Wi-Fi tarama kısıtlaması için gerekmez; onu kendi sayfasında Root veya Shizuku ile kurarsınız.</string>
     <string name="onboarding_pending_hint">Kuruluma Yardım ve bilgi bölümünden devam edebilirsiniz.</string>
     <string name="onboarding_add_tile_title">Kutucukları ekleyin</string>
-    <string name="onboarding_add_tile_summary">Hızlı Ayarlar panelini aşağı çekin, düzenleme modunu açın ve Özel DNS, USB hata ayıklama veya Wi-Fi tarama kısıtlaması kutucuğunu panele sürükleyin.</string>
+    <string name="onboarding_add_tile_summary">Hızlı Ayarlar panelini aşağı çekin, düzenleme modunu açın ve Özel DNS, USB hata ayıklama, Wi-Fi tarama kısıtlaması veya Keep screen on kutucuğunu panele sürükleyin.</string>
     <string name="onboarding_replay_title">Tanıtımı yeniden göster</string>
     <string name="onboarding_replay_summary">Tanıtımı ve izin kurulumunu yeniden göster.</string>
     <string name="onboarding_tile_add_summary">Hızlı Ayarlar paneline ekle</string>

@@ -4,8 +4,13 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.rbn.qtsettings.app.AppStores
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnDuration
+import com.rbn.qtsettings.feature.keepscreenon.domain.KeepScreenOnSettings
 import com.rbn.qtsettings.feature.shortcuts.domain.ShortcutCatalog
+import com.rbn.qtsettings.feature.shortcuts.presentation.ShortcutSection
+import com.rbn.qtsettings.services.KeepScreenOnService
 import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -91,5 +96,34 @@ class ShortcutEntryInstrumentedTest {
         // Back returns to the explanation at the position it was left at.
         compose.onNodeWithText(label(R.string.shortcut_help_permission_summary)).assertIsDisplayed()
         compose.onNodeWithText(label(R.string.shortcut_help_intro)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun lastSection_tallerThanTheScreen_scrollsToItsEnd() {
+        val store = AppStores.getInstance(context).keepScreenOn
+        val many = (1..KeepScreenOnSettings.MAX_TIMEOUTS).fold(KeepScreenOnSettings()) { settings, minutes -> settings.withTimeout(minutes) }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { store.write(many) }
+        try {
+            compose.navigateToShortcutSettings(context)
+            val list = compose.onNode(hasScrollToIndexAction())
+            list.performScrollToIndex(1 + ShortcutSection.entries.size)
+            repeat(4) { list.performTouchInput { swipeUp() } }
+            compose.onNodeWithText(label(R.string.shortcut_keep_screen_on_unlimited_long)).assertIsDisplayed()
+            compose.onNodeWithText(label(R.string.shortcut_keep_screen_on_off_long)).assertIsDisplayed()
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { store.write(KeepScreenOnSettings()) }
+        }
+    }
+
+    @Test fun keepScreenOn_stoppedBeforeItsServiceIsCreated_keepsTheAppAlive() {
+        val controller = (context.applicationContext as QuickTileSettingsApplication).container.keepScreenOn
+        compose.waitForIdle()
+        // One main-thread block, so the service cannot be created in between.
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            controller.start(KeepScreenOnDuration.Unlimited)
+            controller.stop()
+        }
+        // Android reports the broken foreground contract right after the service is gone.
+        Thread.sleep(2_000)
+        assertFalse(KeepScreenOnService.running)
     }
 }
