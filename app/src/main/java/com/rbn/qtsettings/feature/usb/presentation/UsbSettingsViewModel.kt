@@ -144,8 +144,8 @@ class UsbSettingsViewModel(
 
     /** The tile's revert is process-wide, so an in-app cycle gets exactly the same one. */
     private fun armRevert(settings: UsbSettings, cycle: UsbActions.CycleResult) {
-        val previous = cycle.previous ?: return
-        if (settings.enableAutoRevert && settings.autoRevertDelaySeconds > 0) {
+        val previous = cycle.previous
+        if (previous != null && settings.enableAutoRevert && settings.autoRevertDelaySeconds > 0) {
             autoRevert.schedule(previous, cycle.generation, settings.autoRevertDelaySeconds, store::read) { restored, _ ->
                 if (restored == UsbActionResult.UnsupportedWithoutDeveloperOptions) handleActionOutcome(restored)
                 refresh()

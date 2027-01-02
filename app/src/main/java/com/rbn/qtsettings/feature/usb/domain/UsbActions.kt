@@ -15,11 +15,12 @@ class UsbActions(private val gateway: UsbSystemGateway) {
         synchronized(lock) {
             if (!gateway.hasPermission()) return@synchronized UsbActionResult.PermissionMissing
             val before = runCatching { gateway.read() }.getOrElse { return@synchronized UsbActionResult.Failed }
-            if (!toggleDeveloperOptions && !allowWithoutDeveloperOptions && !before.developerOptions) {
+            val withoutDevOptions = !toggleDeveloperOptions && !before.developerOptions
+            // Developer Options guard enabling only; ADB that is already on can always be turned off.
+            val turnsOff = before.usb && !enabled
+            if (withoutDevOptions && !allowWithoutDeveloperOptions && !turnsOff) {
                 return@synchronized UsbActionResult.DeveloperOptionsDisabled
             }
-            val verifyWithoutDevOptions =
-                !toggleDeveloperOptions && allowWithoutDeveloperOptions && !before.developerOptions
             transact(
                 before = before,
                 target = before.copy(
@@ -29,16 +30,19 @@ class UsbActions(private val gateway: UsbSystemGateway) {
                 ),
                 dev = toggleDeveloperOptions,
                 wireless = toggleWireless,
-                verifyWithoutDevOptions = verifyWithoutDevOptions
+                verifyWithoutDevOptions = withoutDevOptions
             )
         }
 
+    /** [previous] is null when Developer Options would block restoring it, so no revert is armed. */
     data class CycleResult(val result: UsbActionResult, val previous: UsbSystemState? = null, val generation: Long = 0)
 
     fun cycle(settings: UsbSettings): CycleResult = synchronized(lock) {
         if (!gateway.hasPermission()) return@synchronized CycleResult(UsbActionResult.PermissionMissing)
         val before = runCatching { gateway.read() }.getOrElse { return@synchronized CycleResult(UsbActionResult.Failed) }
-        if (!settings.alsoHideDevOptions && !settings.allowWithoutDevOptions && !before.developerOptions) {
+        val enablingBlocked =
+            !settings.alsoHideDevOptions && !settings.allowWithoutDevOptions && !before.developerOptions
+        if (enablingBlocked && !before.usb) {
             return@synchronized CycleResult(UsbActionResult.DeveloperOptionsDisabled)
         }
         val choices = buildList {
@@ -54,7 +58,7 @@ class UsbActions(private val gateway: UsbSystemGateway) {
                 toggleWireless = settings.alsoDisableWirelessDebugging,
                 allowWithoutDeveloperOptions = settings.allowWithoutDevOptions
             ),
-            before,
+            before.takeUnless { enablingBlocked },
             gateway.generation()
         )
     }
@@ -65,21 +69,27 @@ class UsbActions(private val gateway: UsbSystemGateway) {
             if (gateway.generation() != expectedGeneration) return@synchronized null
             if (!gateway.hasPermission()) return@synchronized UsbActionResult.PermissionMissing
             val before = runCatching { gateway.read() }.getOrElse { return@synchronized UsbActionResult.Failed }
-            if (!settings.alsoHideDevOptions && !settings.allowWithoutDevOptions && !before.developerOptions) {
+            val withoutDevOptions = !settings.alsoHideDevOptions && !before.developerOptions
+            val enablingBlocked = withoutDevOptions && !settings.allowWithoutDevOptions
+            val turnsOff = before.usb && !previous.usb
+            if (enablingBlocked && !turnsOff) {
                 return@synchronized UsbActionResult.DeveloperOptionsDisabled
             }
-            val verifyWithoutDevOptions =
-                !settings.alsoHideDevOptions && settings.allowWithoutDevOptions && !before.developerOptions
             val target = previous.copy(
                 developerOptions = if (settings.alsoHideDevOptions) previous.usb || previous.developerOptions else before.developerOptions,
-                wireless = if (settings.alsoDisableWirelessDebugging) previous.wireless else before.wireless
+                wireless = when {
+                    !settings.alsoDisableWirelessDebugging -> before.wireless
+                    // The same guard: without Developer Options a revert must not turn wireless back on.
+                    enablingBlocked -> previous.wireless && before.wireless
+                    else -> previous.wireless
+                }
             )
             transact(
                 before = before,
                 target = target,
                 dev = settings.alsoHideDevOptions,
                 wireless = settings.alsoDisableWirelessDebugging,
-                verifyWithoutDevOptions = verifyWithoutDevOptions
+                verifyWithoutDevOptions = withoutDevOptions
             )
         }
 

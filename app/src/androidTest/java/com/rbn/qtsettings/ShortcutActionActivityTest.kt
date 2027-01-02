@@ -473,7 +473,7 @@ class ShortcutActionActivityTest {
         Log.i(TAG, "ACTION_USB_ON with developer options enabled sets ADB_ENABLED=1")
     }
 
-    // NOTE: shortcutActionActivity_usbOff_whenDeveloperOptionsEnabled is intentionally absent.
+    // NOTE: ACTION_USB_OFF is intentionally not launched here, with Developer Options on or off.
     // Setting ADB_ENABLED=0 while tests run over ADB drops the transport that the test runner
     // uses, making the test run incomplete.
 
@@ -493,24 +493,6 @@ class ShortcutActionActivityTest {
             adbAfter
         )
         Log.i(TAG, "ACTION_USB_ON with developer options disabled leaves ADB_ENABLED unchanged")
-    }
-
-    @Test
-    fun shortcutActionActivity_usbOff_whenDeveloperOptionsDisabled_shouldNotModifyAdb() {
-        setDeveloperOptionsEnabled(false)
-
-        val adbBefore = getGlobalInt(Constants.ADB_ENABLED)
-        launchWithAction(Constants.ACTION_USB_OFF).use { }
-        val adbAfter = getGlobalInt(Constants.ADB_ENABLED)
-
-        setDeveloperOptionsEnabled(true) // restore
-
-        assertEquals(
-            "ADB_ENABLED must not change when developer options disabled (before=$adbBefore, after=$adbAfter)",
-            adbBefore,
-            adbAfter
-        )
-        Log.i(TAG, "ACTION_USB_OFF with developer options disabled leaves ADB_ENABLED unchanged")
     }
 
     // === Edge cases ===

@@ -31,7 +31,6 @@ fun UsbTileScreen(state: UsbSettingsState, onAction: (UsbSettingsAction) -> Unit
 @Composable
 internal fun UsbTileContent(state: UsbSettingsState, onAction: (UsbSettingsAction) -> Unit) {
     val configurationEnabled = state.isConfigurationEnabled
-    val canSetActive = state.hasPermission && configurationEnabled
     SettingsSection(title = stringResource(R.string.usb_tile_cycle_title)) {
         Text(
             stringResource(R.string.usb_tile_cycle_explanation),
@@ -53,7 +52,7 @@ internal fun UsbTileContent(state: UsbSettingsState, onAction: (UsbSettingsActio
                 // The tile's own icons, so a state looks the same here and in Quick Settings.
                 icon = ImageVector.vectorResource(if (enabledState) R.drawable.ic_usb_on else R.drawable.ic_usb_off),
                 enabled = configurationEnabled,
-                activateEnabled = canSetActive
+                activateEnabled = state.canActivate(enabledState)
             )
         }
         if (!configurationEnabled) {

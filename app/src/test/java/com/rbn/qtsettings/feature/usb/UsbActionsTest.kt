@@ -17,6 +17,7 @@ class UsbActionsTest {
         var failWrites: Set<Int> = emptySet()
         var throwWrites: Set<Int> = emptySet()
         var rejectUsbWithoutDevOptions: Boolean = false
+        var rejectUsbDisable: Boolean = false
         val writes = mutableListOf<Pair<UsbSetting, Boolean>>()
         override fun hasPermission() = permission
         override fun read() = snapshot
@@ -29,6 +30,7 @@ class UsbActionsTest {
             if (setting == UsbSetting.Usb && enabled && !snapshot.developerOptions && rejectUsbWithoutDevOptions) {
                 return true
             }
+            if (setting == UsbSetting.Usb && !enabled && rejectUsbDisable) return true
             snapshot = when (setting) {
                 UsbSetting.Usb -> snapshot.copy(usb = enabled)
                 UsbSetting.DeveloperOptions -> snapshot.copy(developerOptions = enabled)
@@ -93,6 +95,34 @@ class UsbActionsTest {
         }
     }
 
+    @Test fun adbEnabledExternallyWithoutDevOptions_canOnlyBeTurnedOffByDefault() {
+        val on = UsbSystemState(true, false, true)
+        val gateway = FakeGateway().apply { snapshot = on }
+        val actions = UsbActions(gateway)
+
+        assertEquals(UsbActionResult.DeveloperOptionsDisabled, actions.set(true, false, true))
+        assertEquals(UsbActionResult.DeveloperOptionsDisabled, actions.cycle(UsbSettings(toggleDisable = false)).result)
+        assertTrue(gateway.writes.isEmpty())
+
+        val off = actions.cycle(UsbSettings(alsoDisableWirelessDebugging = true))
+        assertEquals(UsbActionResult.Success, off.result)
+        assertNull("Turning back on is blocked, so there is nothing to revert to", off.previous)
+        assertEquals(UsbSystemState(false, false, false), gateway.snapshot)
+
+        gateway.writes.clear()
+        assertEquals(UsbActionResult.DeveloperOptionsDisabled, actions.cycle(UsbSettings()).result)
+        assertTrue(gateway.writes.isEmpty())
+    }
+
+    @Test fun turningOffWithoutDevOptions_detectsSilentRomRejection() {
+        val gateway = FakeGateway().apply {
+            snapshot = UsbSystemState(true, false, false)
+            rejectUsbDisable = true
+        }
+        assertEquals(UsbActionResult.UnsupportedWithoutDeveloperOptions, UsbActions(gateway).cycle(UsbSettings()).result)
+        assertEquals(UsbSystemState(true, false, false), gateway.snapshot)
+    }
+
     @Test fun actionBetweenCycleAndScheduling_cannotBeOverwrittenByTimer() {
         val gateway = FakeGateway()
         val actions = UsbActions(gateway)
@@ -118,8 +148,27 @@ class UsbActionsTest {
         assertFalse(gateway.snapshot.usb)
     }
 
-    @Test fun developerOptionsDisabledDuringDelay_blocksRestoration() {
-        val gateway = FakeGateway()
+    @Test fun developerOptionsDisabledDuringDelay_stillRestoresOff() {
+        for (wirelessDuringDelay in listOf(true, false)) {
+            val gateway = FakeGateway().apply { snapshot = UsbSystemState(false, true, true) }
+            val actions = UsbActions(gateway)
+            val settings = UsbSettings(alsoDisableWirelessDebugging = true)
+            val cycle = actions.cycle(settings)
+            assertTrue(gateway.snapshot.usb)
+            val revert = UsbAutoRevert(actions, revertScope)
+            revert.schedule(cycle.previous!!, cycle.generation)
+            gateway.snapshot = gateway.snapshot.copy(developerOptions = false, wireless = wirelessDuringDelay)
+            assertEquals(UsbActionResult.Success, revert.finish(settings))
+            assertEquals(
+                "Wireless keeps its state but is never turned back on",
+                UsbSystemState(false, false, wirelessDuringDelay),
+                gateway.snapshot
+            )
+        }
+    }
+
+    @Test fun developerOptionsDisabledDuringDelay_blocksRestoringOn() {
+        val gateway = FakeGateway().apply { snapshot = UsbSystemState(true, true, false) }
         val actions = UsbActions(gateway)
         val cycle = actions.cycle(UsbSettings())
         val revert = UsbAutoRevert(actions, revertScope)

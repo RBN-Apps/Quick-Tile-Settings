@@ -79,6 +79,27 @@ class UsbSettingsViewModelTest {
         assertTrue(vm.state.value.settings.requireUnlock)
     }
 
+    @Test fun externallyEnabledAdb_canOnlyBeTurnedOffWhileConfigurationIsLocked() = runBlocking {
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("usb-vm-locked-test", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val store = UsbSettingsStore(prefs).apply { setEnableAutoRevert(true) }
+        val gateway = UsbActionsTest.FakeGateway().apply {
+            snapshot = com.rbn.qtsettings.feature.usb.domain.UsbSystemState(true, false, false)
+        }
+        val actions = UsbActions(gateway)
+        val revert = UsbAutoRevert(actions, CoroutineScope(Dispatchers.Unconfined))
+        val vm = UsbSettingsViewModel(store, actions, revert)
+        assertFalse(vm.state.value.isConfigurationEnabled)
+        assertTrue(vm.state.value.canActivate(false))
+        assertFalse(vm.state.value.canActivate(true))
+
+        vm.onAction(UsbSettingsAction.Cycle)
+        assertFalse(vm.state.value.isUsbActive)
+        assertEquals(com.rbn.qtsettings.R.string.shortcut_toast_usb_off, vm.events.first())
+        assertNull("Turning back on is blocked, so no countdown may start", revert.remainingSeconds.value)
+        assertFalse(vm.state.value.canActivate(false))
+    }
+
     @Test fun allowWithoutDevOptions_isMutuallyExclusiveWithAlsoHideDevOptions() {
         val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("usb-vm-mutex-test", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
