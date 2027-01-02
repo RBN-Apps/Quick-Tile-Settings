@@ -8,9 +8,11 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Usb
-import androidx.compose.material.icons.filled.Adb
 import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
 import com.rbn.qtsettings.R
 
 /** Chrome metadata only; stable route identities remain in AppRoute. */
@@ -22,23 +24,26 @@ enum class AppRailTarget(
     val group: AppRailGroup,
     @param:StringRes val title: Int,
     @param:StringRes val shortTitle: Int,
-    val icon: ImageVector,
+    val icon: @Composable () -> Painter,
     val area: AppArea? = null,
     val destination: AppDestination? = null
 ) {
-    Dns(AppRailGroup.Tiles, R.string.tab_title_dns, R.string.navigation_dns_short, Icons.Default.Dns, AppArea.Dns),
-    Usb(AppRailGroup.Tiles, R.string.tab_title_usb, R.string.navigation_usb_short, Icons.Default.Usb, AppArea.Usb),
+    Dns(AppRailGroup.Tiles, R.string.tab_title_dns, R.string.navigation_dns_short,
+        { rememberVectorPainter(Icons.Default.Dns) }, AppArea.Dns),
+    Usb(AppRailGroup.Tiles, R.string.tab_title_usb, R.string.navigation_usb_short,
+        { rememberVectorPainter(Icons.Default.Usb) }, AppArea.Usb),
     Wireless(AppRailGroup.Tiles, R.string.tile_label_wireless_debugging, R.string.navigation_wireless_short,
-        Icons.Default.Adb, AppArea.Wireless),
-    WifiScan(AppRailGroup.Tiles, R.string.wifi_scan_title, R.string.wifi_scan_short_title, Icons.Default.Wifi, AppArea.WifiScan),
+        { painterResource(R.drawable.ic_wireless_debugging) }, AppArea.Wireless),
+    WifiScan(AppRailGroup.Tiles, R.string.wifi_scan_title, R.string.wifi_scan_short_title,
+        { rememberVectorPainter(Icons.Default.Wifi) }, AppArea.WifiScan),
     Shortcuts(AppRailGroup.App, R.string.shortcut_settings_title, R.string.navigation_shortcuts_short,
-        Icons.Default.AppShortcut, destination = AppDestination.ShortcutSettings),
+        { rememberVectorPainter(Icons.Default.AppShortcut) }, destination = AppDestination.ShortcutSettings),
     Settings(AppRailGroup.App, R.string.menu_settings, R.string.menu_settings,
-        Icons.Default.Settings, destination = AppDestination.AppSettings),
+        { rememberVectorPainter(Icons.Default.Settings) }, destination = AppDestination.AppSettings),
     Permissions(AppRailGroup.Help, R.string.menu_permission_help, R.string.navigation_permissions_short,
-        Icons.Default.AdminPanelSettings, destination = AppDestination.Permissions),
+        { rememberVectorPainter(Icons.Default.AdminPanelSettings) }, destination = AppDestination.Permissions),
     About(AppRailGroup.Help, R.string.menu_about, R.string.navigation_about_short,
-        Icons.Default.Info, destination = AppDestination.About);
+        { rememberVectorPainter(Icons.Default.Info) }, destination = AppDestination.About);
 
     val testTag: String get() = if (area != null) "navigation_area_${area.name}" else "navigation_target_$name"
 

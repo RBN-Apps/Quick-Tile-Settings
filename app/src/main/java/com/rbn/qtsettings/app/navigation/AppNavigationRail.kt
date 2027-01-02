@@ -188,7 +188,7 @@ private fun AppNavigationRailItem(target: AppRailTarget, selected: Boolean, expa
             interactionSource = interactionSource,
             icon = {
                 Icon(
-                    target.icon,
+                    painter = target.icon(),
                     contentDescription = null,
                     modifier = Modifier.testTag("navigation_icon_${target.name}")
                         .onGloballyPositioned { iconBottom = it.boundsInRoot().bottom }
